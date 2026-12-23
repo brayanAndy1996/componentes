@@ -26,6 +26,7 @@ export function Menu() {
       </div>
       <nav aria-label="Catálogo" className="-mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-1 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:px-0">
         <Link href="/" aria-current={ruta === "/" ? "page" : undefined} className={enlace("/")}>Ver todos</Link>
+        <Link href="/iconos" aria-current={ruta === "/iconos" ? "page" : undefined} className={cx(enlace("/iconos"), "lg:-mt-5.5")}>Íconos</Link>
         {GRUPOS.map(({ grupo, entradas }) => (
           <div key={grupo} className="flex gap-1 lg:flex-col lg:gap-0.5">
             <p className="hidden px-3 pb-1 text-sm text-texto-suave lg:block">{grupo}</p>

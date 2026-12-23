@@ -12,7 +12,8 @@
     "start": "next start",
     "tipos": "tsc --noEmit",
     "test": "playwright test --trace off",
-    "llevar": "node --disable-warning=ExperimentalWarning scripts/llevar.mjs"
+    "llevar": "node --disable-warning=ExperimentalWarning scripts/llevar.mjs",
+    "iconos": "node --disable-warning=ExperimentalWarning scripts/iconos.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
@@ -38,10 +39,13 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@material-symbols/svg-400": "^0.51.0",
     "@playwright/test": "1.63.0",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "iconoir": "^7.12.2",
+    "svgpath": "^2.7.3",
     "typescript": "^5.9.3"
   },
   "overrides": {

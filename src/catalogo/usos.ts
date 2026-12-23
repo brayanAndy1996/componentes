@@ -6,10 +6,12 @@ export const USOS: Record<TipoId | ApoyoId, string> = {
   boton: `import { Boton } from "@/components/ui/boton";
 
 <Boton onClick={guardar}>Guardar</Boton>
-<Boton variante="secundario" tamano="sm">Cancelar</Boton>
+<Boton variante="terciario" tamano="sm">Cancelar</Boton>
+<Boton variante="peligro">Eliminar</Boton>
 <Boton type="submit" completo cargando={enviando}>Enviar</Boton>
 
-// variante: "primario" | "secundario" | "suave" | "peligro"
+// variante: "primario" | "secundario" | "terciario" | "contorno"
+//           "fantasma" | "suave" | "peligro" | "peligro-suave"
 // tamano:   "sm" | "md" | "lg"`,
   "campo-fecha": `import { CampoFecha } from "@/components/ui/campo-fecha";
 

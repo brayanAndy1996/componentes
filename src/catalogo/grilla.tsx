@@ -39,7 +39,7 @@ export function Grilla({ tipo, codigos }: { tipo: TipoId; codigos: Record<string
           <Conmutador etiqueta="Ancho" valor={ancho} alCambiar={setAncho} opciones={[["pc", "En PC"], ["celular", "En celular"]]} />
         </div>
       )}
-      <ul className={cx("grid gap-6", esAncho && "items-start", !anchas && "md:grid-cols-[repeat(auto-fill,minmax(20.5rem,1fr))]")}>
+      <ul className={cx("grid gap-6", esAncho && "items-start", !anchas && (Object.keys(ficha.disenos).length === 4 ? "md:grid-cols-2" : "md:grid-cols-[repeat(auto-fill,minmax(20.5rem,1fr))]"))}>
         {Object.entries(ficha.disenos).map(([id, d]) => {
           const elegido = estilo.disenos[tipo] === id;
           return (
@@ -53,7 +53,7 @@ export function Grilla({ tipo, codigos }: { tipo: TipoId; codigos: Record<string
                   <p className="mt-1 max-w-prose text-[0.9375rem] text-texto-suave">{d.conviene}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Boton tamano="sm" variante="secundario" aria-expanded={abierto === id} onClick={() => setAbierto(abierto === id ? null : id)}>
+                  <Boton tamano="sm" variante="terciario" aria-expanded={abierto === id} onClick={() => setAbierto(abierto === id ? null : id)}>
                     {abierto === id ? "Ocultar código" : "Ver código"}
                   </Boton>
                   <Boton tamano="sm" variante={elegido ? "suave" : "primario"} aria-pressed={elegido} icono={elegido && <Icono de="check" className="size-4" />} onClick={() => cambiar({ disenos: { ...estilo.disenos, [tipo]: id } as Elecciones })}>

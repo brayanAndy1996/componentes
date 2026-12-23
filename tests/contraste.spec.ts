@@ -1,11 +1,17 @@
 import { expect, test } from "@playwright/test";
 import { contraste, mezclar, resaltar } from "../src/temas/color.ts";
 import { coloresDe } from "../src/temas/estilo.ts";
-import { ESTADOS, PALETAS, type PaletaId } from "../src/temas/paletas.ts";
+import { ESTADOS, PALETAS, type PaletaId, PELIGRO_SOLIDO } from "../src/temas/paletas.ts";
 
 /* Todo texto debe leerse (contraste 4.5, WCAG AA) en cada paleta, en ambos
    modos, y también con cualquier color de marca. */
 const MARCAS = [undefined, "#ffcc00", "#e91e63", "#00c853", "#1a1a1a", "#f5f5f5", "#7b2ff7"];
+
+test("el botón de peligro relleno se lee, también con el cursor encima", () => {
+  const { fondo, texto } = PELIGRO_SOLIDO;
+  expect(contraste(texto, fondo)).toBeGreaterThanOrEqual(4.5);
+  expect(contraste(texto, resaltar(fondo, texto))).toBeGreaterThanOrEqual(4.5);
+});
 
 for (const paleta of Object.keys(PALETAS) as PaletaId[]) {
   test(`los textos se leen en la paleta ${paleta}`, () => {
@@ -25,7 +31,8 @@ for (const paleta of Object.keys(PALETAS) as PaletaId[]) {
         ver("acento", p.sobreAcento[i], p.acento[i]);
         for (const [nombre, par] of Object.entries(ESTADOS)) {
           ver(nombre, par[i], p.superficie[i]);
-          ver(`${nombre} suave`, par[i], mezclar(par[i], p.superficie[i], 0.13));
+          if (nombre !== "peligro") ver(`${nombre} suave`, par[i], mezclar(par[i], p.superficie[i], 0.13));
+          else for (const parte of [0.18, 0.24]) ver(`peligro suave al ${parte}`, par[i], mezclar(PELIGRO_SOLIDO.fondo, p.superficie[i], parte));
         }
       }
     }

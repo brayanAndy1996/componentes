@@ -22,8 +22,9 @@ for (const id of ["base", "mercado"]) {
   }
 }
 
-for (let i = 0; i < 3; i++) {
-  const disenos = Object.fromEntries(Object.entries(DISENOS).map(([t, d]) => [t, d[i]])) as Elecciones;
+const MAS_DISENOS = Math.max(...Object.values(DISENOS).map((d) => d.length));
+for (let i = 0; i < MAS_DISENOS; i++) {
+  const disenos = Object.fromEntries(Object.entries(DISENOS).map(([t, d]) => [t, d[i % d.length]])) as Elecciones;
   test(`la lista filtra, ordena y pagina con: ${Object.values(disenos).join(", ")}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await abrirVista(page, "lista", { ...base, disenos });

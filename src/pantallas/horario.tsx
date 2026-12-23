@@ -70,7 +70,7 @@ export function PantallaHorario({ titulo = "Horario", crear, turnos, alCrear, al
             </div>
             {elegido.cupos && <Cupos cupos={elegido.cupos} className="w-32" />}
             <div className="flex items-center gap-1">
-              <Boton tamano="sm" variante="secundario" icono={<Icono de="editar" className="size-4" />} onClick={() => alEditar?.(elegido)}>Editar</Boton>
+              <Boton tamano="sm" variante="terciario" icono={<Icono de="editar" className="size-4" />} onClick={() => alEditar?.(elegido)}>Editar</Boton>
               <button type="button" aria-label="Cerrar detalle" onClick={() => setIdElegido(null)} className="foco grid size-10 cursor-pointer place-items-center rounded-control text-texto-suave hover:bg-superficie-2 hover:text-texto"><Icono de="cerrar" /></button>
             </div>
           </div>

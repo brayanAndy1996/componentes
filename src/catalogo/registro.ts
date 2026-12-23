@@ -6,6 +6,7 @@
  *   3. agrégalo aquí, con una frase que diga cuándo conviene
  */
 import * as botonBloque from "@/disenos/boton/bloque";
+import * as botonPildora from "@/disenos/boton/pildora";
 import * as botonRelieve from "@/disenos/boton/relieve";
 import * as botonSolido from "@/disenos/boton/solido";
 import * as fechaAtajos from "@/disenos/campo-fecha/atajos";
@@ -23,7 +24,7 @@ import * as tablaTarjetas from "@/disenos/tabla/tarjetas";
 import type { Elecciones, TipoId } from "@/temas/estilo";
 
 export const COMPONENTES = {
-  boton: { solido: botonSolido.Boton, relieve: botonRelieve.Boton, bloque: botonBloque.Boton },
+  boton: { solido: botonSolido.Boton, pildora: botonPildora.Boton, relieve: botonRelieve.Boton, bloque: botonBloque.Boton },
   "campo-fecha": { clasico: fechaClasico.CampoFecha, atajos: fechaAtajos.CampoFecha, tira: fechaTira.CampoFecha },
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
   horario: { calendario: horarioCalendario.Horario, tablero: horarioTablero.Horario, agenda: horarioAgenda.Horario },
@@ -38,6 +39,7 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
     resumen: "Para guardar, enviar, confirmar o empezar algo.",
     disenos: {
       solido: { nombre: "Sólido", conviene: "Sistemas de uso diario. No distrae y funciona con cualquier marca." },
+      pildora: { nombre: "Píldora", conviene: "Apps modernas y páginas de producto. Queda redondo aunque el resto tenga esquinas." },
       relieve: { nombre: "Relieve", conviene: "Pantallas táctiles, cajas y apps para niños. Se siente como una tecla." },
       bloque: { nombre: "Bloque", conviene: "Páginas públicas con carácter: restaurantes, eventos, promociones." },
     },

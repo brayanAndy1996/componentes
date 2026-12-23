@@ -22,7 +22,10 @@
   --color-aviso: var(--aviso);
   --color-aviso-suave: color-mix(in oklab, var(--aviso) 13%, var(--superficie));
   --color-peligro: var(--peligro);
-  --color-peligro-suave: color-mix(in oklab, var(--peligro) 13%, var(--superficie));
+  --color-peligro-suave: color-mix(in oklab, var(--peligro-solido) 18%, var(--superficie));
+  --color-peligro-solido: var(--peligro-solido);
+  --color-peligro-solido-fuerte: var(--peligro-solido-fuerte);
+  --color-sobre-peligro: var(--sobre-peligro);
   --color-info: var(--info);
   --color-info-suave: color-mix(in oklab, var(--info) 13%, var(--superficie));
 

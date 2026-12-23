@@ -37,6 +37,15 @@ test("nada de lo copiado depende del catálogo", () => {
     expect(leer(`src/${r}`), r).not.toMatch(/@\/(catalogo|disenos|temas)\//);
 });
 
+test("el tema define todos los colores que usan los componentes", () => {
+  llevar("base", proyecto, "--con-pantallas");
+  const tema = leer("src/estilo/tema.css");
+  const definidas = new Set([...tema.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+  const usadas = new Set([...tema.matchAll(/--(?:color|radius|shadow|font)-[\w-]+: (?:color-mix\([^;]*?)?var\((--[\w-]+)/g)].map((m) => m[1]));
+  expect([...usadas].filter((v) => !definidas.has(v))).toEqual([]);
+  expect(usadas.size).toBeGreaterThan(20);
+});
+
 test("respeta lo que cambiaste, salvo con --reemplazar", () => {
   llevar("base", proyecto);
   const boton = path.join(proyecto, "src/components/ui/boton.tsx");

@@ -2,11 +2,16 @@ import { Girando } from "@/components/ui/iconos";
 import type { BotonProps } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
 
+const CANTO_GRIS = "[--canto:color-mix(in_oklab,var(--superficie-2)_74%,var(--texto))]";
 const VARIANTES = {
   primario: "bg-primario text-sobre-primario [--canto:color-mix(in_oklab,var(--primario)_62%,black)]",
-  secundario: "bg-superficie text-texto [--canto:color-mix(in_oklab,var(--superficie)_72%,var(--texto))] ring-1 ring-inset ring-borde",
+  secundario: `bg-superficie-2 text-primario-texto ${CANTO_GRIS}`,
+  terciario: `bg-superficie-2 text-texto ${CANTO_GRIS}`,
+  contorno: "bg-superficie text-texto ring-1 ring-inset ring-borde [--canto:color-mix(in_oklab,var(--superficie)_72%,var(--texto))]",
+  fantasma: "bg-transparent text-texto hover:bg-superficie-2 [--canto:transparent]",
   suave: "bg-primario-suave text-primario-texto [--canto:color-mix(in_oklab,var(--primario)_42%,var(--superficie))]",
-  peligro: "bg-peligro-suave text-peligro [--canto:color-mix(in_oklab,var(--peligro)_42%,var(--superficie))]",
+  peligro: "bg-peligro-solido text-sobre-peligro [--canto:color-mix(in_oklab,var(--peligro-solido)_62%,black)]",
+  "peligro-suave": "bg-peligro-suave text-peligro [--canto:color-mix(in_oklab,var(--peligro-solido)_52%,var(--superficie))]",
 };
 const TAMANOS = { sm: "h-9 px-3.5 text-sm gap-1.5", md: "h-11 px-5 text-[0.9375rem] gap-2", lg: "h-13 px-7 text-base gap-2.5" };
 

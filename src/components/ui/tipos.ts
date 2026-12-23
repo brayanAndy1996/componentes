@@ -8,7 +8,14 @@
 import type { ComponentProps, ReactNode } from "react";
 
 export type BotonProps = ComponentProps<"button"> & {
-  variante?: "primario" | "secundario" | "suave" | "peligro";
+  /**
+   * - primario: la acción principal de la pantalla (una sola)
+   * - secundario: gris, con el texto en el color de la marca
+   * - terciario: gris neutro, para acciones de apoyo
+   * - contorno: solo borde · fantasma: solo texto · suave: tono claro de la marca
+   * - peligro: borrar o anular · peligro-suave: lo mismo, sin llamar tanto la atención
+   */
+  variante?: "primario" | "secundario" | "terciario" | "contorno" | "fantasma" | "suave" | "peligro" | "peligro-suave";
   tamano?: "sm" | "md" | "lg";
   icono?: ReactNode;
   cargando?: boolean;

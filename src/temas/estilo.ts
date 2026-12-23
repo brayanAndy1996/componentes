@@ -4,7 +4,7 @@
  * mostrarlo) y scripts/llevar.mjs (para escribir el tema.css del proyecto).
  */
 import { encimaDe, legible, resaltar } from "./color.ts";
-import { ESTADOS, PALETAS, type Paleta, type PaletaId, type Par } from "./paletas.ts";
+import { ESTADOS, PALETAS, PELIGRO_SOLIDO, type Paleta, type PaletaId, type Par } from "./paletas.ts";
 import { TIPOGRAFIAS, type TipografiaId } from "./tipografias.ts";
 
 export const FORMAS = {
@@ -34,7 +34,7 @@ export const SOMBRAS = {
 
 /* Los tipos de componente que tienen varios diseños, y cuáles son. */
 export const DISENOS = {
-  boton: ["solido", "relieve", "bloque"],
+  boton: ["solido", "pildora", "relieve", "bloque"],
   "campo-fecha": ["clasico", "atajos", "tira"],
   tabla: ["limpia", "tarjetas", "libreta"],
   horario: ["calendario", "tablero", "agenda"],
@@ -127,6 +127,9 @@ export function variablesDe(estilo: Estilo): Record<`--${string}`, string> {
     "--aviso": par(ESTADOS.aviso),
     "--peligro": par(ESTADOS.peligro),
     "--info": par(ESTADOS.info),
+    "--peligro-solido": PELIGRO_SOLIDO.fondo,
+    "--peligro-solido-fuerte": resaltar(PELIGRO_SOLIDO.fondo, PELIGRO_SOLIDO.texto),
+    "--sobre-peligro": PELIGRO_SOLIDO.texto,
     "--radio": f.control,
     "--radio-tarjeta": f.tarjeta,
     "--radio-pastilla": f.pastilla,

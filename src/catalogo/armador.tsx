@@ -132,7 +132,7 @@ function Controles() {
         const Demo = DEMOS[tipo];
         const disenos = TIPOS[tipo].disenos as Record<string, { nombre: string }>;
         return (
-          <Grupo key={tipo} titulo={TIPOS[tipo].nombre} nombre={tipo} className={tipo === "boton" ? "grid-cols-3" : undefined} opciones={claves(disenos)} valor={estilo.disenos[tipo]} alCambiar={(d) => cambiar({ disenos: { ...estilo.disenos, [tipo]: d } as Elecciones })}>
+          <Grupo key={tipo} titulo={TIPOS[tipo].nombre} nombre={tipo} className={tipo === "boton" ? "grid-cols-2" : undefined} opciones={claves(disenos)} valor={estilo.disenos[tipo]} alCambiar={(d) => cambiar({ disenos: { ...estilo.disenos, [tipo]: d } as Elecciones })}>
             {(d) => (
               <span className="pointer-events-none min-w-0 flex-1">
                 <span inert className="block">

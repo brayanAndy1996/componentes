@@ -22,14 +22,19 @@ function DemoBoton({ diseno, breve }: Demo) {
   return (
     <div className="flex flex-col items-center gap-6">
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Boton icono={<Icono de="mas" />}>Nueva venta</Boton>
-        <Boton variante="secundario">Cancelar</Boton>
-        <Boton variante="suave">Ver detalle</Boton>
-        <Boton variante="peligro">Eliminar</Boton>
+        <Boton>Primario</Boton>
+        <Boton variante="secundario">Secundario</Boton>
+        <Boton variante="terciario">Terciario</Boton>
+        <Boton variante="contorno">Contorno</Boton>
+        <Boton variante="fantasma">Fantasma</Boton>
+        <Boton variante="suave">Suave</Boton>
+        <Boton variante="peligro">Peligro</Boton>
+        <Boton variante="peligro-suave">Peligro suave</Boton>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Boton tamano="sm">Chico</Boton>
         <Boton tamano="lg">Grande</Boton>
+        <Boton icono={<Icono de="mas" />}>Con ícono</Boton>
         <Boton cargando>Guardando</Boton>
         <Boton disabled>Inactivo</Boton>
       </div>

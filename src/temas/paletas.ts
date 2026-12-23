@@ -26,9 +26,12 @@ export type Paleta = {
 export const ESTADOS = {
   exito: ["#0b6636", "#74dba0"],
   aviso: ["#7d4300", "#ffc65c"],
-  peligro: ["#ab1220", "#ffa6a3"],
+  peligro: ["#a80f1d", "#ffa29d"],
   info: ["#0a4c8c", "#9ccbfa"],
 } as const satisfies Record<string, Par>;
+
+/* Botón de peligro relleno: el mismo rojo en ambos modos, con texto blanco. */
+export const PELIGRO_SOLIDO = { fondo: "#d4303a", texto: "#ffffff" } as const;
 
 export const PALETAS = {
   base: {

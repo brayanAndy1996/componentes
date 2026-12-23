@@ -1,0 +1,9 @@
+{
+  "nombre": "Base",
+  "paleta": "base",
+  "tipografia": "hanken",
+  "forma": "suave",
+  "sombra": "suave",
+  "disenos": { "boton": "solido", "campo-fecha": "clasico", "tabla": "limpia" },
+  "negocio": "natacion"
+}

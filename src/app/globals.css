@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "../temas/fuentes.css";
+@import "../temas/puente.css";
+
+body { font-family: var(--fuente-texto); background: var(--fondo); color: var(--texto); }

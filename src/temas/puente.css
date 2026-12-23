@@ -1,0 +1,77 @@
+/*
+ * PUENTE: convierte las variables del estilo en clases de Tailwind.
+ * Ej.: --primario  →  bg-primario, text-primario, border-primario
+ */
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-campo: var(--campo);
+  --color-borde: var(--borde);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-primario: var(--primario);
+  --color-primario-fuerte: var(--primario-fuerte);
+  --color-primario-suave: color-mix(in oklab, var(--primario) 13%, var(--superficie));
+  --color-sobre-primario: var(--sobre-primario);
+  --color-primario-texto: var(--primario-texto);
+  --color-acento: var(--acento);
+  --color-sobre-acento: var(--sobre-acento);
+  --color-exito: var(--exito);
+  --color-exito-suave: color-mix(in oklab, var(--exito) 13%, var(--superficie));
+  --color-aviso: var(--aviso);
+  --color-aviso-suave: color-mix(in oklab, var(--aviso) 13%, var(--superficie));
+  --color-peligro: var(--peligro);
+  --color-peligro-suave: color-mix(in oklab, var(--peligro) 13%, var(--superficie));
+  --color-info: var(--info);
+  --color-info-suave: color-mix(in oklab, var(--info) 13%, var(--superficie));
+
+  --radius-control: var(--radio);
+  --radius-tarjeta: var(--radio-tarjeta);
+  --radius-pastilla: var(--radio-pastilla);
+  --shadow-control: var(--sombra-control);
+  --shadow-tarjeta: var(--sombra-tarjeta);
+  --shadow-flotante: var(--sombra-flotante);
+  --font-titulo: var(--fuente-titulo);
+  --font-texto: var(--fuente-texto);
+}
+
+/* Modo: sigue al sistema, o se fuerza con data-modo="claro" | "oscuro" */
+:root { color-scheme: light dark; }
+[data-modo="claro"] { color-scheme: light; }
+[data-modo="oscuro"] { color-scheme: dark; }
+
+/* Título con la voz del estilo. El tamaño lo pones tú: titulo text-3xl */
+@utility titulo {
+  font-family: var(--fuente-titulo);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--tracking-titulo);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+/* Borde con el grosor del estilo: borde, borde-t o borde-b */
+@utility borde {
+  border-style: solid;
+  border-width: var(--grosor);
+  border-color: var(--borde);
+}
+@utility borde-b {
+  border-bottom-style: solid;
+  border-bottom-width: var(--grosor);
+  border-bottom-color: var(--borde);
+}
+@utility borde-t {
+  border-top-style: solid;
+  border-top-width: var(--grosor);
+  border-top-color: var(--borde);
+}
+
+/* Contorno de foco, visible solo al navegar con teclado */
+@utility foco {
+  &:focus-visible,
+  &[data-focus-visible] {
+    outline: 2px solid var(--primario-texto);
+    outline-offset: 2px;
+  }
+}

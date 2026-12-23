@@ -1,0 +1,9 @@
+{
+  "nombre": "Mercado",
+  "paleta": "mostaza",
+  "tipografia": "caprasimo",
+  "forma": "redondo",
+  "sombra": "dura",
+  "disenos": { "boton": "bloque", "campo-fecha": "tira", "tabla": "libreta" },
+  "negocio": "restaurante"
+}

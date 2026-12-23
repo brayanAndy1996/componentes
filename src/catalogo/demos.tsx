@@ -1,0 +1,107 @@
+"use client";
+import { type ComponentType, useState } from "react";
+import { COMPONENTES, type ApoyoId } from "@/catalogo/registro";
+import { CampoTexto } from "@/components/ui/campo-texto";
+import { Casilla } from "@/components/ui/casilla";
+import { Estado } from "@/components/ui/estado";
+import { Icono } from "@/components/ui/iconos";
+import { Seleccion } from "@/components/ui/seleccion";
+import type { BotonProps, CampoFechaProps, TablaProps } from "@/components/ui/tipos";
+import { cx } from "@/lib/cx";
+import { useHoy } from "@/lib/fechas";
+import type { TipoId } from "@/temas/estilo";
+
+/* Cómo se muestra cada tipo en el catálogo. `breve` es la versión de miniatura. */
+type Demo = { diseno: string; breve?: boolean };
+
+function DemoBoton({ diseno, breve }: Demo) {
+  const Boton = COMPONENTES.boton[diseno as keyof typeof COMPONENTES.boton] as ComponentType<BotonProps>;
+  if (breve) return <Boton>Confirmar</Boton>;
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Boton icono={<Icono de="mas" />}>Nueva venta</Boton>
+        <Boton variante="secundario">Cancelar</Boton>
+        <Boton variante="suave">Ver detalle</Boton>
+        <Boton variante="peligro">Eliminar</Boton>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Boton tamano="sm">Chico</Boton>
+        <Boton tamano="lg">Grande</Boton>
+        <Boton cargando>Guardando</Boton>
+        <Boton disabled>Inactivo</Boton>
+      </div>
+    </div>
+  );
+}
+
+function DemoFecha({ diseno, breve }: Demo) {
+  const CampoFecha = COMPONENTES["campo-fecha"][diseno as keyof (typeof COMPONENTES)["campo-fecha"]] as ComponentType<CampoFechaProps>;
+  const hoy = useHoy();
+  const [elegida, setElegida] = useState<string | null | undefined>(undefined);
+  const value = elegida === undefined ? (hoy?.toString() ?? null) : elegida;
+  return <CampoFecha etiqueta="Día de la clase" etiquetaOculta={breve} value={value} onChange={setElegida} ayuda={breve ? undefined : "Puedes cambiarla hasta un día antes."} className="w-full max-w-sm" />;
+}
+
+type Producto = { id: string; nombre: string; codigo: string; stock: number; vence: string };
+const PRODUCTOS: Producto[] = [
+  { id: "1", nombre: "Paracetamol 500 mg", codigo: "MED-0142", stock: 320, vence: "08/2028" },
+  { id: "2", nombre: "Alcohol en gel 250 ml", codigo: "HIG-0087", stock: 14, vence: "02/2028" },
+  { id: "3", nombre: "Vitamina C efervescente", codigo: "VIT-0031", stock: 96, vence: "11/2027" },
+  { id: "4", nombre: "Suero oral sabor fresa", codigo: "MED-0208", stock: 0, vence: "05/2027" },
+  { id: "5", nombre: "Venda elástica 10 cm", codigo: "CUR-0019", stock: 41, vence: "01/2030" },
+];
+
+function DemoTabla({ diseno, breve }: Demo) {
+  const Tabla = COMPONENTES.tabla[diseno as keyof typeof COMPONENTES.tabla] as ComponentType<TablaProps<Producto>>;
+  return (
+    <div className="w-full">
+      <Tabla
+        etiqueta={`Productos, diseño ${diseno}`}
+        filas={breve ? PRODUCTOS.slice(0, 3) : PRODUCTOS}
+        idDe={(p) => p.id}
+        porPagina={breve ? undefined : 4}
+        columnas={[
+          { id: "nombre", titulo: "Producto", valor: (p) => p.nombre, principal: true, ordenable: true },
+          ...(breve ? [] : [{ id: "codigo", titulo: "Código", valor: (p: Producto) => p.codigo }, { id: "vence", titulo: "Vence", valor: (p: Producto) => p.vence }]),
+          { id: "stock", titulo: "Stock", valor: (p) => p.stock, numerica: true, ordenable: true },
+          { id: "estado", titulo: "Estado", valor: (p) => p.stock, celda: (p) => (p.stock === 0 ? <Estado tono="peligro">Agotado</Estado> : p.stock < 20 ? <Estado tono="aviso">Por agotarse</Estado> : <Estado tono="exito">Disponible</Estado>) },
+        ]}
+      />
+    </div>
+  );
+}
+
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, tabla: DemoTabla };
+
+function DemoSeleccion() {
+  const [value, setValue] = useState("tarde");
+  return <Seleccion etiqueta="Turno" value={value} onChange={setValue} opciones={[{ valor: "manana", texto: "Mañana" }, { valor: "tarde", texto: "Tarde" }, { valor: "noche", texto: "Noche" }]} className="w-full max-w-sm" />;
+}
+
+export const DEMOS_APOYO: Record<ApoyoId, ComponentType<{ breve?: boolean }>> = {
+  "campo-texto": ({ breve }) => (
+    <div className={cx("flex w-full max-w-sm flex-col gap-5")}>
+      <CampoTexto etiqueta="Buscar producto" type="search" placeholder="Nombre o código" icono={<Icono de="buscar" />} />
+      {!breve && <CampoTexto etiqueta="Contraseña" type="password" defaultValue="natacion" icono={<Icono de="candado" />} ayuda="Mínimo 8 caracteres." />}
+      {!breve && <CampoTexto etiqueta="Correo" type="email" defaultValue="ana@correo" icono={<Icono de="correo" />} error="Falta la terminación, como .com" />}
+    </div>
+  ),
+  seleccion: DemoSeleccion,
+  casilla: () => (
+    <div className="flex flex-col gap-1">
+      <Casilla defaultChecked>Avisar por correo</Casilla>
+      <Casilla>Repetir cada semana</Casilla>
+      <Casilla disabled>Cobro automático</Casilla>
+    </div>
+  ),
+  estado: () => (
+    <div className="flex flex-wrap justify-center gap-2">
+      <Estado tono="exito">Pagado</Estado>
+      <Estado tono="aviso">Pendiente</Estado>
+      <Estado tono="peligro">Agotado</Estado>
+      <Estado tono="info">En camino</Estado>
+      <Estado>Borrador</Estado>
+    </div>
+  ),
+};

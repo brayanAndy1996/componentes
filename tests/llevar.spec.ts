@@ -1,0 +1,48 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+
+const RAIZ = path.resolve(import.meta.dirname, "..");
+const llevar = (...args: string[]) => execFileSync(process.execPath, ["--disable-warning=ExperimentalWarning", "scripts/llevar.mjs", ...args], { cwd: RAIZ, encoding: "utf8" });
+
+let proyecto: string;
+const leer = (r: string) => readFileSync(path.join(proyecto, r), "utf8");
+
+test.beforeEach(() => {
+  proyecto = mkdtempSync(path.join(tmpdir(), "llevar-"));
+  mkdirSync(path.join(proyecto, "src/app"), { recursive: true });
+  writeFileSync(path.join(proyecto, "package.json"), JSON.stringify({ dependencies: { next: "16", tailwindcss: "4" } }));
+  writeFileSync(path.join(proyecto, "src/app/globals.css"), '@import "tailwindcss";\n');
+});
+test.afterEach(() => rmSync(proyecto, { recursive: true, force: true }));
+
+test("copia el tema, sus fuentes y los diseños elegidos", () => {
+  const salida = llevar("mercado", proyecto);
+  expect(leer("src/components/ui/boton.tsx")).toBe(readFileSync(path.join(RAIZ, "src/disenos/boton/bloque.tsx"), "utf8"));
+  expect(leer("src/components/ui/campo-fecha.tsx")).toContain("Tira de días");
+  expect(leer("src/app/globals.css")).toContain('@import "../estilo/tema.css";');
+  const tema = leer("src/estilo/tema.css");
+  for (const [, archivo] of tema.matchAll(/url\("\.\/([^"]+)"\)/g)) expect(existsSync(path.join(proyecto, "src/estilo", archivo)), archivo).toBe(true);
+  expect(tema).toContain("Caprasimo");
+  expect(tema).not.toContain("Archivo Variable");
+  expect(salida).toContain("npm install react-aria-components @internationalized/date");
+  expect(existsSync(path.join(proyecto, "src/pantallas"))).toBe(false);
+});
+
+test("nada de lo copiado depende del catálogo", () => {
+  llevar("base", proyecto, "--con-pantallas");
+  for (const r of ["components/ui/boton.tsx", "components/ui/tabla.tsx", "components/ui/campo-fecha.tsx", "pantallas/lista.tsx", "pantallas/acceso.tsx"])
+    expect(leer(`src/${r}`), r).not.toMatch(/@\/(catalogo|disenos|temas)\//);
+});
+
+test("respeta lo que cambiaste, salvo con --reemplazar", () => {
+  llevar("base", proyecto);
+  const boton = path.join(proyecto, "src/components/ui/boton.tsx");
+  writeFileSync(boton, "// mío");
+  expect(llevar("base", proyecto)).toContain("No los toqué");
+  expect(readFileSync(boton, "utf8")).toBe("// mío");
+  llevar("base", proyecto, "--reemplazar");
+  expect(readFileSync(boton, "utf8")).toContain("Sólido");
+});

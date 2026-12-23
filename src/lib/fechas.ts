@@ -21,6 +21,10 @@ function hoyEstable() {
  */
 export const useHoy = () => useSyncExternalStore(nadaQueEscuchar, hoyEstable, () => null);
 
+/** La medianoche UTC de una fecha, sin leer el reloj (Next.js lo prohíbe al
+    generar páginas por adelantado, y `toDate` de la librería lo lee). */
+export const enUTC = (iso: string) => new Date(`${iso}T00:00:00Z`);
+
 export function textoFecha(iso: string, opciones: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) {
-  return new Intl.DateTimeFormat(IDIOMA, { ...opciones, timeZone: "UTC" }).format(parseDate(iso).toDate("UTC"));
+  return new Intl.DateTimeFormat(IDIOMA, { ...opciones, timeZone: "UTC" }).format(enUTC(iso));
 }

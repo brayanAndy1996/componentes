@@ -36,6 +36,46 @@ const [fecha, setFecha] = useState<string | null>(null); // "2027-03-15"
   ]}
   acciones={(a) => <button onClick={() => editar(a)}>Editar</button>}
 />`,
+  horario: `import { Horario } from "@/components/ui/horario";
+
+const [fecha, setFecha] = useState("2027-03-10"); // cualquier día de la semana
+
+<Horario
+  etiqueta="Clases de la semana"
+  fecha={fecha}
+  onFecha={setFecha}
+  alElegir={(turno) => abrir(turno.id)}
+  turnos={[
+    {
+      id: "1",
+      titulo: "Niños, nivel 2",
+      detalle: "Prof. Andrea",
+      fecha: "2027-03-10",
+      inicio: "16:00",
+      fin: "17:00",
+      color: "primario", // "exito" | "aviso" | "info" | "neutro"
+      cupos: { usados: 8, total: 10 },
+    },
+  ]}
+/>`,
+  menu: `// app/(sistema)/layout.tsx: el menú rodea todas las páginas de esa sección
+"use client";
+import { usePathname } from "next/navigation";
+import { Icono } from "@/components/ui/iconos";
+import { Menu } from "@/components/ui/menu";
+
+const ITEMS = [
+  { id: "/inicio", href: "/inicio", texto: "Inicio", icono: <Icono de="inicio" /> },
+  { id: "/reservas", href: "/reservas", texto: "Reservas", icono: <Icono de="lista" />, avisos: 3 },
+];
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <Menu marca="Mi negocio" items={ITEMS} activo={usePathname()} usuario="Rosa Medina">
+      {children}
+    </Menu>
+  );
+}`,
   "campo-texto": `import { CampoTexto } from "@/components/ui/campo-texto";
 
 <CampoTexto etiqueta="Correo" name="correo" type="email" error={errores.correo} />`,

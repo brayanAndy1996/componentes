@@ -11,6 +11,12 @@ import * as botonSolido from "@/disenos/boton/solido";
 import * as fechaAtajos from "@/disenos/campo-fecha/atajos";
 import * as fechaClasico from "@/disenos/campo-fecha/clasico";
 import * as fechaTira from "@/disenos/campo-fecha/tira";
+import * as horarioAgenda from "@/disenos/horario/agenda";
+import * as horarioCalendario from "@/disenos/horario/calendario";
+import * as horarioTablero from "@/disenos/horario/tablero";
+import * as menuInferior from "@/disenos/menu/inferior";
+import * as menuLateral from "@/disenos/menu/lateral";
+import * as menuSuperior from "@/disenos/menu/superior";
 import * as tablaLibreta from "@/disenos/tabla/libreta";
 import * as tablaLimpia from "@/disenos/tabla/limpia";
 import * as tablaTarjetas from "@/disenos/tabla/tarjetas";
@@ -20,6 +26,8 @@ export const COMPONENTES = {
   boton: { solido: botonSolido.Boton, relieve: botonRelieve.Boton, bloque: botonBloque.Boton },
   "campo-fecha": { clasico: fechaClasico.CampoFecha, atajos: fechaAtajos.CampoFecha, tira: fechaTira.CampoFecha },
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
+  horario: { calendario: horarioCalendario.Horario, tablero: horarioTablero.Horario, agenda: horarioAgenda.Horario },
+  menu: { lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu },
 } satisfies { [T in TipoId]: Record<Elecciones[T], unknown> };
 
 type Ficha = { nombre: string; conviene: string };
@@ -52,6 +60,26 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       limpia: { nombre: "Limpia", conviene: "Paneles generales. Fácil de leer; en celular se compacta en dos renglones." },
       tarjetas: { nombre: "Tarjetas", conviene: "Listas cortas donde cada fila importa. En celular, cada una es una ficha." },
       libreta: { nombre: "Libreta", conviene: "Muchos datos a la vez: inventario, caja, asistencia. En celular se desliza." },
+    },
+  },
+  horario: {
+    nombre: "Horario semanal",
+    grupo: "Datos",
+    resumen: "Para clases, turnos del personal, citas o reservas de la semana.",
+    disenos: {
+      calendario: { nombre: "Calendario", conviene: "Ver huecos libres y qué coincide a la misma hora. En celular, un día a la vez." },
+      tablero: { nombre: "Tablero", conviene: "Ver cupos y encargados de un vistazo, sin importar cuánto dura cada turno." },
+      agenda: { nombre: "Agenda", conviene: "Pocas citas por día, equipos que miran desde el celular, o para imprimir." },
+    },
+  },
+  menu: {
+    nombre: "Menú",
+    grupo: "Navegación",
+    resumen: "Para moverse entre las secciones. Rodea la página y se adapta al celular.",
+    disenos: {
+      lateral: { nombre: "Lateral", conviene: "Sistemas internos en PC, con muchas secciones. En celular se guarda en un cajón." },
+      superior: { nombre: "Superior", conviene: "Pocas secciones y pantallas que necesitan todo el ancho, como tablas y horarios." },
+      inferior: { nombre: "Inferior", conviene: "Equipos que trabajan desde el celular. Hasta 5 secciones, al alcance del pulgar." },
     },
   },
 };

@@ -1,19 +1,24 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { ConElecciones } from "@/catalogo/elecciones";
 import { useHoy } from "@/lib/fechas";
 import { PantallaAcceso } from "@/pantallas/acceso";
-import { EJEMPLOS, reservasDeEjemplo } from "@/pantallas/datos-ejemplo";
+import { EJEMPLOS, reservasDeEjemplo, turnosDeEjemplo } from "@/pantallas/datos-ejemplo";
+import { PantallaHorario } from "@/pantallas/horario";
 import { Mesa, Piscina } from "@/pantallas/ilustraciones";
 import { PantallaLista, type Reserva } from "@/pantallas/lista";
+import { Marco, SECCIONES } from "@/pantallas/marco";
 import { type Estilo, validarEstilo, variablesDe } from "@/temas/estilo";
 
 export type Modo = "claro" | "oscuro";
-export type PantallaId = "acceso" | "lista";
+export const PANTALLAS = { acceso: "Acceso", lista: "Lista con filtros", horario: "Horario" } as const;
+export type PantallaId = keyof typeof PANTALLAS;
 export type Pedido = { pantalla: PantallaId; estilo: Estilo; modo: Modo };
 
 /** La vista avisa con esto al armador que ya puede recibir el estilo. */
 export const LISTA = "vista-lista";
+/** Y con esto, que se eligió otra pantalla desde su propio menú. */
+export type IrA = { irA: PantallaId };
 
 /** Para abrir una vista suelta: /vista#... */
 export const enHash = (p: Pedido) => `#${encodeURIComponent(JSON.stringify(p))}`;
@@ -22,7 +27,7 @@ function leer(dato: unknown): Pedido | null {
   const d = dato as Partial<Pedido> | null;
   const estilo = validarEstilo(d?.estilo);
   if (!estilo) return null;
-  return { estilo, pantalla: d?.pantalla === "lista" ? "lista" : "acceso", modo: d?.modo === "oscuro" ? "oscuro" : "claro" };
+  return { estilo, pantalla: d?.pantalla && Object.hasOwn(PANTALLAS, d.pantalla) ? d.pantalla : "acceso", modo: d?.modo === "oscuro" ? "oscuro" : "claro" };
 }
 
 /* Una pantalla completa con un estilo. Vive en un iframe del armador, que le
@@ -54,10 +59,38 @@ export function Vista() {
   }, [pedido]);
 
   if (!pedido) return null;
+  const { pantalla, estilo } = pedido;
+  const irA = (destino: PantallaId) => {
+    setPedido({ ...pedido, pantalla: destino });
+    if (window.parent !== window) window.parent.postMessage({ irA: destino } satisfies IrA, location.origin);
+  };
   return (
-    <ConElecciones valor={pedido.estilo.disenos}>
-      {pedido.pantalla === "acceso" ? <Acceso estilo={pedido.estilo} /> : <Lista key={pedido.estilo.negocio} estilo={pedido.estilo} />}
+    <ConElecciones valor={estilo.disenos}>
+      {pantalla === "acceso" ? (
+        <Acceso estilo={estilo} />
+      ) : (
+        <DentroDelMenu key={estilo.negocio} estilo={estilo} pantalla={pantalla} irA={irA}>
+          {pantalla === "lista" ? <Lista estilo={estilo} /> : <Horario estilo={estilo} />}
+        </DentroDelMenu>
+      )}
     </ConElecciones>
+  );
+}
+
+/* El menú de muestra: solo lleva a las pantallas que ya existen. */
+function DentroDelMenu({ estilo, pantalla, irA, children }: { estilo: Estilo; pantalla: PantallaId; irA: (p: PantallaId) => void; children: ReactNode }) {
+  const { marca, usuario } = EJEMPLOS[estilo.negocio];
+  const alTocar = (e: MouseEvent) => {
+    const direccion = (e.target as Element).closest("a")?.getAttribute("href");
+    const seccion = SECCIONES.find((s) => direccion?.endsWith(s.href));
+    if (!seccion) return;
+    e.preventDefault();
+    if (Object.hasOwn(PANTALLAS, seccion.id)) irA(seccion.id as PantallaId);
+  };
+  return (
+    <div onClickCapture={alTocar}>
+      <Marco marca={marca} activo={pantalla} usuario={usuario} alSalir={() => irA("acceso")}>{children}</Marco>
+    </div>
   );
 }
 
@@ -77,9 +110,16 @@ function Acceso({ estilo }: { estilo: Estilo }) {
 
 function Lista({ estilo }: { estilo: Estilo }) {
   const hoy = useHoy();
-  const { marca, nombres, filas } = EJEMPLOS[estilo.negocio];
+  const { nombres, filas } = EJEMPLOS[estilo.negocio];
   const iniciales = useMemo(() => (hoy ? reservasDeEjemplo(filas, hoy) : []), [filas, hoy]);
   const [canceladas, setCanceladas] = useState<string[]>([]);
   const reservas = useMemo<Reserva[]>(() => iniciales.map((r) => (canceladas.includes(r.id) ? { ...r, estado: "cancelada" } : r)), [iniciales, canceladas]);
-  return <PantallaLista marca={marca} nombres={nombres} reservas={reservas} alCancelar={(r) => setCanceladas((c) => [...c, r.id])} />;
+  return <PantallaLista nombres={nombres} reservas={reservas} alCancelar={(r) => setCanceladas((c) => [...c, r.id])} />;
+}
+
+function Horario({ estilo }: { estilo: Estilo }) {
+  const hoy = useHoy();
+  const { crear, clases } = EJEMPLOS[estilo.negocio];
+  const turnos = useMemo(() => (hoy ? turnosDeEjemplo(clases, hoy) : []), [clases, hoy]);
+  return <PantallaHorario crear={crear} turnos={turnos} />;
 }

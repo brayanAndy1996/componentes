@@ -4,6 +4,12 @@
   "tipografia": "hanken",
   "forma": "suave",
   "sombra": "suave",
-  "disenos": { "boton": "solido", "campo-fecha": "clasico", "tabla": "limpia" },
+  "disenos": {
+    "boton": "solido",
+    "campo-fecha": "clasico",
+    "tabla": "limpia",
+    "horario": "calendario",
+    "menu": "lateral"
+  },
   "negocio": "natacion"
 }

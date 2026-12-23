@@ -27,7 +27,7 @@ export function CampoFecha({ etiqueta, etiquetaOculta, value, onChange, min, max
     <I18nProvider locale={IDIOMA}>
       <DatePicker
         aria-labelledby={id}
-        value={aFecha(value)}
+        value={hoy ? aFecha(value) : null} // sin leer el reloj al generar la página por adelantado
         onChange={(f) => onChange(f ? f.toString() : null)}
         minValue={aFecha(min)}
         maxValue={aFecha(max)}

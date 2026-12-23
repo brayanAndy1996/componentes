@@ -56,6 +56,51 @@ export type Columna<T> = {
   numerica?: boolean;
 };
 
+export type ItemMenu = {
+  id: string;
+  texto: string;
+  href: string;
+  icono: ReactNode;
+  /** Cuántas cosas hay por revisar ahí. */
+  avisos?: number;
+};
+
+export type MenuProps = {
+  marca: string;
+  items: ItemMenu[];
+  /** El id de la sección en la que está la persona. */
+  activo: string;
+  usuario: string;
+  alSalir?: () => void;
+  /** La página. El menú la coloca a su lado, arriba o abajo. */
+  children: ReactNode;
+};
+
+export type Turno = {
+  id: string;
+  titulo: string;
+  detalle?: string;
+  /** "aaaa-mm-dd" */
+  fecha: string;
+  /** "hh:mm" */
+  inicio: string;
+  fin: string;
+  color?: "primario" | "exito" | "aviso" | "info" | "neutro";
+  cupos?: { usados: number; total: number };
+};
+
+export type HorarioProps = {
+  /** Describe el horario para lectores de pantalla. */
+  etiqueta: string;
+  /** El día que se está viendo ("aaaa-mm-dd"). Define la semana. */
+  fecha: string;
+  onFecha: (fecha: string) => void;
+  turnos: Turno[];
+  /** El id del turno marcado. */
+  elegido?: string | null;
+  alElegir: (turno: Turno) => void;
+};
+
 export type TablaProps<T> = {
   /** Describe la tabla para lectores de pantalla. */
   etiqueta: string;

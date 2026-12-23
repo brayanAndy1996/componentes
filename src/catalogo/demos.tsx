@@ -1,14 +1,16 @@
 "use client";
-import { type ComponentType, useState } from "react";
+import { type ComponentType, useMemo, useState } from "react";
 import { COMPONENTES, type ApoyoId } from "@/catalogo/registro";
 import { CampoTexto } from "@/components/ui/campo-texto";
 import { Casilla } from "@/components/ui/casilla";
 import { Estado } from "@/components/ui/estado";
 import { Icono } from "@/components/ui/iconos";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CampoFechaProps, TablaProps } from "@/components/ui/tipos";
+import type { BotonProps, CampoFechaProps, HorarioProps, MenuProps, TablaProps } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
 import { useHoy } from "@/lib/fechas";
+import { EJEMPLOS, turnosDeEjemplo } from "@/pantallas/datos-ejemplo";
+import { SECCIONES } from "@/pantallas/marco";
 import type { TipoId } from "@/temas/estilo";
 
 /* Cómo se muestra cada tipo en el catálogo. `breve` es la versión de miniatura. */
@@ -72,7 +74,55 @@ function DemoTabla({ diseno, breve }: Demo) {
   );
 }
 
-export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, tabla: DemoTabla };
+function DemoHorario({ diseno }: Demo) {
+  const Horario = COMPONENTES.horario[diseno as keyof typeof COMPONENTES.horario] as ComponentType<HorarioProps>;
+  const hoy = useHoy();
+  const turnos = useMemo(() => (hoy ? turnosDeEjemplo(EJEMPLOS.natacion.clases, hoy) : []), [hoy]);
+  const [vista, setVista] = useState<string | null>(null);
+  const [elegido, setElegido] = useState<string | null>(null);
+  const fecha = vista ?? hoy?.toString();
+  if (!fecha) return null;
+  return <div className="w-full"><Horario etiqueta={`Clases, diseño ${diseno}`} fecha={fecha} onFecha={setVista} turnos={turnos} elegido={elegido} alElegir={(t) => setElegido(t.id === elegido ? null : t.id)} /></div>;
+}
+
+function DemoMenu({ diseno }: Demo) {
+  const Menu = COMPONENTES.menu[diseno as keyof typeof COMPONENTES.menu] as ComponentType<MenuProps>;
+  const [activo, setActivo] = useState("lista");
+  return (
+    <div
+      className="borde w-full overflow-clip rounded-[16px] [--alto-menu:35rem]"
+      onClickCapture={(e) => {
+        const direccion = (e.target as Element).closest("a")?.getAttribute("href");
+        const seccion = SECCIONES.find((s) => direccion?.endsWith(s.href));
+        if (!seccion) return;
+        e.preventDefault(); // es una muestra: cambia la sección sin salir de la página
+        setActivo(seccion.id);
+      }}
+    >
+      <Menu marca="Delfín Natación" items={SECCIONES} activo={activo} usuario="Rosa Medina" alSalir={() => {}}>
+        <div className="flex flex-col gap-4 p-5">
+          <p className="titulo text-2xl">{SECCIONES.find((s) => s.id === activo)?.texto}</p>
+          <div aria-hidden="true" className="grid grid-cols-2 gap-3">
+            <span className="borde h-20 rounded-control bg-superficie" />
+            <span className="borde h-20 rounded-control bg-superficie" />
+            <span className="borde col-span-2 h-36 rounded-control bg-superficie" />
+          </div>
+        </div>
+      </Menu>
+    </div>
+  );
+}
+
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu };
+
+/* Los que ocupan todo el ancho de la página. Sus miniaturas se dibujan a
+   tamaño de PC y se encogen. */
+export const ES_ANCHO: Partial<Record<TipoId, true>> = { tabla: true, horario: true, menu: true };
+
+export function Miniatura({ tipo, diseno, ancho = 960, escala }: { tipo: TipoId; diseno: string; ancho?: number; escala: number }) {
+  const Demo = DEMOS[tipo];
+  return <div style={{ width: ancho, zoom: escala }} className="shrink-0 p-4"><Demo diseno={diseno} breve /></div>;
+}
 
 function DemoSeleccion() {
   const [value, setValue] = useState("tarde");

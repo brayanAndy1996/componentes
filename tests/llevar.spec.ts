@@ -33,7 +33,7 @@ test("copia el tema, sus fuentes y los diseños elegidos", () => {
 
 test("nada de lo copiado depende del catálogo", () => {
   llevar("base", proyecto, "--con-pantallas");
-  for (const r of ["components/ui/boton.tsx", "components/ui/tabla.tsx", "components/ui/campo-fecha.tsx", "pantallas/lista.tsx", "pantallas/acceso.tsx"])
+  for (const r of ["components/ui/boton.tsx", "components/ui/tabla.tsx", "components/ui/campo-fecha.tsx", "components/ui/horario.tsx", "components/ui/menu.tsx", "pantallas/lista.tsx", "pantallas/acceso.tsx", "pantallas/horario.tsx", "pantallas/marco.tsx"])
     expect(leer(`src/${r}`), r).not.toMatch(/@\/(catalogo|disenos|temas)\//);
 });
 

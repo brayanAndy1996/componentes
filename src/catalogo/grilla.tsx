@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useBorrador } from "@/catalogo/borrador";
 import { ConEstilo } from "@/catalogo/con-estilo";
 import { Codigo } from "@/catalogo/copiar";
-import { DEMOS, DEMOS_APOYO } from "@/catalogo/demos";
+import { DEMOS, DEMOS_APOYO, ES_ANCHO } from "@/catalogo/demos";
 import { type ApoyoId, TIPOS } from "@/catalogo/registro";
 import { Icono } from "@/components/ui/iconos";
 import { Boton } from "@/disenos/boton/solido";
@@ -29,21 +29,22 @@ export function Grilla({ tipo, codigos }: { tipo: TipoId; codigos: Record<string
   const [abierto, setAbierto] = useState<string | null>(null);
   const ficha = TIPOS[tipo];
   const Demo = DEMOS[tipo];
-  const anchas = tipo === "tabla" && ancho === "pc";
+  const esAncho = !!ES_ANCHO[tipo];
+  const anchas = esAncho && ancho === "pc";
 
   return (
     <div className="flex flex-col gap-5">
-      {tipo === "tabla" && (
+      {esAncho && (
         <div className="max-md:hidden">
           <Conmutador etiqueta="Ancho" valor={ancho} alCambiar={setAncho} opciones={[["pc", "En PC"], ["celular", "En celular"]]} />
         </div>
       )}
-      <ul className={cx("grid gap-6", !anchas && "md:grid-cols-[repeat(auto-fill,minmax(20.5rem,1fr))]")}>
+      <ul className={cx("grid gap-6", esAncho && "items-start", !anchas && "md:grid-cols-[repeat(auto-fill,minmax(20.5rem,1fr))]")}>
         {Object.entries(ficha.disenos).map(([id, d]) => {
           const elegido = estilo.disenos[tipo] === id;
           return (
             <li key={id} className={cx("borde flex min-w-0 flex-col overflow-hidden rounded-tarjeta bg-superficie shadow-tarjeta", elegido && "border-primario-texto ring-1 ring-primario-texto")}>
-              <ConEstilo className={cx("relative grid flex-1 grid-cols-[minmax(0,1fr)] place-items-center p-5 sm:p-7", tipo !== "tabla" && "min-h-64")}>
+              <ConEstilo className={cx("relative grid flex-1 grid-cols-[minmax(0,1fr)] place-items-center p-5 sm:p-7", !esAncho && "min-h-64")}>
                 <Demo diseno={id} />
               </ConEstilo>
               <div className="borde-t flex flex-wrap items-start justify-between gap-x-6 gap-y-4 p-5">

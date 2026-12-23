@@ -50,7 +50,7 @@
   text-wrap: balance;
 }
 
-/* Borde con el grosor del estilo: borde, borde-t o borde-b */
+/* Borde con el grosor del estilo: borde, borde-t, borde-r o borde-b */
 @utility borde {
   border-style: solid;
   border-width: var(--grosor);
@@ -60,6 +60,11 @@
   border-bottom-style: solid;
   border-bottom-width: var(--grosor);
   border-bottom-color: var(--borde);
+}
+@utility borde-r {
+  border-right-style: solid;
+  border-right-width: var(--grosor);
+  border-right-color: var(--borde);
 }
 @utility borde-t {
   border-top-style: solid;

@@ -37,6 +37,8 @@ export const DISENOS = {
   boton: ["solido", "relieve", "bloque"],
   "campo-fecha": ["clasico", "atajos", "tira"],
   tabla: ["limpia", "tarjetas", "libreta"],
+  horario: ["calendario", "tablero", "agenda"],
+  menu: ["lateral", "superior", "inferior"],
 } as const;
 
 export const NEGOCIOS = { natacion: "Escuela de natación", restaurante: "Restaurante" } as const;

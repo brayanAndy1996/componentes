@@ -6,10 +6,10 @@ import { CambiarModo } from "@/catalogo/barra";
 import { guardadoIgual, useBorrador } from "@/catalogo/borrador";
 import { ConEstilo } from "@/catalogo/con-estilo";
 import { Copiar } from "@/catalogo/copiar";
-import { DEMOS } from "@/catalogo/demos";
+import { DEMOS, ES_ANCHO, Miniatura } from "@/catalogo/demos";
 import { Conmutador } from "@/catalogo/grilla";
 import { TIPOS } from "@/catalogo/registro";
-import { LISTA, type PantallaId, type Pedido } from "@/catalogo/vista";
+import { type IrA, LISTA, PANTALLAS, type PantallaId, type Pedido } from "@/catalogo/vista";
 import { CampoTexto } from "@/components/ui/campo-texto";
 import { Icono } from "@/components/ui/iconos";
 import { Boton } from "@/disenos/boton/solido";
@@ -136,8 +136,8 @@ function Controles() {
             {(d) => (
               <span className="pointer-events-none min-w-0 flex-1">
                 <span inert className="block">
-                  <ConEstilo className={cx("grid grid-cols-[minmax(0,1fr)] place-items-center overflow-hidden p-3", tipo === "boton" ? "h-18 [&>*]:[zoom:0.72]" : "[&>*]:[zoom:0.72]", tipo === "tabla" && "max-h-36 place-items-start")}>
-                    <Demo diseno={d} breve />
+                  <ConEstilo className={cx("grid grid-cols-[minmax(0,1fr)] overflow-hidden", ES_ANCHO[tipo] ? "h-40 justify-items-center" : "place-items-center p-3 [&>*]:[zoom:0.72]", tipo === "boton" && "h-18")}>
+                    {ES_ANCHO[tipo] ? <Miniatura tipo={tipo} diseno={d} escala={0.37} /> : <Demo diseno={d} breve />}
                   </ConEstilo>
                 </span>
                 <span className="borde-t block px-3 py-2 text-sm">{disenos[d].nombre}</span>
@@ -157,7 +157,7 @@ function Controles() {
 const TAMANOS = { pc: { ancho: 1280, alto: 800 }, celular: { ancho: 390, alto: 844 } };
 
 /* La pantalla real dentro de un iframe, encogida para que entre completa. */
-function VistaPrevia({ pantalla, tamano }: { pantalla: PantallaId; tamano: keyof typeof TAMANOS }) {
+function VistaPrevia({ pantalla, tamano, irA }: { pantalla: PantallaId; tamano: keyof typeof TAMANOS; irA: (p: PantallaId) => void }) {
   const { estilo, modo } = useBorrador();
   const zona = useRef<HTMLDivElement>(null);
   const marco = useRef<HTMLIFrameElement>(null);
@@ -173,12 +173,15 @@ function VistaPrevia({ pantalla, tamano }: { pantalla: PantallaId; tamano: keyof
   useEffect(() => {
     const enviar = () => marco.current?.contentWindow?.postMessage({ pantalla, estilo, modo } satisfies Pedido, location.origin);
     const oir = (e: MessageEvent) => {
-      if (e.source === marco.current?.contentWindow && e.data === LISTA) enviar();
+      if (e.source !== marco.current?.contentWindow) return;
+      if (e.data === LISTA) enviar();
+      const destino = (e.data as Partial<IrA>)?.irA;
+      if (destino && Object.hasOwn(PANTALLAS, destino)) irA(destino);
     };
     enviar();
     addEventListener("message", oir);
     return () => removeEventListener("message", oir);
-  }, [pantalla, estilo, modo]);
+  }, [pantalla, estilo, modo, irA]);
 
   const { ancho, alto } = TAMANOS[tamano];
   const escala = !caja.w ? 0 : tamano === "pc" ? Math.min(1, caja.w / ancho) : Math.min(1, caja.w / ancho, caja.h / alto);
@@ -274,11 +277,11 @@ export function Armador() {
       <main aria-label="Vista previa" className="flex min-h-0 min-w-0 flex-col gap-4 bg-superficie-2 p-4 lg:p-6">
         <div className="flex items-center gap-3 lg:hidden"><Volver /><h1 className="titulo text-xl">Armar estilo de página</h1></div>
         <div className="flex flex-wrap items-center gap-3 [&_[role=group]]:bg-fondo">
-          <Conmutador etiqueta="Pantalla" valor={pantalla} alCambiar={setPantalla} opciones={[["acceso", "Acceso"], ["lista", "Lista con filtros"]]} />
+          <Conmutador etiqueta="Pantalla" valor={pantalla} alCambiar={setPantalla} opciones={Object.entries(PANTALLAS) as [PantallaId, string][]} />
           <Conmutador etiqueta="Tamaño" valor={tamano} alCambiar={setTamano} opciones={[["pc", "PC"], ["celular", "Celular"]]} />
           <div className="ml-auto"><CambiarModo /></div>
         </div>
-        <VistaPrevia pantalla={pantalla} tamano={tamano} />
+        <VistaPrevia pantalla={pantalla} tamano={tamano} irA={setPantalla} />
       </main>
     </div>
   );

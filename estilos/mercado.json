@@ -4,6 +4,12 @@
   "tipografia": "caprasimo",
   "forma": "redondo",
   "sombra": "dura",
-  "disenos": { "boton": "bloque", "campo-fecha": "tira", "tabla": "libreta" },
+  "disenos": {
+    "boton": "bloque",
+    "campo-fecha": "tira",
+    "tabla": "libreta",
+    "horario": "tablero",
+    "menu": "superior"
+  },
   "negocio": "restaurante"
 }

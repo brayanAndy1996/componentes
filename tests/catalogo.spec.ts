@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { conBorrador, desborde, estilo } from "./util.ts";
 
-const RUTAS = ["/", "/componentes/boton", "/componentes/campo-fecha", "/componentes/tabla", "/componentes/campo-texto", "/componentes/estado", "/armar"];
+const RUTAS = ["/", "/componentes/boton", "/componentes/campo-fecha", "/componentes/tabla", "/componentes/horario", "/componentes/menu", "/componentes/campo-texto", "/componentes/estado", "/armar"];
 
 for (const [id, modo] of [["base", "claro"], ["mercado", "oscuro"]] as const) {
   for (const ruta of RUTAS) {
@@ -19,7 +19,10 @@ for (const [id, modo] of [["base", "claro"], ["mercado", "oscuro"]] as const) {
         expect(await desborde(page), `a ${width}px`).toBeLessThanOrEqual(0);
       }
       // Las miniaturas son dibujos: no se pueden usar ni las lee un lector de pantalla.
-      const { violations } = await new AxeBuilder({ page }).exclude("[inert]").analyze();
+      const revisar = new AxeBuilder({ page }).exclude("[inert]");
+      // Un menú de muestra trae su propio <main>, y aquí hay varios dentro de otra página.
+      if (ruta.endsWith("/menu")) revisar.disableRules(["landmark-main-is-top-level", "landmark-no-duplicate-main", "landmark-unique"]);
+      const { violations } = await revisar.analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
       expect(errores).toEqual([]);
     });

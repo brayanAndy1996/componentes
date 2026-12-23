@@ -8,7 +8,7 @@ const base = estilo("base");
 for (const id of ["base", "mercado"]) {
   for (const modo of ["claro", "oscuro"] as const) {
     test(`accesibilidad y ancho de las pantallas: ${id}, ${modo}`, async ({ page }) => {
-      for (const pantalla of ["acceso", "lista"] as const) {
+      for (const pantalla of ["acceso", "lista", "horario"] as const) {
         for (const width of [360, 768, 1280]) {
           await page.setViewportSize({ width, height: 800 });
           await abrirVista(page, pantalla, estilo(id), modo);

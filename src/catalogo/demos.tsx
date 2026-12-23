@@ -1,11 +1,12 @@
 "use client";
 import { type ComponentType, useMemo, useState } from "react";
 import { COMPONENTES, type ApoyoId } from "@/catalogo/registro";
+import { Boton as BotonElegido } from "@/components/ui/boton";
 import { CampoTexto } from "@/components/ui/campo-texto";
 import { Estado } from "@/components/ui/estado";
 import { Icono } from "@/components/ui/iconos";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CampoFechaProps, CasillaProps, HorarioProps, MenuProps, TablaProps } from "@/components/ui/tipos";
+import type { BotonProps, CampoFechaProps, CasillaProps, GrupoCasillasProps, HorarioProps, MenuProps, TablaProps } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
 import { useHoy } from "@/lib/fechas";
 import { EJEMPLOS, turnosDeEjemplo } from "@/pantallas/datos-ejemplo";
@@ -84,6 +85,47 @@ function DemoCasilla({ diseno, breve }: Demo) {
   );
 }
 
+const dibujo = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
+const AVISOS = [
+  { valor: "correo", texto: "Correo", ayuda: "Recibos y cambios de horario.", icono: <Icono de="correo" /> },
+  { valor: "sms", texto: "Mensaje de texto", ayuda: "Solo para avisos urgentes.", icono: dibujo("M12 4.5c-5 0-8.5 3-8.5 7 0 2.2 1 4 2.7 5.3L5.5 20l4-1.7c.8.15 1.6.2 2.5.2 5 0 8.5-3 8.5-7s-3.5-7-8.5-7Z") },
+  { valor: "celular", texto: "Aviso en el celular", ayuda: "Un día antes de cada clase.", icono: dibujo("M6.5 10a5.5 5.5 0 0 1 11 0c0 4.5 2 5.5 2 7h-15c0-1.5 2-2.5 2-7ZM10 20h4") },
+];
+const DIAS_CLASE = DIAS.map((d) => ({ valor: d.toLowerCase(), texto: d }));
+
+function DemoGrupoCasillas({ diseno, breve }: Demo) {
+  const GrupoCasillas = COMPONENTES["grupo-casillas"][diseno as keyof (typeof COMPONENTES)["grupo-casillas"]] as ComponentType<GrupoCasillasProps>;
+  const [dias, setDias] = useState(["lunes"]);
+  const [servicios, setServicios] = useState<string[]>([]);
+  const [enviado, setEnviado] = useState(false);
+  if (breve) return <GrupoCasillas etiqueta="Días de clase" opciones={DIAS_CLASE.slice(0, 2)} defaultValue={["lunes"]} className="w-full max-w-60" />;
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-9">
+      <GrupoCasillas etiqueta="¿Cómo te avisamos?" ayuda="Marca todas las que quieras." opciones={AVISOS} />
+      <div className="flex flex-col gap-3">
+        <GrupoCasillas etiqueta="Días de clase" todas="Todos los días" opciones={DIAS_CLASE} value={dias} onChange={setDias} />
+        <p aria-live="polite" className="text-sm text-texto-suave">Elegidos: {dias.join(", ") || "ninguno"}</p>
+      </div>
+      <form noValidate onSubmit={(e) => { e.preventDefault(); setEnviado(true); }} className="flex flex-col items-start gap-4">
+        <GrupoCasillas
+          etiqueta="Servicios"
+          name="servicios"
+          required
+          value={servicios}
+          onChange={setServicios}
+          error={enviado && !servicios.length && "Elige al menos un servicio."}
+          opciones={[{ valor: "clases", texto: "Clases" }, { valor: "libre", texto: "Nado libre" }, { valor: "casillero", texto: "Casillero", ayuda: "No quedan libres este mes.", disabled: true }]}
+          className="w-full"
+        />
+        <BotonElegido type="submit">Guardar</BotonElegido>
+      </form>
+      <form onSubmit={(e) => e.preventDefault()}>
+        <GrupoCasillas etiqueta="Canales activos" ayuda="Por dónde te podemos escribir." color="exito" defaultValue={["correo"]} opciones={AVISOS.map(({ valor, texto }) => ({ valor, texto }))} />
+      </form>
+    </div>
+  );
+}
+
 type Producto = { id: string; nombre: string; codigo: string; stock: number; vence: string };
 const PRODUCTOS: Producto[] = [
   { id: "1", nombre: "Paracetamol 500 mg", codigo: "MED-0142", stock: 320, vence: "08/2028" },
@@ -152,7 +194,7 @@ function DemoMenu({ diseno }: Demo) {
   );
 }
 
-export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, casilla: DemoCasilla, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu };
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu };
 
 /* Los que ocupan todo el ancho de la página. Sus miniaturas se dibujan a
    tamaño de PC y se encogen. */

@@ -55,6 +55,28 @@ export type CasillaProps = Omit<ComponentProps<"input">, "type" | "size"> & {
   error?: ReactNode;
 };
 
+export type OpcionCasilla = {
+  valor: string;
+  texto: string;
+  ayuda?: ReactNode;
+  /** Se ve en el diseño Tarjetas. */
+  icono?: ReactNode;
+  disabled?: boolean;
+};
+
+export type GrupoCasillasProps = Campo & {
+  opciones: OpcionCasilla[];
+  /** Los valores marcados. Para que el grupo lleve la cuenta solo, usa `defaultValue`. */
+  value?: string[];
+  defaultValue?: string[];
+  onChange?: (valores: string[]) => void;
+  /** Agrega una casilla que marca o quita todas. Es su texto: "Seleccionar todas". */
+  todas?: string;
+  /** Hay que marcar al menos una. */
+  required?: boolean;
+  color?: "primario" | "exito" | "aviso" | "info";
+};
+
 export type Opcion = { valor: string; texto: string };
 export type SeleccionProps = Campo & {
   opciones: Opcion[];

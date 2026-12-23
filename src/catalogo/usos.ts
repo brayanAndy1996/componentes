@@ -24,6 +24,27 @@ const [fecha, setFecha] = useState<string | null>(null); // "2027-03-15"
   min="2027-01-01"
   error={!fecha && "Elige un día."}
 />`,
+  "grupo-casillas": `import { GrupoCasillas } from "@/components/ui/grupo-casillas";
+
+const [avisos, setAvisos] = useState<string[]>(["correo"]);
+
+<GrupoCasillas
+  etiqueta="¿Cómo te avisamos?"
+  ayuda="Marca todas las que quieras."
+  name="avisos"
+  value={avisos}
+  onChange={setAvisos}
+  todas="Seleccionar todas"
+  required
+  error={!avisos.length && "Elige al menos una."}
+  opciones={[
+    { valor: "correo", texto: "Correo", ayuda: "Llega en unos minutos.", icono: <Icono de="correo" /> },
+    { valor: "sms", texto: "Mensaje de texto" },
+  ]}
+/>
+
+// Sin value ni onChange también funciona, dentro de un formulario normal.
+// color: "primario" | "exito" | "aviso" | "info"`,
   tabla: `import { Tabla } from "@/components/ui/tabla";
 
 <Tabla

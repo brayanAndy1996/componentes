@@ -8,6 +8,7 @@
     "boton": "solido",
     "campo-fecha": "clasico",
     "casilla": "amplia",
+    "grupo-casillas": "lista",
     "tabla": "limpia",
     "horario": "calendario",
     "menu": "lateral"

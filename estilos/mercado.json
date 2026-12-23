@@ -8,6 +8,7 @@
     "boton": "bloque",
     "campo-fecha": "tira",
     "casilla": "compacta",
+    "grupo-casillas": "lista",
     "tabla": "libreta",
     "horario": "tablero",
     "menu": "superior"

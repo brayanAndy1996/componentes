@@ -16,6 +16,8 @@ import * as casillaAmplia from "@/disenos/casilla/amplia";
 import * as casillaCompacta from "@/disenos/casilla/compacta";
 import * as casillaFicha from "@/disenos/casilla/ficha";
 import * as casillaTarjeta from "@/disenos/casilla/tarjeta";
+import * as grupoLista from "@/disenos/grupo-casillas/lista";
+import * as grupoTarjetas from "@/disenos/grupo-casillas/tarjetas";
 import * as horarioAgenda from "@/disenos/horario/agenda";
 import * as horarioCalendario from "@/disenos/horario/calendario";
 import * as horarioTablero from "@/disenos/horario/tablero";
@@ -31,6 +33,7 @@ export const COMPONENTES = {
   boton: { solido: botonSolido.Boton, pildora: botonPildora.Boton, relieve: botonRelieve.Boton, bloque: botonBloque.Boton },
   "campo-fecha": { clasico: fechaClasico.CampoFecha, atajos: fechaAtajos.CampoFecha, tira: fechaTira.CampoFecha },
   casilla: { amplia: casillaAmplia.Casilla, compacta: casillaCompacta.Casilla, tarjeta: casillaTarjeta.Casilla, ficha: casillaFicha.Casilla },
+  "grupo-casillas": { lista: grupoLista.GrupoCasillas, tarjetas: grupoTarjetas.GrupoCasillas },
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
   horario: { calendario: horarioCalendario.Horario, tablero: horarioTablero.Horario, agenda: horarioAgenda.Horario },
   menu: { lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu },
@@ -68,6 +71,15 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       compacta: { nombre: "Compacta", conviene: "Tablas, filtros y formularios largos, donde hay muchas casillas juntas." },
       tarjeta: { nombre: "Tarjeta", conviene: "Elegir servicios o extras con su explicación. Se toca completa, ideal en celular o tablet." },
       ficha: { nombre: "Ficha", conviene: "Opciones cortas una al lado de otra: días de clase, alergias, extras de un plato." },
+    },
+  },
+  "grupo-casillas": {
+    nombre: "Grupo de casillas",
+    grupo: "Campos",
+    resumen: "Para elegir varias opciones de una misma pregunta.",
+    disenos: {
+      lista: { nombre: "Lista", conviene: "Formularios y permisos. Ocupa poco y usa la casilla que elegiste para el estilo." },
+      tarjetas: { nombre: "Tarjetas", conviene: "Pocas opciones que necesitan ícono y explicación: avisos, servicios, planes." },
     },
   },
   tabla: {

@@ -4,6 +4,7 @@
  * mostrarlo) y scripts/llevar.mjs (para escribir el tema.css del proyecto).
  */
 import { encimaDe, legible, resaltar } from "./color.ts";
+import { JUEGOS, type JuegoId, PRINCIPAL } from "../iconos/lista.ts";
 import { ESTADOS, PALETAS, PELIGRO_SOLIDO, type Paleta, type PaletaId, type Par } from "./paletas.ts";
 import { TIPOGRAFIAS, type TipografiaId } from "./tipografias.ts";
 
@@ -59,6 +60,8 @@ export type Estilo = {
   tipografia: TipografiaId;
   forma: FormaId;
   sombra: SombraId;
+  /** El juego de íconos: src/iconos/<juego>.tsx */
+  iconos: JuegoId;
   disenos: Elecciones;
   /** Con qué datos de ejemplo se muestran las pantallas. */
   negocio: NegocioId;
@@ -77,6 +80,8 @@ export function validarEstilo(dato: unknown): Estilo | null {
   if (!esta(d.paleta, PALETAS) || !esta(d.tipografia, TIPOGRAFIAS)) return null;
   if (!esta(d.forma, FORMAS) || !esta(d.sombra, SOMBRAS) || !esta(d.negocio, NEGOCIOS)) return null;
   if (d.marca !== undefined && !(typeof d.marca === "string" && /^#[0-9a-f]{6}$/i.test(d.marca))) return null;
+  const iconos = d.iconos ?? PRINCIPAL; // los estilos guardados antes no lo tienen
+  if (!esta(iconos, JUEGOS)) return null;
   const elegidos = (d.disenos ?? {}) as Record<string, unknown>;
   const disenos: Record<string, string> = {};
   for (const [tipo, opciones] of Object.entries(DISENOS)) {
@@ -87,7 +92,7 @@ export function validarEstilo(dato: unknown): Estilo | null {
   return {
     nombre,
     paleta: d.paleta, ...(d.marca ? { marca: (d.marca as string).toLowerCase() } : {}),
-    tipografia: d.tipografia, forma: d.forma, sombra: d.sombra, disenos, negocio: d.negocio,
+    tipografia: d.tipografia, forma: d.forma, sombra: d.sombra, iconos, disenos, negocio: d.negocio,
   } as Estilo;
 }
 

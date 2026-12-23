@@ -66,7 +66,7 @@ export function Vista() {
     if (window.parent !== window) window.parent.postMessage({ irA: destino } satisfies IrA, location.origin);
   };
   return (
-    <ConElecciones valor={estilo.disenos}>
+    <ConElecciones estilo={estilo}>
       {pantalla === "acceso" ? (
         <Acceso estilo={estilo} />
       ) : (

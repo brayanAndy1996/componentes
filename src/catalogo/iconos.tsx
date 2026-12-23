@@ -1,23 +1,23 @@
 "use client";
 import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useBorrador } from "@/catalogo/borrador";
 import { ConEstilo } from "@/catalogo/con-estilo";
 import { Conmutador } from "@/catalogo/grilla";
 import { Boton } from "@/components/ui/boton";
 import { CampoTexto } from "@/components/ui/campo-texto";
-import { Icono, type IconoId } from "@/components/ui/iconos";
+import { Icono, type IconoId, JUEGOS_DIBUJADOS } from "@/components/ui/iconos";
 import { buscarIconos } from "@/iconos/buscar";
-import { Icono as Linea } from "@/iconos/linea";
-import { type JuegoId, JUEGOS, PRINCIPAL, TEMAS } from "@/iconos/lista";
-import { Icono as Sharp } from "@/iconos/sharp";
+import type { Icono as Linea } from "@/iconos/linea";
+import { type JuegoId, JUEGOS, TEMAS } from "@/iconos/lista";
 
-const DIBUJAR = { linea: Linea, sharp: Sharp };
 const TAMANOS = { "16": "size-4", "20": "size-5", "24": "size-6", "32": "size-8" } as const;
 type Tamano = keyof typeof TAMANOS;
 const codigo = (nombre: string) => `<Icono de="${nombre}" />`;
 
 export function PaginaIconos() {
   const [texto, setTexto] = useState("");
-  const [juego, setJuego] = useState<JuegoId>(PRINCIPAL);
+  // Cambiar de juego aquí lo cambia en el estilo que se está armando.
+  const { estilo: { iconos: juego }, cambiar } = useBorrador();
   const [tamano, setTamano] = useState<Tamano>("24");
   const [elegido, setElegido] = useState<IconoId>("piscina");
   const [aviso, setAviso] = useState<{ nombre: string; listo: boolean } | null>(null);
@@ -30,7 +30,7 @@ export function PaginaIconos() {
       .filter((t) => t.iconos.length);
   }, [buscado]);
   const cuantos = temas.reduce((n, t) => n + t.iconos.length, 0);
-  const Dibujo = DIBUJAR[juego];
+  const Dibujo = JUEGOS_DIBUJADOS[juego].Icono;
 
   const copiar = async (nombre: IconoId) => {
     setElegido(nombre);
@@ -44,7 +44,7 @@ export function PaginaIconos() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end gap-x-5 gap-y-4">
         <CampoTexto etiqueta="Buscar ícono" type="search" placeholder="Por ejemplo: pastilla, delivery, reserva" icono={<Icono de="buscar" />} value={texto} onChange={(e) => setTexto(e.target.value)} className="flex-[1_1_18rem]" />
-        <div><Conmutador etiqueta="Juego de íconos" valor={juego} alCambiar={setJuego} opciones={Object.entries(JUEGOS).map(([id, j]) => [id as JuegoId, j.nombre] as const)} /></div>
+        <div><Conmutador etiqueta="Juego de íconos" valor={juego} alCambiar={(iconos) => cambiar({ iconos })} opciones={Object.entries(JUEGOS).map(([id, j]) => [id as JuegoId, j.nombre] as const)} /></div>
         <div><Conmutador etiqueta="Tamaño en píxeles" valor={tamano} alCambiar={setTamano} opciones={Object.keys(TAMANOS).map((t) => [t as Tamano, t] as const)} /></div>
       </div>
 

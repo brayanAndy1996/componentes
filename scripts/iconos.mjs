@@ -4,7 +4,6 @@
  *   npm run iconos
  *
  *   src/iconos/linea.tsx y sharp.tsx   los dos juegos, con los mismos nombres
- *   src/components/ui/iconos.tsx       el principal, que es el que se copia a los proyectos
  *
  * Con --revisar no escribe nada: falla si los archivos no están al día.
  */
@@ -14,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import svgpath from "svgpath";
 import { DIBUJOS } from "../src/iconos/dibujos.ts";
-import { DIBUJO, ICONOS, PRINCIPAL, TEMAS } from "../src/iconos/lista.ts";
+import { DIBUJO, ICONOS, TEMAS } from "../src/iconos/lista.ts";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (ruta) => readFile(path.join(RAIZ, ruta), "utf8");
@@ -125,7 +124,7 @@ const repetidos = ICONOS.map((i) => i.nombre).filter((n, i, todos) => todos.inde
 if (repetidos.length) fallas.push(`Nombres repetidos: ${repetidos.join(", ")}`);
 
 const juegos = { linea: await archivo("linea"), sharp: await archivo("sharp") };
-const salidas = { "src/iconos/linea.tsx": juegos.linea, "src/iconos/sharp.tsx": juegos.sharp, "src/components/ui/iconos.tsx": juegos[PRINCIPAL] };
+const salidas = { "src/iconos/linea.tsx": juegos.linea, "src/iconos/sharp.tsx": juegos.sharp };
 
 if (!fallas.length && process.argv.includes("--revisar")) {
   for (const [ruta, texto] of Object.entries(salidas)) {
@@ -138,5 +137,5 @@ if (fallas.length) {
 }
 if (!process.argv.includes("--revisar")) {
   for (const [ruta, texto] of Object.entries(salidas)) await writeFile(path.join(RAIZ, ruta), texto);
-  console.log(`\n${ICONOS.length} íconos en 2 juegos. En components/ui/iconos.tsx quedó "${PRINCIPAL}".\n`);
+  console.log(`\n${ICONOS.length} íconos en 2 juegos. Cada estilo elige el suyo en el armador.\n`);
 }

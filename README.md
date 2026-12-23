@@ -3,7 +3,8 @@
 Catálogo personal de componentes y estilos de página para proyectos de Next.js.
 
 - **Catálogo:** cada tipo de componente muestra todos sus diseños lado a lado, funcionando, para comparar y elegir.
-- **Armar estilo de página:** combina colores, tipografía, bordes, sombra y el diseño de cada componente, y muestra pantallas completas en PC y celular.
+- **Íconos:** 154 con nombre en español, en dos juegos (Línea y Sharp), con buscador.
+- **Armar estilo de página:** combina colores, tipografía, bordes, sombra, íconos y el diseño de cada componente, y muestra pantallas completas en PC y celular.
 - **Llevar a un proyecto:** un comando copia el estilo guardado y sus componentes a tu proyecto.
 
 ## Abrir el catálogo
@@ -59,6 +60,7 @@ El modo claro u oscuro sigue al sistema. Para fijarlo: `<html data-modo="claro">
 | `estilos/` | Los estilos guardados |
 | `src/temas/` | Paletas, tipografías, bordes y sombras |
 | `src/disenos/<tipo>/` | Los diseños de cada componente |
+| `src/iconos/` | La lista de íconos y los dos juegos |
 | `src/components/ui/` | Piezas de apoyo y `tipos.ts`, con lo que recibe cada componente |
 | `src/pantallas/` | Pantallas completas |
 | `src/catalogo/` y `src/app/` | El sitio del catálogo; esto no se copia a los proyectos |
@@ -70,6 +72,12 @@ El modo claro u oscuro sigue al sistema. Para fijarlo: `<html data-modo="claro">
 1. Crea `src/disenos/campo-fecha/mi-diseno.tsx` y exporta `CampoFecha` con los mismos datos que los demás (`CampoFechaProps`).
 2. Agrega `"mi-diseno"` a `DISENOS` en `src/temas/estilo.ts`.
 3. Regístralo en `src/catalogo/registro.ts`, con una frase que diga cuándo conviene.
+
+**Un ícono:** búscalo en [Iconoir](https://iconoir.com) y en [Material Symbols](https://fonts.google.com/icons?icon.style=Sharp), agrégalo con su nombre en español en `src/iconos/lista.ts` y ejecuta:
+
+```bash
+npm run iconos
+```
 
 **Una paleta:** copia un bloque en `src/temas/paletas.ts`. Las pruebas revisan que los textos se lean en claro y oscuro.
 

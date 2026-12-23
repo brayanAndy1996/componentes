@@ -10,7 +10,7 @@
  */
 export const DIBUJO = "(dibujo propio)";
 
-/** El juego que se copia a los proyectos en components/ui/iconos.tsx. */
+/** El juego de un estilo nuevo. Cada estilo puede cambiarlo en el armador. */
 export const PRINCIPAL: JuegoId = "linea";
 
 export const JUEGOS = {

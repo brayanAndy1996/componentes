@@ -50,6 +50,10 @@ test("la vista previa sigue cada cambio", async ({ page }) => {
   await expect(raiz).toHaveCSS("--primario", "#7b2ff7");
   await page.getByRole("button", { name: "Lista con filtros" }).click();
   await expect(vista.getByRole("heading", { name: "Reservas" })).toBeVisible();
+  const lapiz = vista.getByRole("button", { name: /^Editar la reserva/ }).first().locator("svg");
+  await expect(lapiz).toHaveAttribute("fill", "none"); // Línea
+  await page.getByRole("radio", { name: "Sharp" }).check();
+  await expect(lapiz).toHaveAttribute("fill", "currentColor");
   await page.getByRole("radio", { name: "Escuela de natación" }).check();
   await expect(vista.getByText("Delfín Natación")).toBeVisible();
 });

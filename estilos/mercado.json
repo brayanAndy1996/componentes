@@ -4,6 +4,7 @@
   "tipografia": "caprasimo",
   "forma": "redondo",
   "sombra": "dura",
+  "iconos": "linea",
   "disenos": {
     "boton": "bloque",
     "campo-fecha": "tira",

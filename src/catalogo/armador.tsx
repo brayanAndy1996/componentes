@@ -11,8 +11,9 @@ import { Conmutador } from "@/catalogo/grilla";
 import { TIPOS } from "@/catalogo/registro";
 import { type IrA, LISTA, PANTALLAS, type PantallaId, type Pedido } from "@/catalogo/vista";
 import { CampoTexto } from "@/components/ui/campo-texto";
-import { Icono } from "@/components/ui/iconos";
+import { Icono, JUEGOS_DIBUJADOS } from "@/components/ui/iconos";
 import { Boton } from "@/disenos/boton/solido";
+import { JUEGOS } from "@/iconos/lista";
 import { cx } from "@/lib/cx";
 import { aId, coloresDe, type Elecciones, type Estilo, FORMAS, NEGOCIOS, SOMBRAS, type TipoId } from "@/temas/estilo";
 import { PALETAS } from "@/temas/paletas";
@@ -126,6 +127,18 @@ function Controles() {
             {SOMBRAS[s].nombre}
           </span>
         )}
+      </Grupo>
+
+      <Grupo titulo="Íconos" nombre="iconos" className="grid-cols-2" opciones={claves(JUEGOS)} valor={estilo.iconos} alCambiar={(iconos) => cambiar({ iconos })}>
+        {(j) => {
+          const Dibujo = JUEGOS_DIBUJADOS[j].Icono;
+          return (
+            <span className="flex flex-1 flex-col gap-2 px-3 pt-3 pb-2.5 text-sm">
+              <span className="flex gap-2.5">{(["calendario", "personas", "reloj", "tarjeta", "editar"] as const).map((i) => <Dibujo key={i} de={i} />)}</span>
+              {JUEGOS[j].nombre}
+            </span>
+          );
+        }}
       </Grupo>
 
       {claves(TIPOS).map((tipo: TipoId) => {

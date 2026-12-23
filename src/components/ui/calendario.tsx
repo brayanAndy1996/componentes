@@ -19,7 +19,7 @@ export function Calendario() {
           {(fecha) => (
             <CalendarCell
               date={fecha}
-              className="foco mx-auto grid size-10 cursor-pointer place-items-center rounded-[min(var(--radio),999px)] text-sm tabular-nums hover:bg-superficie-2 data-today:font-bold data-today:text-primario-texto data-outside-month:hidden data-disabled:cursor-default data-disabled:text-texto-suave data-disabled:line-through data-disabled:opacity-50 data-selected:bg-primario data-selected:text-sobre-primario"
+              className="foco mx-auto grid size-10 cursor-pointer place-items-center rounded-[min(var(--radio),999px)] text-sm tabular-nums not-data-selected:hover:bg-superficie-2 data-today:font-bold not-data-selected:data-today:text-primario-texto data-outside-month:hidden data-disabled:cursor-default data-disabled:text-texto-suave data-disabled:line-through data-disabled:opacity-50 data-selected:bg-primario data-selected:text-sobre-primario"
             />
           )}
         </CalendarGridBody>

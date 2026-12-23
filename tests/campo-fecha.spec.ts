@@ -1,6 +1,7 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import type { Elecciones } from "../src/temas/estilo.ts";
-import { abrirVista, estilo } from "./util.ts";
+import { abrirVista, conBorrador, estilo } from "./util.ts";
 
 /* Miércoles 10 de marzo de 2027: las reservas de ejemplo salen de ese día. */
 const HOY = new Date("2027-03-10T12:00:00");
@@ -55,3 +56,27 @@ test("tira: clic, flechas del teclado y cambio de semana", async ({ page }) => {
   await page.getByText("15", { exact: true }).click();
   await expect(page.getByText("Ninguna reserva coincide")).toBeVisible();
 });
+
+for (const id of ["base", "mercado"]) {
+  test(`el calendario abierto se lee completo en la grilla: ${id}`, async ({ page }) => {
+    await conBorrador(page, estilo(id));
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/componentes/campo-fecha");
+    await page.getByRole("button", { name: "Abrir calendario" }).click(); // hoy viene elegido
+    const calendario = page.getByRole("dialog");
+    await expect(calendario.locator("[data-selected][data-today]")).toBeVisible();
+
+    // Nada lo recorta: en el centro del último día se ve ese día, y no otra cosa.
+    const visible = await calendario.locator("td > [role=button]:not([data-outside-month])").last().evaluate((dia) => {
+      const { x, y, width, height } = dia.getBoundingClientRect();
+      return dia.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    });
+    expect(visible, "el último día del mes se ve").toBe(true);
+
+    await page.mouse.move(0, 0);
+    await expect(async () => {
+      const { violations } = await new AxeBuilder({ page }).include("[role=dialog]").withRules(["color-contrast"]).analyze();
+      expect(violations.flatMap((v) => v.nodes.map((n) => n.html))).toEqual([]);
+    }).toPass({ timeout: 5000 });
+  });
+}

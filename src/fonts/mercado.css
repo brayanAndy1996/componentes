@@ -1,0 +1,16 @@
+/* Fuentes del tema mercado. Licencia SIL OFL: uso libre, también comercial. */
+@font-face {
+  font-family: "Caprasimo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/caprasimo/files/caprasimo-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Figtree Variable";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2") format("woff2");
+}

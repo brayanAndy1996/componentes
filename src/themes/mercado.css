@@ -1,0 +1,30 @@
+/* MERCADO: restaurantes, tiendas, comida, turismo. Retro y apetitoso. */
+@layer ui.theme {
+  [data-ui-theme="mercado"] {
+    --ui-color-bg: light-dark(#ffe59b, #2c1009);
+    --ui-color-surface: light-dark(#fff8e2, #3d1a10);
+    --ui-color-surface-alt: light-dark(#ffd05e, #522416);
+    --ui-color-text: light-dark(#3a1508, #ffebc2);
+    --ui-color-text-muted: light-dark(#6b3c26, #dfb994);
+    --ui-color-border: light-dark(#3a1508, #8a5238);
+    --ui-color-border-strong: light-dark(#3a1508, #c08a68);
+    --ui-color-primary: light-dark(#b8230d, #ffb938);
+    --ui-color-on-primary: light-dark(#fff8e2, #2c1009);
+    --ui-color-accent: light-dark(#1d6442, #8fd0a4);
+    --ui-color-on-accent: light-dark(#fff8e2, #0c2a1a);
+
+    --ui-font-body: "Figtree Variable", system-ui, sans-serif;
+    --ui-font-display: "Caprasimo", "Cooper Black", Georgia, serif;
+    --ui-heading-weight: 400;
+    --ui-heading-tracking: -0.015em;
+    --ui-heading-leading: 1;
+    --ui-heading-scale: 1.04;
+
+    --ui-radius-control: 0.75rem;
+    --ui-radius-card: 1.25rem;
+    --ui-border-width: 1.5px;
+    --ui-shadow-card: none;
+    --ui-button-radius: var(--ui-radius-pill);
+    --ui-button-weight: 700;
+  }
+}

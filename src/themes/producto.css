@@ -1,0 +1,19 @@
+/* PRODUCTO: software, SaaS, herramientas. Es el estilo por defecto. */
+@layer ui.theme {
+  :where(:root),
+  [data-ui-theme="producto"] {
+    --ui-color-bg: light-dark(#ffffff, #111214);
+    --ui-color-surface: light-dark(#ffffff, #1b1c20);
+    --ui-color-surface-alt: light-dark(#f3f3f1, #26272c);
+    --ui-color-text: light-dark(#16181d, #f2f2f0);
+    --ui-color-text-muted: light-dark(#5a5d66, #adb0b8);
+    --ui-color-border: light-dark(#dedfdc, #35373d);
+    --ui-color-border-strong: light-dark(#7f828a, #7d8089);
+    --ui-color-primary: light-dark(#1f4bff, #9bb0ff);
+    --ui-color-on-primary: light-dark(#ffffff, #0a1030);
+    --ui-color-accent: #c8f04b;
+    --ui-color-on-accent: #16181d;
+
+    --ui-font-body: "Hanken Grotesk Variable", system-ui, sans-serif;
+  }
+}

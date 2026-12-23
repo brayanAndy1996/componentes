@@ -1,0 +1,9 @@
+/* Fuentes del tema suizo. Licencia SIL OFL: uso libre, también comercial. */
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2");
+}

@@ -1,0 +1,8 @@
+/* Fuentes del tema brutal. Licencia SIL OFL: uso libre, también comercial. */
+@font-face {
+  font-family: "Familjen Grotesk Variable";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2") format("woff2");
+}

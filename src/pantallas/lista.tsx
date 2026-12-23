@@ -3,12 +3,14 @@ import { useMemo, useState } from "react";
 import { Boton } from "@/components/ui/boton";
 import { CampoFecha } from "@/components/ui/campo-fecha";
 import { CampoTexto } from "@/components/ui/campo-texto";
+import { Dialogo } from "@/components/ui/dialogo";
 import { Estado, type Tono } from "@/components/ui/estado";
 import { Icono } from "@/components/ui/iconos";
 import { Seleccion } from "@/components/ui/seleccion";
 import { Tabla } from "@/components/ui/tabla";
 import type { Columna } from "@/components/ui/tipos";
 import { textoFecha } from "@/lib/fechas";
+import { type DatosReserva, FormularioReserva } from "@/pantallas/formulario-reserva";
 
 export type Reserva = {
   id: string;
@@ -17,6 +19,9 @@ export type Reserva = {
   fecha: string; // aaaa-mm-dd
   hora: string; // hh:mm
   estado: "confirmada" | "pendiente" | "cancelada";
+  telefono?: string;
+  correo?: string;
+  notas?: string;
 };
 
 const ESTADOS: Record<Reserva["estado"], { texto: string; tono: Tono }> = {
@@ -30,17 +35,23 @@ type Props = {
   /** Cómo se llama el cliente y el detalle en este negocio. */
   nombres: { cliente: string; detalle: string };
   reservas: Reserva[];
-  alCrear?: () => void;
-  alEditar?: (r: Reserva) => void;
-  alCancelar?: (r: Reserva) => void;
+  /** Las clases, mesas o servicios que se pueden elegir al reservar. */
+  servicios: string[];
+  /** Guarda una reserva: nueva si no hay id, o los cambios de una existente. */
+  alGuardar: (datos: DatosReserva, id?: string) => void | Promise<void>;
+  alCancelar: (id: string) => void | Promise<void>;
 };
 
 const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function PantallaLista({ titulo = "Reservas", nombres, reservas, alCrear, alEditar, alCancelar }: Props) {
+export function PantallaLista({ titulo = "Reservas", nombres, reservas, servicios, alGuardar, alCancelar }: Props) {
   const [texto, setTexto] = useState("");
   const [estado, setEstado] = useState("todos");
   const [fecha, setFecha] = useState<string | null>(null);
+  // La ventana abierta. Se recuerda la última reserva para que no cambie mientras se cierra.
+  const [ventana, setVentana] = useState<{ tipo: "editar" | "cancelar" | null; reserva?: Reserva; vez: number }>({ tipo: null, vez: 0 });
+  const abrir = (tipo: "editar" | "cancelar", reserva?: Reserva) => setVentana((v) => ({ tipo, reserva, vez: v.vez + 1 }));
+  const cerrar = () => setVentana((v) => ({ ...v, tipo: null }));
   const hayFiltros = !!texto || estado !== "todos" || !!fecha;
 
   const filas = useMemo(
@@ -67,7 +78,7 @@ export function PantallaLista({ titulo = "Reservas", nombres, reservas, alCrear,
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="titulo text-[calc(2.25rem*var(--escala-titulo))]">{titulo}</h1>
-        <Boton icono={<Icono de="mas" />} onClick={alCrear}>Nueva reserva</Boton>
+        <Boton icono={<Icono de="mas" />} onClick={() => abrir("editar")}>Nueva reserva</Boton>
       </div>
 
       <section aria-label="Filtros" className="flex flex-wrap items-end gap-x-4 gap-y-4">
@@ -94,12 +105,48 @@ export function PantallaLista({ titulo = "Reservas", nombres, reservas, alCrear,
           vacio="Ninguna reserva coincide con los filtros."
           acciones={(r) => (
             <>
-              <button type="button" aria-label={`Editar la reserva de ${r.cliente}`} onClick={() => alEditar?.(r)} className={accion}><Icono de="editar" /></button>
-              <button type="button" aria-label={`Cancelar la reserva de ${r.cliente}`} disabled={r.estado === "cancelada"} onClick={() => alCancelar?.(r)} className={accion}><Icono de="cerrar" /></button>
+              <button type="button" aria-label={`Editar la reserva de ${r.cliente}`} onClick={() => abrir("editar", r)} className={accion}><Icono de="editar" /></button>
+              <button type="button" aria-label={`Cancelar la reserva de ${r.cliente}`} disabled={r.estado === "cancelada"} onClick={() => abrir("cancelar", r)} className={accion}><Icono de="cerrar" /></button>
             </>
           )}
         />
       </div>
+
+      <Dialogo open={ventana.tipo === "editar"} onClose={cerrar} titulo={ventana.reserva ? "Editar reserva" : "Nueva reserva"}>
+        <FormularioReserva
+          key={ventana.vez}
+          inicial={ventana.reserva}
+          nombres={nombres}
+          servicios={servicios}
+          alCancelar={cerrar}
+          alGuardar={async (datos) => {
+            await alGuardar(datos, ventana.reserva?.id);
+            cerrar();
+          }}
+        />
+      </Dialogo>
+      <Dialogo
+        alerta
+        tamano="sm"
+        open={ventana.tipo === "cancelar"}
+        onClose={cerrar}
+        titulo="¿Cancelar la reserva?"
+        descripcion={ventana.reserva && <>{ventana.reserva.cliente}, {textoFecha(ventana.reserva.fecha, { weekday: "long", day: "numeric", month: "long" })} a las {ventana.reserva.hora}.</>}
+        acciones={
+          <>
+            <Boton variante="terciario" onClick={cerrar}>No, volver</Boton>
+            <Boton
+              variante="peligro"
+              onClick={async () => {
+                await alCancelar(ventana.reserva!.id);
+                cerrar();
+              }}
+            >
+              Sí, cancelar
+            </Boton>
+          </>
+        }
+      />
     </div>
   );
 }

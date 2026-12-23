@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { conBorrador, desborde, estilo } from "./util.ts";
 
-const RUTAS = ["/", "/componentes/boton", "/componentes/campo-fecha", "/componentes/tabla", "/componentes/horario", "/componentes/menu", "/componentes/campo-texto", "/componentes/estado", "/armar"];
+const RUTAS = ["/", "/componentes/boton", "/componentes/campo-fecha", "/componentes/tabla", "/componentes/horario", "/componentes/menu", "/componentes/dialogo", "/componentes/formulario", "/componentes/campo-texto", "/componentes/estado", "/armar"];
 
 for (const [id, modo] of [["base", "claro"], ["mercado", "oscuro"]] as const) {
   for (const ruta of RUTAS) {
@@ -60,17 +60,19 @@ test("guardar crea el archivo, avisa si ya existe y muestra el comando", async (
   try {
     await conBorrador(page, estilo("base"));
     await page.goto("/armar");
+    // Las miniaturas también dibujan botones de "Guardar", pero no se pueden usar.
+    const guardar = page.locator("form", { has: page.getByLabel("Nombre del estilo") }).getByRole("button", { name: "Guardar" });
     await page.getByLabel("Nombre del estilo").fill("");
-    await page.getByRole("button", { name: "Guardar" }).click();
+    await guardar.click();
     await expect(page.getByText("Escribe un nombre")).toBeVisible();
 
     await page.getByLabel("Nombre del estilo").fill("ZZ Prueba Automática");
-    await page.getByRole("button", { name: "Guardar" }).click();
+    await guardar.click();
     await expect(page.getByText("npm run llevar -- zz-prueba-automatica ../mi-proyecto")).toBeVisible();
     expect(existsSync(archivo)).toBe(true);
     await expect(page.getByRole("radio", { name: "ZZ Prueba Automática" })).toBeChecked();
 
-    await page.getByRole("button", { name: "Guardar" }).click();
+    await guardar.click();
     await expect(page.getByText("Ya existe un estilo")).toBeVisible();
     await page.getByRole("button", { name: "Reemplazarlo" }).click();
     await expect(page.getByText("Guardado en")).toBeVisible();

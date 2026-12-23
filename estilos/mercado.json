@@ -9,7 +9,9 @@
     "campo-fecha": "tira",
     "tabla": "libreta",
     "horario": "tablero",
-    "menu": "superior"
+    "menu": "superior",
+    "dialogo": "lateral",
+    "formulario": "secciones"
   },
   "negocio": "restaurante"
 }

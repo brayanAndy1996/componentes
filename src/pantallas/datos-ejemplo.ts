@@ -60,12 +60,12 @@ const TURNOS_RESTAURANTE: Clase[] = [
 ];
 
 export const EJEMPLOS = {
-  natacion: { marca: "Delfín Natación", nombres: { cliente: "Alumno", detalle: "Clase" }, filas: NATACION, usuario: "Rosa Medina", crear: "Nueva clase", clases: CLASES_NATACION },
-  restaurante: { marca: "La Mesa Larga", nombres: { cliente: "Cliente", detalle: "Mesa" }, filas: RESTAURANTE, usuario: "Rosa Medina", crear: "Nuevo turno", clases: TURNOS_RESTAURANTE },
+  natacion: { marca: "Delfín Natación", nombres: { cliente: "Alumno", detalle: "Clase" }, filas: NATACION, usuario: "Rosa Medina", textos: { crear: "Nueva clase", editar: "Editar clase" }, servicios: ["Bebés, nivel 1", "Niños, nivel 1", "Niños, nivel 2", "Niños, nivel 3", "Adultos, inicial", "Adultos, avanzado", "Clase particular"], clases: CLASES_NATACION },
+  restaurante: { marca: "La Mesa Larga", nombres: { cliente: "Cliente", detalle: "Mesa" }, filas: RESTAURANTE, usuario: "Rosa Medina", textos: { crear: "Nuevo turno", editar: "Editar turno" }, servicios: ["Terraza, 2 personas", "Terraza, 4 personas", "Terraza, 6 personas", "Terraza, 8 personas", "Salón, 2 personas", "Salón, 3 personas", "Salón, 5 personas", "Barra, 1 persona", "Barra, 2 personas", "Privado, 12 personas"], clases: TURNOS_RESTAURANTE },
 };
 
 export const reservasDeEjemplo = (filas: Fila[], hoy: CalendarDate): Reserva[] =>
-  filas.map(([cliente, detalle, dias, hora, estado], i) => ({ id: String(i + 1), cliente, detalle, fecha: hoy.add({ days: dias }).toString(), hora, estado }));
+  filas.map(([cliente, detalle, dias, hora, estado], i) => ({ id: String(i + 1), cliente, detalle, fecha: hoy.add({ days: dias }).toString(), hora, estado, telefono: `555 01${String(i + 10)}` }));
 
 /** Las clases de la semana pasada, esta y las dos siguientes. */
 export function turnosDeEjemplo(clases: Clase[], hoy: CalendarDate): TurnoDeGrupo[] {

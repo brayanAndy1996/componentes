@@ -9,7 +9,9 @@
     "campo-fecha": "clasico",
     "tabla": "limpia",
     "horario": "calendario",
-    "menu": "lateral"
+    "menu": "lateral",
+    "dialogo": "centrado",
+    "formulario": "sencillo"
   },
   "negocio": "natacion"
 }

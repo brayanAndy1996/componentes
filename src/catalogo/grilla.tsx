@@ -12,9 +12,9 @@ import type { Elecciones, TipoId } from "@/temas/estilo";
 
 export function Conmutador<V extends string>({ etiqueta, valor, opciones, alCambiar }: { etiqueta: string; valor: V; opciones: readonly (readonly [V, string])[]; alCambiar: (v: V) => void }) {
   return (
-    <div role="group" aria-label={etiqueta} className="inline-flex self-start rounded-control bg-superficie-2 p-1">
+    <div role="group" aria-label={etiqueta} className="inline-flex max-w-full self-start overflow-x-auto rounded-control bg-superficie-2 p-1">
       {opciones.map(([id, texto]) => (
-        <button key={id} type="button" aria-pressed={valor === id} onClick={() => alCambiar(id)} className="foco h-9 cursor-pointer rounded-[8px] px-4 text-sm font-semibold whitespace-nowrap text-texto-suave aria-pressed:bg-superficie aria-pressed:text-texto aria-pressed:shadow-control">
+        <button key={id} type="button" aria-pressed={valor === id} onClick={() => alCambiar(id)} className="foco h-9 shrink-0 cursor-pointer rounded-[8px] px-4 text-sm font-semibold whitespace-nowrap text-texto-suave aria-pressed:bg-superficie aria-pressed:text-texto aria-pressed:shadow-control">
           {texto}
         </button>
       ))}

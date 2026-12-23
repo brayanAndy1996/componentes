@@ -39,6 +39,8 @@ export const DISENOS = {
   tabla: ["limpia", "tarjetas", "libreta"],
   horario: ["calendario", "tablero", "agenda"],
   menu: ["lateral", "superior", "inferior"],
+  dialogo: ["centrado", "lateral", "inferior"],
+  formulario: ["sencillo", "secciones", "pasos"],
 } as const;
 
 export const NEGOCIOS = { natacion: "Escuela de natación", restaurante: "Restaurante" } as const;

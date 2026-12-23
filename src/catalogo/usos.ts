@@ -91,7 +91,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 />`,
   casilla: `import { Casilla } from "@/components/ui/casilla";
 
-<Casilla name="avisar" defaultChecked>Avisar por correo</Casilla>`,
+<Casilla name="avisar" defaultChecked ayuda="Un día antes de la clase.">Avisar por correo</Casilla>
+<Casilla name="terminos" required error={errores.terminos}>Acepto los términos y condiciones</Casilla>
+
+// En una tabla: "parcial" cuando solo hay algunas marcadas
+<Casilla
+  etiquetaOculta
+  checked={elegidos.length === filas.length}
+  parcial={elegidos.length > 0 && elegidos.length < filas.length}
+  onChange={(e) => setElegidos(e.target.checked ? filas.map((f) => f.id) : [])}
+>
+  Seleccionar todas
+</Casilla>`,
   estado: `import { Estado } from "@/components/ui/estado";
 
 <Estado tono="exito">Pagado</Estado>

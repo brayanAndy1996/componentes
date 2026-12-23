@@ -12,6 +12,10 @@ import * as botonSolido from "@/disenos/boton/solido";
 import * as fechaAtajos from "@/disenos/campo-fecha/atajos";
 import * as fechaClasico from "@/disenos/campo-fecha/clasico";
 import * as fechaTira from "@/disenos/campo-fecha/tira";
+import * as casillaAmplia from "@/disenos/casilla/amplia";
+import * as casillaCompacta from "@/disenos/casilla/compacta";
+import * as casillaFicha from "@/disenos/casilla/ficha";
+import * as casillaTarjeta from "@/disenos/casilla/tarjeta";
 import * as horarioAgenda from "@/disenos/horario/agenda";
 import * as horarioCalendario from "@/disenos/horario/calendario";
 import * as horarioTablero from "@/disenos/horario/tablero";
@@ -26,6 +30,7 @@ import type { Elecciones, TipoId } from "@/temas/estilo";
 export const COMPONENTES = {
   boton: { solido: botonSolido.Boton, pildora: botonPildora.Boton, relieve: botonRelieve.Boton, bloque: botonBloque.Boton },
   "campo-fecha": { clasico: fechaClasico.CampoFecha, atajos: fechaAtajos.CampoFecha, tira: fechaTira.CampoFecha },
+  casilla: { amplia: casillaAmplia.Casilla, compacta: casillaCompacta.Casilla, tarjeta: casillaTarjeta.Casilla, ficha: casillaFicha.Casilla },
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
   horario: { calendario: horarioCalendario.Horario, tablero: horarioTablero.Horario, agenda: horarioAgenda.Horario },
   menu: { lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu },
@@ -52,6 +57,17 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       clasico: { nombre: "Clásico", conviene: "Formularios largos y fechas lejanas. Se puede escribir o elegir." },
       atajos: { nombre: "Con atajos", conviene: "Filtros y pedidos, donde casi siempre es hoy o mañana." },
       tira: { nombre: "Tira de días", conviene: "Reservas de clases, mesas o turnos dentro de la semana." },
+    },
+  },
+  casilla: {
+    nombre: "Casilla",
+    grupo: "Campos",
+    resumen: "Para aceptar algo o marcar varias opciones a la vez.",
+    disenos: {
+      amplia: { nombre: "Amplia", conviene: "Registros, pagos y accesos: pocas casillas, fáciles de leer y de tocar." },
+      compacta: { nombre: "Compacta", conviene: "Tablas, filtros y formularios largos, donde hay muchas casillas juntas." },
+      tarjeta: { nombre: "Tarjeta", conviene: "Elegir servicios o extras con su explicación. Se toca completa, ideal en celular o tablet." },
+      ficha: { nombre: "Ficha", conviene: "Opciones cortas una al lado de otra: días de clase, alergias, extras de un plato." },
     },
   },
   tabla: {
@@ -90,7 +106,6 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
 export const APOYO = [
   { id: "campo-texto", nombre: "Texto", grupo: "Campos" },
   { id: "seleccion", nombre: "Lista desplegable", grupo: "Campos" },
-  { id: "casilla", nombre: "Casilla", grupo: "Campos" },
   { id: "estado", nombre: "Estado", grupo: "Datos" },
 ] as const;
 export type ApoyoId = (typeof APOYO)[number]["id"];

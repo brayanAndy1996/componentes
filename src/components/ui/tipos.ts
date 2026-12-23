@@ -44,6 +44,17 @@ export type CampoFechaProps = Campo & {
 
 export type CampoTextoProps = Omit<ComponentProps<"input">, "size"> & Campo & { icono?: ReactNode };
 
+export type CasillaProps = Omit<ComponentProps<"input">, "type" | "size"> & {
+  /** El texto de la casilla. Es obligatorio: aunque se oculte, lo leen los lectores de pantalla. */
+  children: ReactNode;
+  /** Oculta el texto a la vista, por ejemplo en las filas de una tabla. */
+  etiquetaOculta?: boolean;
+  /** Solo algunas de las que agrupa están marcadas ("Seleccionar todas"). */
+  parcial?: boolean;
+  ayuda?: ReactNode;
+  error?: ReactNode;
+};
+
 export type Opcion = { valor: string; texto: string };
 export type SeleccionProps = Campo & {
   opciones: Opcion[];

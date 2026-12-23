@@ -8,6 +8,7 @@
   "disenos": {
     "boton": "bloque",
     "campo-fecha": "tira",
+    "casilla": "compacta",
     "tabla": "libreta",
     "horario": "tablero",
     "menu": "superior",

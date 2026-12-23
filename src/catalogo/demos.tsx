@@ -5,12 +5,11 @@ import { COMPONENTES, type ApoyoId } from "@/catalogo/registro";
 import { AreaTexto } from "@/components/ui/area-texto";
 import { CampoFecha } from "@/components/ui/campo-fecha";
 import { CampoTexto } from "@/components/ui/campo-texto";
-import { Casilla } from "@/components/ui/casilla";
 import { Estado } from "@/components/ui/estado";
 import { Icono } from "@/components/ui/iconos";
 import { ContenidoDialogo } from "@/components/ui/partes-dialogo";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CampoFechaProps, DialogoProps, FormularioProps, HorarioProps, MenuProps, TablaProps } from "@/components/ui/tipos";
+import type { BotonProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, HorarioProps, MenuProps, TablaProps } from "@/components/ui/tipos";
 import { CLASES as DIALOGO_CENTRADO } from "@/disenos/dialogo/centrado";
 import { CLASES as DIALOGO_INFERIOR } from "@/disenos/dialogo/inferior";
 import { CLASES as DIALOGO_LATERAL } from "@/disenos/dialogo/lateral";
@@ -55,6 +54,41 @@ function DemoFecha({ diseno, breve }: Demo) {
   const [elegida, setElegida] = useState<string | null | undefined>(undefined);
   const value = elegida === undefined ? (hoy?.toString() ?? null) : elegida;
   return <CampoFecha etiqueta="Día de la clase" etiquetaOculta={breve} value={value} onChange={setElegida} ayuda={breve ? undefined : "Puedes cambiarla hasta un día antes."} className="w-full max-w-sm" />;
+}
+
+const DIAS = ["Lunes", "Miércoles", "Viernes"];
+
+function DemoCasilla({ diseno, breve }: Demo) {
+  const Casilla = COMPONENTES.casilla[diseno as keyof typeof COMPONENTES.casilla] as ComponentType<CasillaProps>;
+  const [dias, setDias] = useState(["Lunes", "Viernes"]);
+  const [revisado, setRevisado] = useState(false);
+  const grupo = cx("flex", diseno === "ficha" ? "flex-wrap gap-2" : diseno === "tarjeta" ? "flex-col gap-2.5" : "flex-col items-start");
+  if (breve) {
+    return (
+      <div className={cx(grupo, "w-full max-w-60")}>
+        <Casilla defaultChecked>Avisar por correo</Casilla>
+        <Casilla>Repetir cada semana</Casilla>
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={(e) => e.preventDefault()} className="flex w-full max-w-sm flex-col gap-4">
+      <div className={grupo}>
+        <Casilla name="terminos" value="si" required>Acepto los términos y condiciones</Casilla>
+        <Casilla name="avisar" defaultChecked ayuda="Un día antes de la clase.">Avisar por correo</Casilla>
+      </div>
+      <div role="group" aria-label="Días de clase" className={grupo}>
+        <Casilla checked={dias.length === DIAS.length} parcial={dias.length > 0 && dias.length < DIAS.length} onChange={(e) => setDias(e.target.checked ? DIAS : [])}>Todos los días</Casilla>
+        {DIAS.map((d) => (
+          <Casilla key={d} name="dias" value={d} checked={dias.includes(d)} onChange={(e) => setDias(e.target.checked ? [...dias, d] : dias.filter((x) => x !== d))}>{d}</Casilla>
+        ))}
+      </div>
+      <div className={grupo}>
+        <Casilla name="cobro" disabled ayuda="Primero registra una tarjeta.">Cobro automático</Casilla>
+        <Casilla checked={revisado} onChange={(e) => setRevisado(e.target.checked)} error={!revisado && "Marca esta casilla para continuar."}>Revisé los datos del pedido</Casilla>
+      </div>
+    </form>
+  );
 }
 
 type Producto = { id: string; nombre: string; codigo: string; stock: number; vence: string };
@@ -222,7 +256,7 @@ function DemoFormulario({ diseno }: Demo) {
   );
 }
 
-export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario };
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, casilla: DemoCasilla, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario };
 
 /* Los que ocupan todo el ancho de la página. Sus miniaturas se dibujan a
    tamaño de PC y se encogen. */
@@ -248,13 +282,6 @@ export const DEMOS_APOYO: Record<ApoyoId, ComponentType<{ breve?: boolean }>> = 
   ),
   "area-texto": () => <AreaTexto etiqueta="Notas" placeholder="Alergias, lesiones, celebraciones..." className="w-full max-w-sm" />,
   seleccion: DemoSeleccion,
-  casilla: () => (
-    <div className="flex flex-col gap-1">
-      <Casilla defaultChecked>Avisar por correo</Casilla>
-      <Casilla>Repetir cada semana</Casilla>
-      <Casilla disabled>Cobro automático</Casilla>
-    </div>
-  ),
   estado: () => (
     <div className="flex flex-wrap justify-center gap-2">
       <Estado tono="exito">Pagado</Estado>

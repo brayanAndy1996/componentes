@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { CambiarModo, ElegirEstilo } from "@/catalogo/barra";
 import { APOYO, TIPOS } from "@/catalogo/registro";
 import { Icono, type IconoId } from "@/components/ui/iconos";
-import { BotonPlegar, Destacado, EnlacesVerticales, Marca, PanelLateral, usePlegado } from "@/components/ui/partes-menu";
+import { BotonPlegar, Destacado, EnlacesVerticales, LLENO, Marca, PanelLateral, usePlegado } from "@/components/ui/partes-menu";
 import type { ItemMenu } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
 
@@ -47,7 +47,7 @@ export function ConMenu({ children }: { children: ReactNode }) {
         <PanelLateral titulo={MARCA}>
           {(cerrar) => (
             <>
-              <nav aria-label="Catálogo" className="flex-1"><EnlacesVerticales lleno items={ITEMS} activo={ruta} alIr={cerrar} /></nav>
+              <nav aria-label="Catálogo" className="flex-1"><EnlacesVerticales clases={LLENO} items={ITEMS} activo={ruta} alIr={cerrar} /></nav>
               <ElegirEstilo etiquetaOculta={false} />
               <Destacado {...ARMAR} alIr={cerrar} />
             </>
@@ -64,7 +64,7 @@ export function ConMenu({ children }: { children: ReactNode }) {
           </Link>
           <BotonPlegar plegado={plegado} alCambiar={setPlegado} />
         </div>
-        <nav aria-label="Catálogo" className="-m-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-1"><EnlacesVerticales lleno items={ITEMS} activo={ruta} plegado={plegado} alDesplegar={() => setPlegado(false)} /></nav>
+        <nav aria-label="Catálogo" className="-m-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-1"><EnlacesVerticales clases={LLENO} items={ITEMS} activo={ruta} plegado={plegado} alDesplegar={() => setPlegado(false)} /></nav>
         <div className={cx("flex items-end gap-2", plegado && "justify-center")}>
           {!plegado && <ElegirEstilo etiquetaOculta={false} className="flex-1" />}
           <CambiarModo />

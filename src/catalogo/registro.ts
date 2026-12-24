@@ -63,8 +63,14 @@ import * as horarioAgenda from "@/disenos/horario/agenda";
 import * as horarioCalendario from "@/disenos/horario/calendario";
 import * as horarioTablero from "@/disenos/horario/tablero";
 import * as menuCompleto from "@/disenos/menu/completo";
+import * as menuCurva from "@/disenos/menu/curva";
+import * as menuDegradado from "@/disenos/menu/degradado";
 import * as menuInferior from "@/disenos/menu/inferior";
 import * as menuLateral from "@/disenos/menu/lateral";
+import * as menuMuesca from "@/disenos/menu/muesca";
+import * as menuPersonal from "@/disenos/menu/personal";
+import * as menuSobrio from "@/disenos/menu/sobrio";
+import * as menuSolapa from "@/disenos/menu/solapa";
 import * as menuSuperior from "@/disenos/menu/superior";
 import * as tablaLibreta from "@/disenos/tabla/libreta";
 import * as tablaLimpia from "@/disenos/tabla/limpia";
@@ -82,7 +88,7 @@ export const COMPONENTES = {
   "grupo-opciones": { lista: opcionesLista.GrupoOpciones, panel: opcionesPanel.GrupoOpciones, tarjetas: opcionesTarjetas.GrupoOpciones, fichas: opcionesFichas.GrupoOpciones },
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
   horario: { calendario: horarioCalendario.Horario, tablero: horarioTablero.Horario, agenda: horarioAgenda.Horario },
-  menu: { completo: menuCompleto.Menu, lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu },
+  menu: { completo: menuCompleto.Menu, lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu, solapa: menuSolapa.Menu, sobrio: menuSobrio.Menu, muesca: menuMuesca.Menu, personal: menuPersonal.Menu, degradado: menuDegradado.Menu, curva: menuCurva.Menu },
   dialogo: { centrado: dialogoCentrado.Dialogo, lateral: dialogoLateral.Dialogo, inferior: dialogoInferior.Dialogo },
   formulario: { sencillo: formularioSencillo.Formulario, secciones: formularioSecciones.Formulario, pasos: formularioPasos.Formulario },
   resumen: { tarjetas: resumenTarjetas.Resumen, franja: resumenFranja.Resumen, destacado: resumenDestacado.Resumen },
@@ -198,6 +204,12 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       lateral: { nombre: "Lateral", conviene: "Sistemas internos en PC, con muchas secciones. Se oculta con un clic; en celular se guarda en un cajón." },
       superior: { nombre: "Superior", conviene: "Pocas secciones y pantallas que necesitan todo el ancho, como tablas y horarios." },
       inferior: { nombre: "Inferior", conviene: "Equipos que trabajan desde el celular. Hasta 5 secciones, al alcance del pulgar." },
+      solapa: { nombre: "Solapa", conviene: "Paneles tranquilos, de tonos claros. La opción elegida se levanta desde el borde." },
+      sobrio: { nombre: "Sobrio", conviene: "Oficinas y sistemas serios. Menú y barra enmarcan la página, con un botón fijo al pie." },
+      muesca: { nombre: "Muesca", conviene: "Marcas con un color fuerte. Ocupa poco: empieza solo con íconos." },
+      personal: { nombre: "Personal", conviene: "Portales donde cada quien entra a lo suyo: alumnos, socios, pacientes." },
+      degradado: { nombre: "Degradado", conviene: "Marcas frescas y cercanas. El color baja desde arriba y se aclara." },
+      curva: { nombre: "Curva", conviene: "Pocas secciones y mucho espacio para la página. Empieza solo con íconos." },
     },
   },
   dialogo: {

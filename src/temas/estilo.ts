@@ -44,7 +44,7 @@ export const DISENOS = {
   "grupo-opciones": ["lista", "panel", "tarjetas", "fichas"],
   tabla: ["limpia", "tarjetas", "libreta"],
   horario: ["calendario", "tablero", "agenda"],
-  menu: ["lateral", "superior", "inferior"],
+  menu: ["completo", "lateral", "superior", "inferior"],
   dialogo: ["centrado", "lateral", "inferior"],
   formulario: ["sencillo", "secciones", "pasos"],
   resumen: ["tarjetas", "franja", "destacado"],

@@ -3,7 +3,7 @@
 Catálogo personal de componentes y estilos de página para proyectos de Next.js.
 
 - **Catálogo:** cada tipo de componente muestra todos sus diseños lado a lado, funcionando, para comparar y elegir.
-- **Íconos:** 154 con nombre en español, en dos juegos (Línea y Sharp), con buscador.
+- **Íconos:** 162 con nombre en español, en dos juegos (Línea y Sharp), con buscador.
 - **Armar estilo de página:** combina colores, tipografía, bordes, sombra, íconos y el diseño de cada componente, y muestra pantallas completas en PC y celular.
 - **Llevar a un proyecto:** un comando copia el estilo guardado y sus componentes a tu proyecto.
 

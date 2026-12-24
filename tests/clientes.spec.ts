@@ -8,7 +8,7 @@ const base = estilo("base");
 test("busca por nombre o teléfono, filtra y dice cuánto hay por cobrar", async ({ page }) => {
   await abrirVista(page, "clientes", base);
   await expect(page.getByText(/11 clientes\. Por cobrar: S\/\s540\.00/)).toBeVisible();
-  const buscar = page.getByRole("searchbox", { name: "Buscar" });
+  const buscar = page.getByRole("main").getByRole("searchbox", { name: "Buscar" });
   await buscar.fill("lucia");
   await expect(page.getByText(/^1 cliente\. Por cobrar: S\/\s180\.00/)).toBeVisible();
   await buscar.fill("0111");

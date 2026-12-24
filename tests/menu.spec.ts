@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DISENOS, type Elecciones } from "../src/temas/estilo.ts";
-import { abrirVista, conBorrador, estilo } from "./util.ts";
+import AxeBuilder from "@axe-core/playwright";
+import { abrirVista, conBorrador, desborde, estilo } from "./util.ts";
 
 async function abrir(page: Page, menu: Elecciones["menu"], width: number) {
   const base = estilo("base");
@@ -17,12 +18,13 @@ for (const diseno of DISENOS.menu) {
     await nav.getByRole("link", { name: "Horario" }).click();
     await expect(page.getByRole("heading", { name: "Horario", level: 1 })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Horario" })).toHaveAttribute("aria-current", "page");
+    if (diseno === "completo") await page.getByRole("button", { name: /Rosa Medina/ }).click();
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await expect(page.getByRole("heading", { name: "Entra a tu cuenta" })).toBeVisible();
   });
 }
 
-for (const diseno of ["lateral", "superior"] as const) {
+for (const diseno of ["completo", "lateral", "superior"] as const) {
   test(`${diseno} en celular: el cajón se abre, se cierra con Escape y lleva a otra sección`, async ({ page }) => {
     await abrir(page, diseno, 390);
     await expect(page.getByRole("navigation", { name: "Principal" })).toHaveCount(0);
@@ -57,4 +59,105 @@ test("el menú de la vista previa cambia la pantalla del armador", async ({ page
   await page.frameLocator("iframe").getByRole("link", { name: "Horario" }).click();
   await expect(page.getByRole("button", { name: "Horario", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.frameLocator("iframe").getByRole("heading", { name: "Horario", level: 1 })).toBeVisible();
+});
+
+for (const diseno of ["completo", "lateral"] as const) {
+  test(`${diseno}: con un clic se oculta, siguen los íconos y se recuerda`, async ({ page }) => {
+    await abrir(page, diseno, 1280);
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    const ancho = async () => (await nav.boundingBox())!.width;
+    const abierto = await ancho();
+    await page.getByRole("button", { name: "Ocultar menú" }).click();
+    await expect.poll(ancho).toBeLessThan(90);
+    await nav.getByRole("link", { name: "Horario" }).click(); // los íconos conservan su nombre
+    await expect(page.getByRole("heading", { name: "Horario", level: 1 })).toBeVisible();
+    expect(await desborde(page)).toBeLessThanOrEqual(0);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+
+    await page.reload();
+    await expect.poll(ancho).toBeLessThan(90);
+    await page.getByRole("button", { name: "Mostrar menú" }).click();
+    await expect.poll(ancho).toBe(abierto);
+  });
+}
+
+test("completo: el buscador lleva al cliente y las notificaciones a lo pendiente", async ({ page }) => {
+  await abrir(page, "completo", 1280);
+  const buscar = page.getByRole("banner").getByRole("searchbox", { name: "Buscar un cliente" });
+  await buscar.press("Enter"); // vacío no hace nada
+  await expect(page.getByRole("heading", { name: "Reservas", level: 1 })).toBeVisible();
+  await buscar.fill("mateo");
+  await buscar.press("Enter");
+  await expect(page.getByRole("heading", { name: "Clientes", level: 1 })).toBeVisible();
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(buscar).toHaveValue("");
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Clientes" }).click();
+  await expect(page.getByText(/^11 clientes/)).toBeVisible();
+
+  const campana = page.getByRole("button", { name: /Notificaciones.*3 por revisar/ });
+  await campana.click();
+  const lista = page.getByRole("dialog", { name: "Notificaciones" });
+  await expect(lista.getByRole("link")).toHaveCount(3);
+  await page.keyboard.press("Escape");
+  await expect(campana).toBeFocused();
+  await campana.click();
+  await lista.getByRole("link", { name: "3 reservas por confirmar" }).click();
+  await expect(lista).toBeHidden();
+  await page.getByRole("checkbox", { name: "Marcar todas" }).or(page.locator("thead input[type=checkbox]")).first().check({ force: true });
+  await page.getByRole("button", { name: "Confirmar" }).click();
+  // Ya no queda nada por confirmar: el aviso desaparece del menú y de la campana.
+  await expect(page.getByRole("button", { name: /Notificaciones/ })).not.toHaveAccessibleName(/3 por revisar/);
+
+  await page.getByRole("link", { name: "Ver página" }).click();
+  await expect(page.getByRole("heading", { name: "Aprende a nadar sin apuro" })).toBeVisible();
+});
+
+for (const diseno of ["Completo", "Lateral", "Superior"]) {
+  test(`${diseno}: una sección con páginas adentro se abre y se cierra`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await conBorrador(page, estilo("base"));
+    await page.goto("/componentes/menu");
+    const muestra = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("heading", { name: diseno, exact: true }) }).first();
+    const ajustes = muestra.getByRole("button", { name: "Ajustes" });
+    await expect(ajustes).toHaveAttribute("aria-expanded", "false");
+    await ajustes.click();
+    await expect(ajustes).toHaveAttribute("aria-expanded", "true");
+    const equipo = (diseno === "Superior" ? page.getByRole("dialog", { name: "Ajustes" }) : muestra).getByRole("link", { name: "Equipo" });
+    await expect(equipo).toBeVisible();
+    if (diseno === "Superior") await page.keyboard.press("Escape");
+    else await ajustes.click();
+    await expect(equipo).toHaveCount(0);
+  });
+}
+
+test("el menú del catálogo abre y cierra sus grupos, y se oculta", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await conBorrador(page, estilo("base"));
+  await page.goto("/componentes/tabla");
+  const nav = page.getByRole("navigation", { name: "Catálogo" });
+  await expect(nav.getByRole("link", { name: /^Tabla/ })).toHaveAttribute("aria-current", "page"); // el grupo de la página ya está abierto
+  await expect(nav.getByRole("link", { name: /^Fecha/ })).toHaveCount(0);
+  await nav.getByRole("button", { name: "Campos" }).click();
+  await nav.getByRole("link", { name: /^Fecha/ }).click();
+  await expect(page.getByRole("heading", { name: "Fecha", level: 1 })).toBeVisible();
+  await nav.getByRole("button", { name: "Campos" }).click();
+  await expect(nav.getByRole("link", { name: /^Fecha/ })).toHaveCount(0);
+
+  await page.getByRole("complementary", { name: "Menú del catálogo" }).getByRole("button", { name: "Ocultar menú" }).click();
+  await expect.poll(async () => (await nav.boundingBox())!.width).toBeLessThan(90);
+  await nav.getByRole("button", { name: "Datos" }).click(); // con el menú oculto, tocar un grupo lo vuelve a mostrar
+  await expect(nav.getByRole("link", { name: /^Tabla/ })).toBeVisible();
+});
+
+test("en celular, el menú del catálogo se abre desde arriba", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await conBorrador(page, estilo("base"));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Abrir menú" }).click();
+  const cajon = page.getByRole("dialog", { name: /Mi Catálogo/ });
+  await cajon.getByRole("button", { name: "Datos" }).click();
+  await cajon.getByRole("link", { name: /^Tabla/ }).click();
+  await expect(cajon).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Tabla", level: 1 })).toBeVisible();
 });

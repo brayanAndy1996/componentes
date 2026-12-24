@@ -81,9 +81,9 @@ const TURNOS_BOTICA: Clase[] = [
 ];
 
 export const EJEMPLOS = {
-  natacion: { marca: "Delfín Natación", nombres: { cliente: "Alumno", detalle: "Clase" }, filas: NATACION, usuario: "Rosa Medina", textos: { crear: "Nueva clase", editar: "Editar clase" }, servicios: ["Bebés, nivel 1", "Niños, nivel 1", "Niños, nivel 2", "Niños, nivel 3", "Adultos, inicial", "Adultos, avanzado", "Clase particular"], clases: CLASES_NATACION },
-  restaurante: { marca: "La Mesa Larga", nombres: { cliente: "Cliente", detalle: "Mesa" }, filas: RESTAURANTE, usuario: "Rosa Medina", textos: { crear: "Nuevo turno", editar: "Editar turno" }, servicios: ["Terraza, 2 personas", "Terraza, 4 personas", "Terraza, 6 personas", "Terraza, 8 personas", "Salón, 2 personas", "Salón, 3 personas", "Salón, 5 personas", "Barra, 1 persona", "Barra, 2 personas", "Privado, 12 personas"], clases: TURNOS_RESTAURANTE },
-  botica: { marca: "Botica La Salud", nombres: { cliente: "Cliente", detalle: "Servicio" }, filas: BOTICA, usuario: "Rosa Medina", textos: { crear: "Nuevo turno", editar: "Editar turno" }, servicios: ["Toma de presión", "Inyectable", "Entrega a domicilio", "Receta por preparar"], clases: TURNOS_BOTICA },
+  natacion: { marca: "Delfín Natación", lema: "Escuela de natación", logo: "olas" as const, nombres: { cliente: "Alumno", detalle: "Clase" }, filas: NATACION, usuario: "Rosa Medina", textos: { crear: "Nueva clase", editar: "Editar clase" }, servicios: ["Bebés, nivel 1", "Niños, nivel 1", "Niños, nivel 2", "Niños, nivel 3", "Adultos, inicial", "Adultos, avanzado", "Clase particular"], clases: CLASES_NATACION },
+  restaurante: { marca: "La Mesa Larga", lema: "Restaurante", logo: "cubiertos" as const, nombres: { cliente: "Cliente", detalle: "Mesa" }, filas: RESTAURANTE, usuario: "Rosa Medina", textos: { crear: "Nuevo turno", editar: "Editar turno" }, servicios: ["Terraza, 2 personas", "Terraza, 4 personas", "Terraza, 6 personas", "Terraza, 8 personas", "Salón, 2 personas", "Salón, 3 personas", "Salón, 5 personas", "Barra, 1 persona", "Barra, 2 personas", "Privado, 12 personas"], clases: TURNOS_RESTAURANTE },
+  botica: { marca: "Botica La Salud", lema: "Botica de barrio", logo: "botica" as const, nombres: { cliente: "Cliente", detalle: "Servicio" }, filas: BOTICA, usuario: "Rosa Medina", textos: { crear: "Nuevo turno", editar: "Editar turno" }, servicios: ["Toma de presión", "Inyectable", "Entrega a domicilio", "Receta por preparar"], clases: TURNOS_BOTICA },
 };
 
 export const reservasDeEjemplo = (filas: Fila[], hoy: CalendarDate): Reserva[] =>

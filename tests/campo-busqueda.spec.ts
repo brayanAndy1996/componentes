@@ -71,7 +71,7 @@ for (const diseno of DISENOS["campo-busqueda"]) {
     await abrirVista(page, "lista", { ...base, disenos: { ...base.disenos, "campo-busqueda": diseno } });
     expect(await desborde(page)).toBeLessThanOrEqual(0);
     await expect(page.getByRole("button", { name: "Buscar", exact: true })).toHaveCount(0); // filtra sola
-    await page.getByRole("searchbox").fill("lucia");
+    await page.getByRole("main").getByRole("searchbox").fill("lucia");
     await expect(page.getByText("1 reserva", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Borrar la búsqueda" }).click();
     await expect(page.getByText("11 reservas")).toBeVisible();

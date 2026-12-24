@@ -34,8 +34,8 @@ const precio = (n: number) => dinero(n).replace(/\s/g, "\\s").replace(".", "\\."
 async function agregar(page: Page, caja: Elecciones["caja"], nombre: string) {
   if (caja === "mosaico") return page.getByRole("button", { name: nombre }).first().click();
   if (caja === "bolsillo") return page.getByRole("button", { name: new RegExp(`(Agregar|Uno más de) ${nombre}`) }).click();
-  await page.getByRole("searchbox").fill(nombre);
-  await page.getByRole("searchbox").press("Enter");
+  await page.getByRole("main").getByRole("searchbox").fill(nombre);
+  await page.getByRole("main").getByRole("searchbox").press("Enter");
 }
 
 for (const caja of DISENOS.caja) {
@@ -80,7 +80,7 @@ for (const caja of DISENOS.caja) {
 
 test("un lector de código de barras agrega con Enter, y no agrega lo agotado", async ({ page }) => {
   await abrir(page, "caja", {}, 1280, "botica");
-  const buscador = page.getByRole("searchbox");
+  const buscador = page.getByRole("main").getByRole("searchbox");
   await buscador.fill("7750142000018");
   await buscador.press("Enter");
   await expect(buscador).toHaveValue("");

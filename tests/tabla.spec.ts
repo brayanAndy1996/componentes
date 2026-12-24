@@ -50,7 +50,7 @@ test("lo que un filtro oculta no se cancela por error", async ({ page }) => {
   await abrir(page, "limpia", "compacta", 1280);
   await fila(page, "Mateo Quispe").check();
   await fila(page, "Diego Salazar").check();
-  await page.getByRole("searchbox").fill("mateo");
+  await page.getByRole("main").getByRole("searchbox").fill("mateo");
   await expect(page.getByText("1 seleccionada", { exact: true })).toBeVisible();
 });
 

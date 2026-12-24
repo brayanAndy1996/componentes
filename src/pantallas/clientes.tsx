@@ -41,6 +41,8 @@ type Props = {
   clientes: Cliente[];
   grupo: { nombre: string; opciones: string[] };
   medios: MedioPago[];
+  /** Para llegar con una búsqueda ya hecha, desde el buscador del menú. */
+  busqueda?: string;
   /** La dirección de la ficha de cada cliente. */
   fichaDe?: (id: string) => string;
   alGuardar: (datos: DatosCliente) => void | Promise<void>;
@@ -50,8 +52,8 @@ type Props = {
 const simple = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const cifras = (t: string) => t.replace(/\D/g, "");
 
-export function PantallaClientes({ titulo = "Clientes", marca, clientes, grupo, medios, fichaDe = (id) => `/clientes/${id}`, alGuardar, alPagar }: Props) {
-  const [texto, setTexto] = useState("");
+export function PantallaClientes({ titulo = "Clientes", marca, clientes, grupo, medios, busqueda = "", fichaDe = (id) => `/clientes/${id}`, alGuardar, alPagar }: Props) {
+  const [texto, setTexto] = useState(busqueda);
   const [cuenta, setCuenta] = useState<"todos" | "deben" | "al-dia">("todos");
   const [delGrupo, setDelGrupo] = useState("todos");
   const [nuevo, setNuevo] = useState({ abierto: false, vez: 0 });

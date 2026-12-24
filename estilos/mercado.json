@@ -8,10 +8,11 @@
   "disenos": {
     "boton": "bloque",
     "campo-fecha": "tira",
+    "calendario": "sencillo",
     "campo-busqueda": "clasica",
     "casilla": "compacta",
     "grupo-casillas": "lista",
-    "grupo-opciones": "panel",
+    "grupo-opciones": "fichas",
     "tabla": "libreta",
     "horario": "tablero",
     "menu": "superior",
@@ -24,6 +25,7 @@
     "servicios": "carta",
     "precios": "filas",
     "visita": "franja",
+    "disclosure": "pildora",
     "pestanas": "carpeta",
     "perfil": "cabecera"
   },

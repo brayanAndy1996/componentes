@@ -48,6 +48,23 @@ export type CampoTextoProps = Omit<ComponentProps<"input">, "size"> & Campo & { 
 
 export type AreaTextoProps = ComponentProps<"textarea"> & Campo;
 
+export type CalendarioProps = {
+  /** Describe el calendario para lectores de pantalla. */
+  etiqueta?: string;
+  /** Fecha como "aaaa-mm-dd", o null si no hay ninguna. Sin este valor, lleva la cuenta solo. */
+  value?: string | null;
+  defaultValue?: string;
+  onChange?: (fecha: string | null) => void;
+  min?: string;
+  max?: string;
+  /** Días que se ven tachados y no se pueden elegir: feriados, días sin atención. */
+  noDisponible?: (fecha: string) => boolean;
+  /** Fechas a un toque. Se ven en el diseño Completo. */
+  atajos?: { texto: string; fecha: string }[];
+  disabled?: boolean;
+  className?: string;
+};
+
 export type CampoBusquedaProps = Omit<ComponentProps<"input">, "size" | "type" | "value" | "defaultValue" | "onChange"> & Campo & {
   /** El texto. Para que el campo lleve la cuenta solo, usa `defaultValue`. */
   value?: string;
@@ -105,6 +122,22 @@ export type GrupoOpcionesProps = Campo & {
   /** Hay que elegir una. */
   required?: boolean;
   color?: GrupoCasillasProps["color"];
+};
+
+export type DisclosureProps = {
+  /** Lo que se lee en el botón que abre y cierra. */
+  titulo: string;
+  icono?: ReactNode;
+  /** El contenido del panel. Cerrado sigue en la página, así que un formulario no pierde lo escrito. */
+  children: ReactNode;
+  /** Si está abierto. Para que se maneje solo, usa `defaultOpen`. */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (abierto: boolean) => void;
+  disabled?: boolean;
+  /** Nivel del encabezado: 3 si va dentro de una sección con h2. */
+  nivel?: 2 | 3 | 4 | 5 | 6;
+  className?: string;
 };
 
 export type Opcion = { valor: string; texto: string };

@@ -2,11 +2,11 @@
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { BarraFlotante } from "@/components/ui/barra-flotante";
 import { Boton } from "@/components/ui/boton";
-import { claseEtiqueta } from "@/components/ui/campo";
 import { CampoBusqueda } from "@/components/ui/campo-busqueda";
 import { CampoTexto } from "@/components/ui/campo-texto";
 import { Dialogo } from "@/components/ui/dialogo";
 import { Filtros } from "@/components/ui/filtros";
+import { GrupoOpciones } from "@/components/ui/grupo-opciones";
 import { Icono } from "@/components/ui/iconos";
 import type { Producto } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
@@ -193,18 +193,7 @@ function Cobro({ caja }: ConCaja) {
 
   return (
     <form noValidate onSubmit={cobrar} className="flex flex-col gap-5">
-      <fieldset className="min-w-0">
-        <legend className={cx(claseEtiqueta, "mb-2")}>¿Cómo paga?</legend>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-2">
-          {medios.map((m) => (
-            <label key={m.id} className="borde flex min-h-18 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-control bg-campo p-2 text-center text-sm font-semibold hover:bg-superficie-2 has-checked:border-primario-texto has-checked:bg-primario-suave has-checked:text-primario-texto has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primario-texto">
-              <input type="radio" name={nombre} value={m.id} checked={medio === m.id} onChange={() => { setMedio(m.id); setError({}); }} className="sr-only" />
-              {m.icono}
-              {m.nombre}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <GrupoOpciones horizontal etiqueta="¿Cómo paga?" value={medio} onChange={(m) => { setMedio(m); setError({}); }} opciones={medios.map((m) => ({ valor: m.id, texto: m.nombre, icono: m.icono }))} />
 
       {conVuelto && (
         <div className="flex flex-col gap-3">

@@ -9,6 +9,8 @@ import * as botonBloque from "@/disenos/boton/bloque";
 import * as botonPildora from "@/disenos/boton/pildora";
 import * as botonRelieve from "@/disenos/boton/relieve";
 import * as botonSolido from "@/disenos/boton/solido";
+import * as calendarioCompleto from "@/disenos/calendario/completo";
+import * as calendarioSencillo from "@/disenos/calendario/sencillo";
 import * as busquedaClasica from "@/disenos/campo-busqueda/clasica";
 import * as busquedaConBoton from "@/disenos/campo-busqueda/con-boton";
 import * as busquedaPildora from "@/disenos/campo-busqueda/pildora";
@@ -25,6 +27,8 @@ import * as opcionesFichas from "@/disenos/grupo-opciones/fichas";
 import * as opcionesLista from "@/disenos/grupo-opciones/lista";
 import * as opcionesPanel from "@/disenos/grupo-opciones/panel";
 import * as opcionesTarjetas from "@/disenos/grupo-opciones/tarjetas";
+import * as disclosureBarra from "@/disenos/disclosure/barra";
+import * as disclosurePildora from "@/disenos/disclosure/pildora";
 import * as dialogoCentrado from "@/disenos/dialogo/centrado";
 import * as dialogoInferior from "@/disenos/dialogo/inferior";
 import * as dialogoLateral from "@/disenos/dialogo/lateral";
@@ -68,9 +72,11 @@ import type { Elecciones, TipoId } from "@/temas/estilo";
 export const COMPONENTES = {
   boton: { solido: botonSolido.Boton, pildora: botonPildora.Boton, relieve: botonRelieve.Boton, bloque: botonBloque.Boton },
   "campo-fecha": { clasico: fechaClasico.CampoFecha, atajos: fechaAtajos.CampoFecha, tira: fechaTira.CampoFecha },
+  calendario: { sencillo: calendarioSencillo.Calendario, completo: calendarioCompleto.Calendario },
   "campo-busqueda": { clasica: busquedaClasica.CampoBusqueda, pildora: busquedaPildora.CampoBusqueda, "con-boton": busquedaConBoton.CampoBusqueda },
   casilla: { amplia: casillaAmplia.Casilla, compacta: casillaCompacta.Casilla, tarjeta: casillaTarjeta.Casilla, ficha: casillaFicha.Casilla },
   "grupo-casillas": { lista: grupoLista.GrupoCasillas, tarjetas: grupoTarjetas.GrupoCasillas },
+  disclosure: { pildora: disclosurePildora.Disclosure, barra: disclosureBarra.Disclosure },
   "grupo-opciones": { lista: opcionesLista.GrupoOpciones, panel: opcionesPanel.GrupoOpciones, tarjetas: opcionesTarjetas.GrupoOpciones, fichas: opcionesFichas.GrupoOpciones },
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
   horario: { calendario: horarioCalendario.Horario, tablero: horarioTablero.Horario, agenda: horarioAgenda.Horario },
@@ -109,6 +115,15 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       clasico: { nombre: "Clásico", conviene: "Formularios largos y fechas lejanas. Se puede escribir o elegir." },
       atajos: { nombre: "Con atajos", conviene: "Filtros y pedidos, donde casi siempre es hoy o mañana." },
       tira: { nombre: "Tira de días", conviene: "Reservas de clases, mesas o turnos dentro de la semana." },
+    },
+  },
+  calendario: {
+    nombre: "Calendario",
+    grupo: "Campos",
+    resumen: "Para ver un mes y elegir un día. Es el mismo que se abre en el campo de fecha.",
+    disenos: {
+      sencillo: { nombre: "Sencillo", conviene: "Casi siempre: campos de fecha, reservas, filtros. Al tocar el mes se elige el año." },
+      completo: { nombre: "Completo", conviene: "Agendar a futuro, con el calendario siempre a la vista. Trae saltos y fechas a un toque." },
     },
   },
   "campo-busqueda": {
@@ -229,6 +244,15 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       mosaico: { nombre: "Mosaico", conviene: "Restaurantes y cafés: pocos productos, botones grandes para pantalla táctil." },
       mostrador: { nombre: "Mostrador", conviene: "Boticas y tiendas con muchos productos: se busca o se escanea el código." },
       bolsillo: { nombre: "Bolsillo", conviene: "Tomar pedidos caminando, con el celular en una mano." },
+    },
+  },
+  disclosure: {
+    nombre: "Disclosure",
+    grupo: "Navegación",
+    resumen: "Una sección plegable: un encabezado con título y botón, y un panel que envuelve el contenido.",
+    disenos: {
+      pildora: { nombre: "Píldora", conviene: "Mostrar algo puntual y centrado: un código QR, una promoción, cómo llegar." },
+      barra: { nombre: "Barra", conviene: "Detalles que no todos necesitan leer: envíos, cambios, preguntas frecuentes." },
     },
   },
   pestanas: {

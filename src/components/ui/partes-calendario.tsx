@@ -51,7 +51,7 @@ export function MesDelCalendario() {
         >
           {textoFecha(estado.visibleRange.start.toString(), { month: "long", year: "numeric" })}
           <span className="sr-only">, elegir año</span>
-          <Icono de="abajo" className={cx("size-4 transition-transform duration-150 motion-reduce:transition-none", enAnios ? "rotate-180" : "text-texto-suave")} />
+          <Icono de="derecha" className={cx("size-4 text-primario-texto transition-transform duration-150 motion-reduce:transition-none", enAnios && "rotate-90")} />
         </button>
         <div className={cx("flex gap-1", enAnios && "invisible")}>
           <Button slot="previous" className={FLECHA}><Icono de="izquierda" /></Button>

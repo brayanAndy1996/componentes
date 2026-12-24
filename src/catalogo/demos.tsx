@@ -7,11 +7,13 @@ import { AreaTexto } from "@/components/ui/area-texto";
 import { CampoFecha } from "@/components/ui/campo-fecha";
 import { CampoTexto } from "@/components/ui/campo-texto";
 import { Estado } from "@/components/ui/estado";
+import { Filtros } from "@/components/ui/filtros";
+import { Historial } from "@/components/ui/historial";
 import { Icono } from "@/components/ui/iconos";
 import { ContenidoDialogo } from "@/components/ui/partes-dialogo";
 import { Ranking } from "@/components/ui/ranking";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CajaProps, CampoBusquedaProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, HorarioProps, MenuProps, PortadaProps, PreciosProps, ResumenProps, ServiciosProps, TablaProps, VisitaProps } from "@/components/ui/tipos";
+import type { BotonProps, CajaProps, CalendarioProps, CampoBusquedaProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, HorarioProps, MenuProps, PerfilProps, PestanasProps, PortadaProps, PreciosProps, ResumenProps, ServiciosProps, TablaProps, VisitaProps } from "@/components/ui/tipos";
 import { CLASES as DIALOGO_CENTRADO } from "@/disenos/dialogo/centrado";
 import { CLASES as DIALOGO_INFERIOR } from "@/disenos/dialogo/inferior";
 import { CLASES as DIALOGO_LATERAL } from "@/disenos/dialogo/lateral";
@@ -53,6 +55,13 @@ function DemoBoton({ diseno, breve }: Demo) {
       </div>
     </div>
   );
+}
+
+function DemoCalendario({ diseno, breve }: Demo) {
+  const Calendario = COMPONENTES.calendario[diseno as keyof typeof COMPONENTES.calendario] as ComponentType<CalendarioProps>;
+  const hoy = useHoy();
+  if (breve) return <Calendario etiqueta="Fecha" />;
+  return <Calendario etiqueta={`Fecha, diseño ${diseno}`} atajos={hoy ? [{ texto: "Navidad", fecha: `${hoy.year}-12-25` }] : []} />;
 }
 
 function DemoFecha({ diseno, breve }: Demo) {
@@ -356,6 +365,49 @@ function DemoCaja({ diseno }: Demo) {
   return <div className="w-full"><Caja etiqueta={`Caja, diseño ${diseno}`} productos={EN_VENTA[diseno === "mostrador" ? "botica" : "restaurante"]} medios={MEDIOS} onCobrar={() => {}} /></div>;
 }
 
+const EVENTOS = [
+  { id: "proximas", titulo: "Próximas", eventos: [{ id: "1", fecha: "2027-03-12", hora: "16:00", titulo: "Niños, nivel 2", icono: <Icono de="calendario" />, extra: <Estado tono="exito">Confirmada</Estado> }] },
+  { id: "pasadas", titulo: "Anteriores", eventos: [{ id: "2", fecha: "2027-03-05", hora: "16:00", titulo: "Niños, nivel 2", icono: <Icono de="calendario" />, extra: <Estado tono="exito">Confirmada</Estado> }, { id: "3", fecha: "2027-02-26", hora: "16:00", titulo: "Niños, nivel 1", icono: <Icono de="calendario-cancelar" />, extra: <Estado tono="peligro">Cancelada</Estado> }] },
+];
+
+function DemoPestanas({ diseno, breve }: Demo) {
+  const Pestanas = COMPONENTES.pestanas[diseno as keyof typeof COMPONENTES.pestanas] as ComponentType<PestanasProps>;
+  return (
+    <div className="w-full max-w-2xl">
+      <Pestanas
+        etiqueta={`Pestañas, diseño ${diseno}`}
+        pestanas={[
+          { id: "reservas", texto: "Reservas", cuantos: 1, contenido: <Historial grupos={breve ? EVENTOS.slice(0, 1) : EVENTOS} /> },
+          { id: "cuenta", texto: "Cuenta", contenido: <p>Los cobros y los pagos van aquí.</p> },
+          { id: "notas", texto: "Notas", contenido: <AreaTexto etiqueta="Lo que el equipo debe saber" /> },
+        ]}
+      />
+    </div>
+  );
+}
+
+function DemoPerfil({ diseno }: Demo) {
+  const Perfil = COMPONENTES.perfil[diseno as keyof typeof COMPONENTES.perfil] as ComponentType<PerfilProps>;
+  const nombre = diseno === "lateral" ? "Lucía Fernández" : "Mateo Quispe";
+  return (
+    <div className="w-full">
+      <Perfil
+        nombre={nombre}
+        detalle="Mensualidad niños"
+        estado={<Estado tono="exito">Al día</Estado>}
+        cifras={[{ id: "proximas", titulo: "Reservas próximas", valor: "2" }, { id: "visitas", titulo: "Visitas", valor: "24" }]}
+        datos={[
+          { id: "telefono", titulo: "Teléfono", valor: "555 0112", href: "tel:5550112", icono: <Icono de="telefono" /> },
+          { id: "desde", titulo: "Cliente desde", valor: "marzo de 2025", icono: <Icono de="calendario" /> },
+        ]}
+        acciones={<><BotonElegido icono={<Icono de="calendario-mas" />}>Nueva reserva</BotonElegido><BotonElegido variante="terciario" icono={<Icono de="editar" />}>Editar</BotonElegido></>}
+      >
+        <Historial grupos={EVENTOS} />
+      </Perfil>
+    </div>
+  );
+}
+
 /* Las secciones públicas: cada diseño con el negocio al que mejor le va. */
 function DemoPortada({ diseno }: Demo) {
   const Portada = COMPONENTES.portada[diseno as keyof typeof COMPONENTES.portada] as ComponentType<PortadaProps>;
@@ -382,11 +434,11 @@ function DemoVisita({ diseno }: Demo) {
   return <div className="w-full"><Visita {...visita} /></div>;
 }
 
-export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, "campo-busqueda": DemoBusqueda, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja, portada: DemoPortada, servicios: DemoServicios, precios: DemoPrecios, visita: DemoVisita };
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, calendario: DemoCalendario, "campo-busqueda": DemoBusqueda, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja, pestanas: DemoPestanas, perfil: DemoPerfil, portada: DemoPortada, servicios: DemoServicios, precios: DemoPrecios, visita: DemoVisita };
 
 /* Los que ocupan todo el ancho de la página. Sus miniaturas se dibujan a
    tamaño de PC y se encogen. */
-export const ES_ANCHO: Partial<Record<TipoId, true>> = { tabla: true, horario: true, menu: true, dialogo: true, formulario: true, resumen: true, grafico: true, caja: true, portada: true, servicios: true, precios: true, visita: true };
+export const ES_ANCHO: Partial<Record<TipoId, true>> = { tabla: true, horario: true, menu: true, dialogo: true, formulario: true, resumen: true, grafico: true, caja: true, pestanas: true, perfil: true, portada: true, servicios: true, precios: true, visita: true };
 
 export function Miniatura({ tipo, diseno, ancho = 960, escala }: { tipo: TipoId; diseno: string; ancho?: number; escala: number }) {
   const Demo = DEMOS[tipo];
@@ -412,6 +464,11 @@ export const DEMOS_APOYO: Record<ApoyoId, ComponentType<{ breve?: boolean }>> = 
     const semana = useSemana();
     return semana && <div className="w-full max-w-md"><Ranking titulo="Lo más vendido" filas={semana.ranking.slice(0, breve ? 3 : 5)} formato={dineroEntero} /></div>;
   },
+  filtros: function DemoFiltros() {
+    const [valor, setValor] = useState("todos");
+    return <Filtros etiqueta="Cuenta" valor={valor} onChange={setValor} opciones={[{ id: "todos", texto: "Todos", cuantos: 11 }, { id: "deben", texto: "Deben", cuantos: 3 }, { id: "al-dia", texto: "Al día", cuantos: 8 }]} className="max-w-full" />;
+  },
+  historial: ({ breve }) => <div className="w-full max-w-md"><Historial grupos={breve ? EVENTOS.slice(0, 1) : EVENTOS} /></div>,
   estado: () => (
     <div className="flex flex-wrap justify-center gap-2">
       <Estado tono="exito">Pagado</Estado>

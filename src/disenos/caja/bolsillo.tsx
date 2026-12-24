@@ -11,7 +11,7 @@ export function Caja(props: CajaProps) {
     <section aria-label={props.etiqueta} className="@container font-texto text-texto">
       <div className="flex flex-col gap-4">
         <Buscador caja={caja} />
-        <Categorias caja={caja} className="-mx-1" />
+        <Categorias caja={caja} />
         <ul className="grid gap-x-6 @3xl:grid-cols-2">
           {caja.encontrados.map((p) => {
             const aviso = avisoStock(p, caja.quedan(p));

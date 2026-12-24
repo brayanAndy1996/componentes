@@ -48,6 +48,23 @@ export type CampoTextoProps = Omit<ComponentProps<"input">, "size"> & Campo & { 
 
 export type AreaTextoProps = ComponentProps<"textarea"> & Campo;
 
+export type CalendarioProps = {
+  /** Describe el calendario para lectores de pantalla. */
+  etiqueta?: string;
+  /** Fecha como "aaaa-mm-dd", o null si no hay ninguna. Sin este valor, lleva la cuenta solo. */
+  value?: string | null;
+  defaultValue?: string;
+  onChange?: (fecha: string | null) => void;
+  min?: string;
+  max?: string;
+  /** Días que se ven tachados y no se pueden elegir: feriados, días sin atención. */
+  noDisponible?: (fecha: string) => boolean;
+  /** Fechas a un toque. Se ven en el diseño Completo. */
+  atajos?: { texto: string; fecha: string }[];
+  disabled?: boolean;
+  className?: string;
+};
+
 export type CampoBusquedaProps = Omit<ComponentProps<"input">, "size" | "type" | "value" | "defaultValue" | "onChange"> & Campo & {
   /** El texto. Para que el campo lleve la cuenta solo, usa `defaultValue`. */
   value?: string;
@@ -367,4 +384,40 @@ export type VisitaProps = SeccionPublica & {
   whatsapp?: string;
   correo?: string;
   atencion: Atencion[];
+};
+
+/* ---------- Pestañas y perfil ---------- */
+
+export type Pestana = {
+  id: string;
+  texto: string;
+  icono?: ReactNode;
+  /** Cuántas cosas hay dentro. */
+  cuantos?: number;
+  contenido: ReactNode;
+};
+export type PestanasProps = {
+  /** Describe el grupo para lectores de pantalla. */
+  etiqueta: string;
+  pestanas: Pestana[];
+  /** Para manejarla desde fuera, junto con onChange. Sin este valor, empieza en la primera. */
+  activa?: string;
+  onChange?: (id: string) => void;
+};
+
+export type DatoPerfil = { id: string; titulo: string; valor: ReactNode; href?: string; icono?: ReactNode };
+export type PerfilProps = {
+  nombre: string;
+  /** Una línea debajo del nombre: "Mensualidad niños". */
+  detalle?: string;
+  /** Una imagen. Sin ella se muestran las iniciales. */
+  foto?: ReactNode;
+  estado?: ReactNode;
+  /** Los números que importan, ya con formato. `alerta` los pone en rojo. */
+  cifras?: { id: string; titulo: string; valor: string; alerta?: boolean }[];
+  datos: DatoPerfil[];
+  /** Botones. */
+  acciones?: ReactNode;
+  /** Lo demás: pestañas, tablas, historial... */
+  children: ReactNode;
 };

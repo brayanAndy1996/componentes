@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Boton } from "@/components/ui/boton";
+import { Filtros } from "@/components/ui/filtros";
 import { Grafico } from "@/components/ui/grafico";
 import { Icono } from "@/components/ui/iconos";
 import { Ranking } from "@/components/ui/ranking";
@@ -41,13 +42,7 @@ export function PantallaPanel({ titulo = "Ventas", periodos, ultimas, alAbrirCaj
         <h1 className="titulo text-[calc(2.25rem*var(--escala-titulo))]">{titulo}</h1>
         {alAbrirCaja && <Boton icono={<Icono de="caja" />} onClick={alAbrirCaja}>Abrir caja</Boton>}
       </div>
-      <div role="group" aria-label="Periodo" className="flex flex-wrap gap-2">
-        {periodos.map((x) => (
-          <button key={x.id} type="button" aria-pressed={x.id === p.id} onClick={() => setId(x.id)} className="borde foco h-10 cursor-pointer rounded-pastilla bg-superficie px-4 text-sm font-semibold text-texto hover:border-primario-texto aria-pressed:border-texto aria-pressed:bg-texto aria-pressed:text-fondo">
-            {x.nombre}
-          </button>
-        ))}
-      </div>
+      <Filtros etiqueta="Periodo" valor={p.id} onChange={setId} opciones={periodos.map((x) => ({ id: x.id, texto: x.nombre }))} />
       <Resumen etiqueta={`Resumen: ${p.serie.toLowerCase()}`} contra={p.contra} datos={p.datos} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 @4xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <Grafico key={p.id} titulo="Ventas por día" puntos={p.puntos} formato={dineroEntero} serie={p.serie} serieAnterior={p.serieAnterior} />

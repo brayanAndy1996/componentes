@@ -159,6 +159,7 @@ function DemoGrupoOpciones({ diseno, breve }: Demo) {
       <form onSubmit={(e) => e.preventDefault()}>
         <GrupoOpciones horizontal etiqueta="Turno" name="turno" defaultValue="tarde" opciones={[{ valor: "manana", texto: "Mañana", ayuda: "7 a 12", icono: <Icono de="sol" /> }, { valor: "tarde", texto: "Tarde", ayuda: "2 a 6", icono: <Icono de="reloj" /> }, { valor: "noche", texto: "Noche", ayuda: "6 a 9", icono: <Icono de="luna" /> }]} />
       </form>
+      <GrupoOpciones horizontal etiqueta="Envío" defaultValue="rapido" opciones={[{ valor: "normal", texto: "Normal", ayuda: "3 a 5 días", precio: "S/ 8" }, { valor: "rapido", texto: "Rápido", ayuda: "Mañana", precio: "S/ 15" }, { valor: "hoy", texto: "Hoy", ayuda: "En 2 horas", precio: "S/ 25" }]} />
       <form noValidate onSubmit={(e) => { e.preventDefault(); setEnviado(true); }} className="flex flex-col items-start gap-4">
         <GrupoOpciones
           etiqueta="Entrega"

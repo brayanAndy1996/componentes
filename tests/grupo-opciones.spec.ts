@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { DISENOS } from "../src/temas/estilo.ts";
 import { conBorrador, desborde, estilo } from "./util.ts";
 
-const NOMBRES = { lista: "Lista", panel: "Panel", tarjetas: "Tarjetas" } as const;
+const NOMBRES = { lista: "Lista", panel: "Panel", tarjetas: "Tarjetas", fichas: "Fichas" } as const;
 
 async function abrir(page: Page, diseno: keyof typeof NOMBRES) {
   await conBorrador(page, estilo("base"));
@@ -89,14 +89,21 @@ for (const diseno of DISENOS["grupo-opciones"]) {
     await expect(tarde).not.toBeChecked();
   });
 
+  test(`${diseno}: muestra el precio y lo lee junto con la ayuda`, async ({ page }) => {
+    const { grupo } = await abrir(page, diseno);
+    const envio = grupo("Envío");
+    await expect(envio.getByText("S/ 25")).toBeVisible();
+    await expect(envio.getByRole("radio", { name: "Hoy" })).toHaveAccessibleDescription("En 2 horas S/ 25");
+  });
+
   test(`${diseno}: no depende del catálogo`, () => {
     for (const r of [`disenos/grupo-opciones/${diseno}.tsx`, "components/ui/partes-grupo-opciones.tsx"])
       expect(readFileSync(new URL(`../src/${r}`, import.meta.url), "utf8"), r).not.toMatch(/@\/(catalogo|disenos|temas)\//);
   });
 }
 
-test("tarjetas: muestra los íconos y se toca en cualquier parte", async ({ page }) => {
-  const { grupo } = await abrir(page, "tarjetas");
+for (const diseno of ["tarjetas", "fichas"] as const) test(`${diseno}: muestra los íconos y se toca en cualquier parte`, async ({ page }) => {
+  const { grupo } = await abrir(page, diseno);
   const planes = grupo("Elige tu plan");
   await expect(planes.locator("svg")).toHaveCount(3);
   const icono = planes.locator("svg").nth(2);

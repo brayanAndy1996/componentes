@@ -82,7 +82,8 @@ export type GrupoCasillasProps = Campo & {
 };
 
 export type GrupoOpcionesProps = Campo & {
-  opciones: OpcionCasilla[];
+  /** El precio va ya con formato: "S/ 15". El ícono se ve en Tarjetas y Fichas. */
+  opciones: (OpcionCasilla & { precio?: string })[];
   /** El valor elegido, o "" si no hay ninguno. Para que el grupo lo recuerde solo, usa `defaultValue`. */
   value?: string;
   defaultValue?: string;

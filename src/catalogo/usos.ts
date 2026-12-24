@@ -37,8 +37,8 @@ const [plan, setPlan] = useState("basico");
   onChange={setPlan}
   horizontal // quítalo para ponerlas una debajo de otra
   opciones={[
-    { valor: "basico", texto: "Básico", ayuda: "4 clases al mes", icono: <Icono de="olas" /> },
-    { valor: "libre", texto: "Libre", ayuda: "Clases sin límite", icono: <Icono de="trofeo" /> },
+    { valor: "basico", texto: "Básico", ayuda: "4 clases al mes", precio: "S/ 120", icono: <Icono de="olas" /> },
+    { valor: "libre", texto: "Libre", ayuda: "Clases sin límite", precio: "S/ 260", icono: <Icono de="trofeo" /> },
   ]}
 />`,
   "grupo-casillas": `import { GrupoCasillas } from "@/components/ui/grupo-casillas";

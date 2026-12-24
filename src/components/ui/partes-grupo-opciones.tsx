@@ -1,5 +1,5 @@
 "use client";
-import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { MensajeCampo } from "@/components/ui/campo";
 import { MarcoGrupo } from "@/components/ui/partes-grupo-casillas";
 import type { GrupoOpcionesProps } from "@/components/ui/tipos";
@@ -40,7 +40,7 @@ export function useGrupoOpciones({ opciones, value, defaultValue = "", onChange,
           disabled: apagada,
           required,
           conError: !!error,
-          "aria-describedby": o.ayuda ? `${campo}-msj` : undefined,
+          "aria-describedby": cx(o.ayuda && `${campo}-msj`, o.precio && `${campo}-precio`) || undefined,
           onChange: () => {
             setPropio(o.valor);
             onChange?.(o.valor);
@@ -59,7 +59,7 @@ export function Circulo({ conError, className, ...resto }: ComponentProps<"input
       <input
         type="radio"
         className={cx(
-          "foco peer absolute inset-0 cursor-pointer appearance-none rounded-full border bg-campo transition-colors duration-150 checked:border-primario checked:bg-primario disabled:cursor-default motion-reduce:transition-none",
+          "foco peer absolute inset-0 cursor-pointer appearance-none rounded-(--forma-circulo,999px) border bg-campo transition-colors duration-150 checked:border-primario checked:bg-primario disabled:cursor-default motion-reduce:transition-none",
           conError ? "border-peligro" : "border-[light-dark(color-mix(in_oklab,var(--borde)_60%,var(--texto-suave)),var(--borde))]",
         )}
         {...resto}
@@ -70,11 +70,15 @@ export function Circulo({ conError, className, ...resto }: ComponentProps<"input
 }
 
 /* El texto y su ayuda. El ::after cubre toda la opción, para tocarla en cualquier parte. */
-export function TextoOpcion({ opcion: { campo, apagada, texto, ayuda }, className }: { opcion: OpcionLista; className?: string }) {
+export function TextoOpcion({ opcion: { campo, apagada, texto, ayuda, precio }, className, clasePrecio, children }: { opcion: OpcionLista; className?: string; clasePrecio?: string; children?: ReactNode }) {
   return (
-    <div className={cx("min-w-0", className)}>
-      <label htmlFor={campo} className={cx("block text-base font-semibold after:absolute after:inset-0", apagada ? "text-texto/50" : "cursor-pointer")}>{texto}</label>
-      <MensajeCampo id={`${campo}-msj`} ayuda={ayuda} />
+    <div className={cx("flex min-w-0 flex-col", className)}>
+      <div>
+        {children}
+        <label htmlFor={campo} className={cx("block text-base font-semibold after:absolute after:inset-0", apagada ? "text-texto/50" : "cursor-pointer")}>{texto}</label>
+        <MensajeCampo id={`${campo}-msj`} ayuda={ayuda} />
+      </div>
+      {precio && <p id={`${campo}-precio`} className={cx("text-base font-semibold", apagada && "text-texto/50", clasePrecio)}>{precio}</p>}
     </div>
   );
 }

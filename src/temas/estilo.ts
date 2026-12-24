@@ -39,7 +39,7 @@ export const DISENOS = {
   "campo-fecha": ["clasico", "atajos", "tira"],
   casilla: ["amplia", "compacta", "tarjeta", "ficha"],
   "grupo-casillas": ["lista", "tarjetas"],
-  "grupo-opciones": ["lista", "panel", "tarjetas"],
+  "grupo-opciones": ["lista", "panel", "tarjetas", "fichas"],
   tabla: ["limpia", "tarjetas", "libreta"],
   horario: ["calendario", "tablero", "agenda"],
   menu: ["lateral", "superior", "inferior"],

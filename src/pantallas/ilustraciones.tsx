@@ -97,3 +97,66 @@ export function Mesa({ className }: { className?: string }) {
     </svg>
   );
 }
+
+function Frasco({ x, y, alto = 120, color, tapa }: { x: number; y: number; alto?: number; color: string; tapa: string }) {
+  return (
+    <g transform={`translate(${x} ${y - alto})`}>
+      <rect x="14" y="0" width="52" height="26" rx="6" fill={tapa} />
+      <path d={`M4 44q0-20 18-20h36q18 0 18 20v${alto - 52}q0 8-8 8H12q-8 0-8-8Z`} fill={color} />
+      <path d={`M60 26q14 2 14 20v${alto - 52}q0 6-6 6h-10Z`} fill="black" opacity=".12" />
+      <rect x="4" y={alto * 0.48} width="72" height={alto * 0.3} fill="var(--superficie)" />
+      <path d={`M16 ${alto * 0.57}h34M16 ${alto * 0.67}h22`} stroke="var(--texto)" strokeWidth="5" strokeLinecap="round" opacity=".5" />
+    </g>
+  );
+}
+
+function Cajita({ x, y, ancho = 110, alto = 70, color }: { x: number; y: number; ancho?: number; alto?: number; color: string }) {
+  return (
+    <g transform={`translate(${x} ${y - alto})`}>
+      <rect width={ancho} height={alto} rx="5" fill={color} />
+      <rect width={ancho} height={alto * 0.3} rx="5" fill="var(--superficie)" />
+      <rect x={ancho - 16} width="16" height={alto} rx="5" fill="black" opacity=".12" />
+      <path d={`M${ancho * 0.42} ${alto * 0.65}h${ancho * 0.24}M${ancho * 0.54} ${alto * 0.65 - ancho * 0.12}v${ancho * 0.24}`} stroke="var(--superficie)" strokeWidth="9" />
+    </g>
+  );
+}
+
+export function Estante({ className }: { className?: string }) {
+  const tabla = (y: number) => (
+    <g key={y}>
+      <rect y={y} width="680" height="20" fill="var(--superficie)" />
+      <rect y={y + 20} width="680" height="16" fill="black" opacity=".16" />
+    </g>
+  );
+  const claro = "color-mix(in oklab, var(--primario) 45%, var(--superficie))";
+  return (
+    <svg viewBox="0 0 680 900" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true">
+      <rect width="680" height="900" fill="var(--primario)" />
+      <circle cx="340" cy="146" r="92" fill="var(--superficie)" />
+      <path d="M340 92v108M286 146h108" stroke="var(--primario)" strokeWidth="38" />
+      {[430, 640, 850].map(tabla)}
+      <Frasco x={40} y={430} alto={128} color="var(--acento)" tapa="var(--superficie)" />
+      <Frasco x={134} y={430} alto={104} color={claro} tapa="var(--superficie-2)" />
+      <Cajita x={244} y={430} ancho={132} alto={62} color="var(--acento)" />
+      <Cajita x={254} y={368} ancho={112} alto={54} color={claro} />
+      <Frasco x={420} y={430} alto={142} color="var(--superficie-2)" tapa="var(--acento)" />
+      <Frasco x={514} y={430} alto={142} color="var(--superficie-2)" tapa="var(--acento)" />
+      <Frasco x={608} y={430} alto={142} color="var(--superficie-2)" tapa="var(--acento)" />
+      <Cajita x={24} y={640} ancho={96} alto={118} color={claro} />
+      <Cajita x={128} y={640} ancho={96} alto={118} color={claro} />
+      <g transform="translate(262 508)">
+        <path d="M30 0h100v26H30Z" fill="var(--acento)" />
+        <path d="M22 26h116l22 106H0Z" fill="var(--superficie)" opacity=".9" />
+        <path d="M11 82h138l11 50H0Z" fill="var(--acento)" />
+      </g>
+      <Frasco x={462} y={640} alto={118} color="var(--acento)" tapa="var(--superficie)" />
+      <Cajita x={558} y={640} ancho={150} alto={84} color="var(--superficie-2)" />
+      <Frasco x={30} y={850} alto={150} color="var(--superficie-2)" tapa="var(--acento)" />
+      <Frasco x={124} y={850} alto={126} color="var(--acento)" tapa="var(--superficie)" />
+      <Frasco x={218} y={850} alto={126} color="var(--acento)" tapa="var(--superficie)" />
+      <Cajita x={330} y={850} ancho={150} alto={70} color={claro} />
+      <Cajita x={344} y={780} ancho={122} alto={60} color="var(--superficie-2)" />
+      <Cajita x={510} y={850} ancho={104} alto={128} color="var(--acento)" />
+    </svg>
+  );
+}

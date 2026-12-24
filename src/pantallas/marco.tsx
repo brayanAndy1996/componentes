@@ -8,11 +8,11 @@ import type { ItemMenu } from "@/components/ui/tipos";
    layout.tsx de esa sección; cambia aquí los nombres y las direcciones. */
 const icono = "size-5.5";
 export const SECCIONES: ItemMenu[] = [
-  { id: "inicio", texto: "Inicio", href: "/inicio", icono: <Icono de="inicio" className={icono} /> },
+  { id: "panel", texto: "Inicio", href: "/inicio", icono: <Icono de="inicio" className={icono} /> },
   { id: "lista", texto: "Reservas", href: "/reservas", icono: <Icono de="lista" className={icono} />, avisos: 3 },
   { id: "horario", texto: "Horario", href: "/horario", icono: <Icono de="reloj" className={icono} /> },
   { id: "clientes", texto: "Clientes", href: "/clientes", icono: <Icono de="personas" className={icono} /> },
-  { id: "pagos", texto: "Pagos", href: "/pagos", icono: <Icono de="tarjeta" className={icono} /> },
+  { id: "caja", texto: "Caja", href: "/caja", icono: <Icono de="caja" className={icono} /> },
 ];
 
 export function Marco({ marca, activo, usuario, alSalir, children }: { marca: string; activo: string; usuario: string; alSalir?: () => void; children: ReactNode }) {

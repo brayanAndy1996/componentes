@@ -9,7 +9,7 @@ const ENTRADAS = [
   ...Object.entries(TIPOS).map(([id, t]) => ({ id, nombre: t.nombre, grupo: t.grupo, cuantos: Object.keys(t.disenos).length })),
   ...APOYO.map((a) => ({ ...a, cuantos: 1 })),
 ];
-export const GRUPOS = ["Acciones", "Campos", "Datos", "Navegación", "Ventanas"].map((grupo) => ({ grupo, entradas: ENTRADAS.filter((e) => e.grupo === grupo) }));
+export const GRUPOS = ["Acciones", "Campos", "Datos", "Ventas", "Navegación", "Ventanas"].map((grupo) => ({ grupo, entradas: ENTRADAS.filter((e) => e.grupo === grupo) }));
 
 export const ENLACE_ARMAR = "foco inline-flex h-11 items-center justify-center rounded-control bg-primario px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-sobre-primario hover:bg-primario-fuerte";
 
@@ -24,7 +24,7 @@ export function Menu() {
         <Link href="/" className="titulo foco rounded-sm text-xl">Componentes</Link>
         <Link href="/armar" className={cx(ENLACE_ARMAR, "lg:hidden")}>Armar estilo</Link>
       </div>
-      <nav aria-label="Catálogo" className="-mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-1 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:px-0">
+      <nav aria-label="Catálogo" className="-mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-1 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:px-0 lg:pb-8 lg:[mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]">
         <div className="flex gap-1 lg:flex-col lg:gap-0.5">
           <Link href="/" aria-current={ruta === "/" ? "page" : undefined} className={enlace("/")}>Ver todos</Link>
           <Link href="/iconos" aria-current={ruta === "/iconos" ? "page" : undefined} className={enlace("/iconos")}>Íconos</Link>

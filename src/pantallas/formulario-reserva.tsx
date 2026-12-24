@@ -35,7 +35,6 @@ export function FormularioReserva({ inicial, nombres, servicios, alGuardar, alCa
     return !Object.values(nuevos).some(Boolean);
   };
   const cliente = nombres.cliente.toLowerCase();
-  const detalle = nombres.detalle.toLowerCase();
 
   return (
     <Formulario
@@ -67,7 +66,7 @@ export function FormularioReserva({ inicial, nombres, servicios, alGuardar, alCa
           titulo: `${nombres.detalle} y horario`,
           validar: () =>
             revisar({
-              detalle: d.detalle ? undefined : `Elige una ${detalle}.`,
+              detalle: d.detalle ? undefined : "Elige una opción.",
               fecha: d.fecha ? undefined : "Elige un día.",
               hora: d.hora ? undefined : "Escribe la hora.",
             }),

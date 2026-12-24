@@ -24,6 +24,14 @@ import * as dialogoLateral from "@/disenos/dialogo/lateral";
 import * as formularioPasos from "@/disenos/formulario/pasos";
 import * as formularioSecciones from "@/disenos/formulario/secciones";
 import * as formularioSencillo from "@/disenos/formulario/sencillo";
+import * as cajaBolsillo from "@/disenos/caja/bolsillo";
+import * as cajaMosaico from "@/disenos/caja/mosaico";
+import * as cajaMostrador from "@/disenos/caja/mostrador";
+import * as graficoBarras from "@/disenos/grafico/barras";
+import * as graficoLinea from "@/disenos/grafico/linea";
+import * as resumenDestacado from "@/disenos/resumen/destacado";
+import * as resumenFranja from "@/disenos/resumen/franja";
+import * as resumenTarjetas from "@/disenos/resumen/tarjetas";
 import * as horarioAgenda from "@/disenos/horario/agenda";
 import * as horarioCalendario from "@/disenos/horario/calendario";
 import * as horarioTablero from "@/disenos/horario/tablero";
@@ -45,6 +53,9 @@ export const COMPONENTES = {
   menu: { lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu },
   dialogo: { centrado: dialogoCentrado.Dialogo, lateral: dialogoLateral.Dialogo, inferior: dialogoInferior.Dialogo },
   formulario: { sencillo: formularioSencillo.Formulario, secciones: formularioSecciones.Formulario, pasos: formularioPasos.Formulario },
+  resumen: { tarjetas: resumenTarjetas.Resumen, franja: resumenFranja.Resumen, destacado: resumenDestacado.Resumen },
+  grafico: { barras: graficoBarras.Grafico, linea: graficoLinea.Grafico },
+  caja: { mosaico: cajaMosaico.Caja, mostrador: cajaMostrador.Caja, bolsillo: cajaBolsillo.Caja },
 } satisfies { [T in TipoId]: Record<Elecciones[T], unknown> };
 
 type Ficha = { nombre: string; conviene: string };
@@ -140,6 +151,35 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       pasos: { nombre: "Por pasos", conviene: "Inscripciones y reservas que llena el cliente. Una cosa a la vez, sin abrumar." },
     },
   },
+  resumen: {
+    nombre: "Resumen",
+    grupo: "Ventas",
+    resumen: "Los números importantes de un vistazo, y si suben o bajan.",
+    disenos: {
+      tarjetas: { nombre: "Tarjetas", conviene: "Paneles de inicio. Cada dato lleva su ícono y su tendencia." },
+      franja: { nombre: "Franja", conviene: "Encima de una tabla o un gráfico: dice lo mismo en poco espacio." },
+      destacado: { nombre: "Destacado", conviene: "Cuando un número manda, como la venta del día. Se lee desde lejos." },
+    },
+  },
+  grafico: {
+    nombre: "Gráfico",
+    grupo: "Ventas",
+    resumen: "Para ver cómo cambia algo con el tiempo y compararlo con el periodo anterior.",
+    disenos: {
+      barras: { nombre: "Barras", conviene: "Comparar un día con otro. Mejor con pocos: una semana o doce meses." },
+      linea: { nombre: "Línea", conviene: "Ver si algo sube o baja. También funciona con un mes completo." },
+    },
+  },
+  caja: {
+    nombre: "Caja",
+    grupo: "Ventas",
+    resumen: "Para armar la cuenta, cobrar y dar el vuelto. Cuida que no se venda más de lo que hay.",
+    disenos: {
+      mosaico: { nombre: "Mosaico", conviene: "Restaurantes y cafés: pocos productos, botones grandes para pantalla táctil." },
+      mostrador: { nombre: "Mostrador", conviene: "Boticas y tiendas con muchos productos: se busca o se escanea el código." },
+      bolsillo: { nombre: "Bolsillo", conviene: "Tomar pedidos caminando, con el celular en una mano." },
+    },
+  },
 };
 
 /* Piezas con un solo diseño por ahora. */
@@ -148,5 +188,6 @@ export const APOYO = [
   { id: "area-texto", nombre: "Texto largo", grupo: "Campos" },
   { id: "seleccion", nombre: "Lista desplegable", grupo: "Campos" },
   { id: "estado", nombre: "Estado", grupo: "Datos" },
+  { id: "ranking", nombre: "Lo más vendido", grupo: "Ventas" },
 ] as const;
 export type ApoyoId = (typeof APOYO)[number]["id"];

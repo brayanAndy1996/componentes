@@ -1,0 +1,23 @@
+{
+  "nombre": "Botica",
+  "paleta": "piscina",
+  "tipografia": "nunito",
+  "forma": "suave",
+  "sombra": "suave",
+  "iconos": "linea",
+  "disenos": {
+    "boton": "pildora",
+    "campo-fecha": "atajos",
+    "casilla": "compacta",
+    "grupo-casillas": "tarjetas",
+    "tabla": "limpia",
+    "horario": "agenda",
+    "menu": "superior",
+    "dialogo": "centrado",
+    "formulario": "sencillo",
+    "resumen": "franja",
+    "grafico": "linea",
+    "caja": "mostrador"
+  },
+  "negocio": "botica"
+}

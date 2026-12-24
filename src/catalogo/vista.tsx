@@ -3,16 +3,21 @@ import { type MouseEvent, useEffect, useMemo, useState } from "react";
 import { ConElecciones } from "@/catalogo/elecciones";
 import { useHoy } from "@/lib/fechas";
 import { PantallaAcceso } from "@/pantallas/acceso";
+import type { Venta } from "@/components/ui/tipos";
+import { redondear } from "@/lib/dinero";
+import { PantallaCaja } from "@/pantallas/caja";
 import { EJEMPLOS, reservasDeEjemplo, turnosDeEjemplo } from "@/pantallas/datos-ejemplo";
+import { MEDIOS, periodosDeEjemplo, PRODUCTOS, ultimasDeEjemplo } from "@/pantallas/ejemplos-ventas";
 import { PantallaFormulario } from "@/pantallas/formulario";
 import { PantallaHorario, type TurnoDeGrupo } from "@/pantallas/horario";
-import { Mesa, Piscina } from "@/pantallas/ilustraciones";
+import { Estante, Mesa, Piscina } from "@/pantallas/ilustraciones";
 import { PantallaLista, type Reserva } from "@/pantallas/lista";
 import { Marco, SECCIONES } from "@/pantallas/marco";
+import { PantallaPanel, type VentaReciente } from "@/pantallas/panel";
 import { type Estilo, validarEstilo, variablesDe } from "@/temas/estilo";
 
 export type Modo = "claro" | "oscuro";
-export const PANTALLAS = { acceso: "Acceso", lista: "Lista con filtros", horario: "Horario", formulario: "Formulario" } as const;
+export const PANTALLAS = { acceso: "Acceso", panel: "Panel", caja: "Caja", lista: "Lista con filtros", horario: "Horario", formulario: "Formulario" } as const;
 export type PantallaId = keyof typeof PANTALLAS;
 export type Pedido = { pantalla: PantallaId; estilo: Estilo; modo: Modo };
 
@@ -83,6 +88,15 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Exclude<
   const reservas = useGuardados<Reserva>(useMemo(() => (hoy ? reservasDeEjemplo(filas, hoy) : []), [filas, hoy]));
   const turnos = useGuardados<TurnoDeGrupo>(useMemo(() => (hoy ? turnosDeEjemplo(clases, hoy) : []), [clases, hoy]));
 
+  const [ventas, setVentas] = useState<(Venta & VentaReciente)[]>([]);
+  const cobrar = (v: Venta) => {
+    const detalle = v.lineas.map((l) => l.producto.nombre + (l.cantidad > 1 ? ` × ${l.cantidad}` : "")).join(", ");
+    const hora = new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+    const medio = MEDIOS.find((m) => m.id === v.medio)?.nombre ?? "";
+    setVentas((x) => [{ ...v, id: `caja-${x.length + 1}`, hora, detalle, medio }, ...x]);
+  };
+  const vendidas = (id: string) => ventas.flatMap((v) => v.lineas).reduce((s, l) => s + (l.producto.id === id ? l.cantidad : 0), 0);
+
   // Los enlaces solo llevan a las pantallas que ya existen.
   const alTocar = (e: MouseEvent) => {
     const direccion = (e.target as Element).closest("a")?.getAttribute("href");
@@ -95,6 +109,17 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Exclude<
   return (
     <div onClickCapture={alTocar}>
       <Marco marca={marca} activo={pantalla === "formulario" ? "lista" : pantalla} usuario={usuario} alSalir={() => irA("acceso")}>
+        {pantalla === "panel" && hoy && (
+          <PantallaPanel periodos={periodosDeEjemplo(estilo.negocio, hoy, ventas.map((v) => v.total))} ultimas={[...ventas, ...ultimasDeEjemplo(estilo.negocio)]} alAbrirCaja={() => irA("caja")} />
+        )}
+        {pantalla === "caja" && (
+          <PantallaCaja
+            productos={PRODUCTOS[estilo.negocio].map((p) => (p.stock === undefined ? p : { ...p, stock: p.stock - vendidas(p.id) }))}
+            medios={MEDIOS}
+            turno={{ ventas: ventas.length, total: redondear(ventas.reduce((s, v) => s + v.total, 0)) }}
+            onCobrar={cobrar}
+          />
+        )}
         {pantalla === "lista" && (
           <PantallaLista nombres={nombres} servicios={servicios} reservas={reservas.lista} alGuardar={reservas.guardar} alCambiarEstado={(ids, estado) => ids.forEach((id) => reservas.guardar({ estado }, id))} />
         )}
@@ -131,7 +156,7 @@ function useGuardados<T extends { id: string }>(iniciales: T[]) {
 }
 
 function Acceso({ estilo }: { estilo: Estilo }) {
-  const Dibujo = estilo.negocio === "natacion" ? Piscina : Mesa;
+  const Dibujo = { natacion: Piscina, restaurante: Mesa, botica: Estante }[estilo.negocio];
   return (
     <PantallaAcceso
       marca={EJEMPLOS[estilo.negocio].marca}

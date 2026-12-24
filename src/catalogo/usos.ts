@@ -147,6 +147,58 @@ const [error, setError] = useState<string>();
     },
   ]}
 />`,
+  resumen: `import { Resumen } from "@/components/ui/resumen";
+import { dineroEntero } from "@/lib/dinero";
+
+<Resumen
+  etiqueta="Ventas de la semana"
+  contra="la semana anterior"
+  datos={[
+    { id: "ventas", titulo: "Ventas", valor: dineroEntero(4250), cambio: 12, icono: <Icono de="monedas" />, tendencia: [510, 640, 580, 700] },
+    { id: "anuladas", titulo: "Anuladas", valor: "3", cambio: 50, subirEsMalo: true },
+  ]}
+/>`,
+  grafico: `import { Grafico } from "@/components/ui/grafico";
+import { dineroEntero } from "@/lib/dinero";
+
+<Grafico
+  titulo="Ventas por día"
+  formato={dineroEntero}
+  serie="Esta semana"
+  serieAnterior="Semana anterior" // opcional
+  puntos={[
+    { id: "1", texto: "lun", nombre: "lunes 21", valor: 620, anterior: 540 },
+    { id: "2", texto: "mar", nombre: "martes 22", valor: 710, anterior: 690 },
+  ]}
+/>`,
+  caja: `import { Caja } from "@/components/ui/caja";
+
+<Caja
+  etiqueta="Caja"
+  productos={[
+    { id: "1", nombre: "Café", precio: 7, categoria: "Bebidas", icono: <Icono de="cafe" /> },
+    { id: "2", nombre: "Paracetamol 500 mg", precio: 4.5, categoria: "Medicinas", codigo: "7750142000018", stock: 320 },
+  ]}
+  medios={[
+    { id: "efectivo", nombre: "Efectivo", conVuelto: true },
+    { id: "tarjeta", nombre: "Tarjeta" },
+  ]}
+  onCobrar={async (venta) => {
+    await guardarVenta(venta); // si falla, la cuenta no se pierde
+  }}
+/>
+
+// La moneda se cambia en un solo lugar: src/lib/dinero.ts`,
+  ranking: `import { Ranking } from "@/components/ui/ranking";
+
+<Ranking
+  titulo="Lo más vendido"
+  formato={dineroEntero}
+  filas={[
+    { id: "1", texto: "Pizza margarita", detalle: "41 unidades", valor: 1312 },
+    { id: "2", texto: "Café", detalle: "96 unidades", valor: 672 },
+  ]}
+/>`,
   "area-texto": `import { AreaTexto } from "@/components/ui/area-texto";
 
 <AreaTexto etiqueta="Notas" name="notas" rows={4} />`,

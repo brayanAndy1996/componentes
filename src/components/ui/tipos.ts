@@ -199,3 +199,86 @@ export type TablaProps<T> = {
   /** Con esta función, cada fila lleva una casilla y hay una para marcar todas. */
   onSeleccion?: (ids: string[]) => void;
 };
+
+export type DatoResumen = {
+  id: string;
+  titulo: string;
+  /** Ya con formato: "S/ 4,250", "128". */
+  valor: string;
+  /** Variación en %, contra el periodo anterior: 12 o -4. */
+  cambio?: number;
+  /** Para gastos, anulaciones o quejas: subir se marca como malo. */
+  subirEsMalo?: boolean;
+  icono?: ReactNode;
+  /** Valores recientes, del más viejo al más nuevo, para la línea pequeña. */
+  tendencia?: number[];
+};
+
+export type ResumenProps = {
+  /** Describe el grupo para lectores de pantalla. */
+  etiqueta: string;
+  /** Con qué se compara: "la semana anterior". */
+  contra?: string;
+  /** Entre 2 y 5. El primero es el más importante. */
+  datos: DatoResumen[];
+};
+
+export type PuntoGrafico = {
+  id: string;
+  /** Corto, para el eje: "lun". */
+  texto: string;
+  /** Completo, para el detalle: "lunes, 21 de diciembre". */
+  nombre?: string;
+  valor: number;
+  /** El mismo punto en el periodo anterior. */
+  anterior?: number;
+};
+
+export type GraficoProps = {
+  titulo: string;
+  puntos: PuntoGrafico[];
+  /** Cómo se escribe un valor: (n) => `S/ ${n}`. */
+  formato: (n: number) => string;
+  /** Nombre de los datos: "Esta semana". */
+  serie: string;
+  /** Nombre del periodo anterior. Sin este valor no se compara. */
+  serieAnterior?: string;
+};
+
+export type Producto = {
+  id: string;
+  nombre: string;
+  precio: number;
+  categoria: string;
+  /** Código de barras o interno. */
+  codigo?: string;
+  /** Cuántos quedan. Sin este valor no hay límite. */
+  stock?: number;
+  icono?: ReactNode;
+};
+
+export type MedioPago = {
+  id: string;
+  nombre: string;
+  icono?: ReactNode;
+  /** Efectivo: pide cuánto se recibió y calcula el vuelto. */
+  conVuelto?: boolean;
+};
+
+export type Venta = {
+  lineas: { producto: Producto; cantidad: number }[];
+  total: number;
+  /** El id del medio de pago. */
+  medio: string;
+  /** Solo en efectivo. */
+  recibido?: number;
+};
+
+export type CajaProps = {
+  /** Describe la caja para lectores de pantalla. */
+  etiqueta: string;
+  productos: Producto[];
+  medios: MedioPago[];
+  /** Guarda la venta. Si falla, lanza un error: la cuenta no se pierde. */
+  onCobrar: (venta: Venta) => void | Promise<void>;
+};

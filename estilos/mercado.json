@@ -14,7 +14,10 @@
     "horario": "tablero",
     "menu": "superior",
     "dialogo": "lateral",
-    "formulario": "secciones"
+    "formulario": "secciones",
+    "resumen": "destacado",
+    "grafico": "linea",
+    "caja": "mosaico"
   },
   "negocio": "restaurante"
 }

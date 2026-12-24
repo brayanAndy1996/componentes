@@ -14,7 +14,10 @@
     "horario": "calendario",
     "menu": "lateral",
     "dialogo": "centrado",
-    "formulario": "sencillo"
+    "formulario": "sencillo",
+    "resumen": "tarjetas",
+    "grafico": "barras",
+    "caja": "mosaico"
   },
   "negocio": "natacion"
 }

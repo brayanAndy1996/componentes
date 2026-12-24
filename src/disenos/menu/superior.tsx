@@ -11,7 +11,7 @@ export function Menu({ children, ...menu }: MenuProps) {
   const { marca, items, activo, usuario, alSalir } = menu;
   return (
     <div className="@container bg-fondo font-texto text-texto">
-      <div className="flex min-h-[var(--alto-menu,100dvh)] flex-col">
+      <div className="flex min-h-[var(--alto-menu,100dvh)] flex-col [--menu-superior:4rem]">
         <header className="borde-b sticky top-0 z-10 bg-superficie">
           <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 @3xl:gap-8 @3xl:px-6">
             <Cajon {...menu} className="@3xl:hidden" />

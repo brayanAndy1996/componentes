@@ -26,7 +26,7 @@ for (const formulario of DISENOS.formulario) {
       await siguiente(page);
       await expect(page.getByText("Paso 2 de 3")).toBeVisible();
       await siguiente(page);
-      await expect(page.getByText("Elige una clase.")).toBeVisible();
+      await expect(page.getByText("Elige una opción.")).toBeVisible();
     }
     await page.getByRole("button", { name: /Clase/ }).click();
     await page.getByRole("option", { name: "Adultos, inicial" }).click();

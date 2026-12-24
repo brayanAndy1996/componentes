@@ -9,14 +9,17 @@ import { CampoTexto } from "@/components/ui/campo-texto";
 import { Estado } from "@/components/ui/estado";
 import { Icono } from "@/components/ui/iconos";
 import { ContenidoDialogo } from "@/components/ui/partes-dialogo";
+import { Ranking } from "@/components/ui/ranking";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GrupoCasillasProps, HorarioProps, MenuProps, TablaProps } from "@/components/ui/tipos";
+import type { BotonProps, CajaProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, HorarioProps, MenuProps, ResumenProps, TablaProps } from "@/components/ui/tipos";
 import { CLASES as DIALOGO_CENTRADO } from "@/disenos/dialogo/centrado";
 import { CLASES as DIALOGO_INFERIOR } from "@/disenos/dialogo/inferior";
 import { CLASES as DIALOGO_LATERAL } from "@/disenos/dialogo/lateral";
 import { cx } from "@/lib/cx";
+import { dineroEntero } from "@/lib/dinero";
 import { useHoy } from "@/lib/fechas";
 import { EJEMPLOS, turnosDeEjemplo } from "@/pantallas/datos-ejemplo";
+import { MEDIOS, periodosDeEjemplo, PRODUCTOS as EN_VENTA } from "@/pantallas/ejemplos-ventas";
 import { SECCIONES } from "@/pantallas/marco";
 import type { TipoId } from "@/temas/estilo";
 
@@ -300,11 +303,34 @@ function DemoFormulario({ diseno }: Demo) {
   );
 }
 
-export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario };
+/** Las ventas de ejemplo de los últimos 7 días. */
+function useSemana() {
+  const hoy = useHoy();
+  return useMemo(() => (hoy ? periodosDeEjemplo("restaurante", hoy, [])[0] : null), [hoy]);
+}
+
+function DemoResumen({ diseno }: Demo) {
+  const Resumen = COMPONENTES.resumen[diseno as keyof typeof COMPONENTES.resumen] as ComponentType<ResumenProps>;
+  const semana = useSemana();
+  return semana && <div className="w-full"><Resumen etiqueta={`Resumen, diseño ${diseno}`} contra={semana.contra} datos={semana.datos} /></div>;
+}
+
+function DemoGrafico({ diseno }: Demo) {
+  const Grafico = COMPONENTES.grafico[diseno as keyof typeof COMPONENTES.grafico] as ComponentType<GraficoProps>;
+  const semana = useSemana();
+  return semana && <div className="w-full max-w-3xl"><Grafico titulo="Ventas por día" puntos={semana.puntos} formato={dineroEntero} serie={semana.serie} serieAnterior={semana.serieAnterior} /></div>;
+}
+
+function DemoCaja({ diseno }: Demo) {
+  const Caja = COMPONENTES.caja[diseno as keyof typeof COMPONENTES.caja] as ComponentType<CajaProps>;
+  return <div className="w-full"><Caja etiqueta={`Caja, diseño ${diseno}`} productos={EN_VENTA[diseno === "mostrador" ? "botica" : "restaurante"]} medios={MEDIOS} onCobrar={() => {}} /></div>;
+}
+
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja };
 
 /* Los que ocupan todo el ancho de la página. Sus miniaturas se dibujan a
    tamaño de PC y se encogen. */
-export const ES_ANCHO: Partial<Record<TipoId, true>> = { tabla: true, horario: true, menu: true, dialogo: true, formulario: true };
+export const ES_ANCHO: Partial<Record<TipoId, true>> = { tabla: true, horario: true, menu: true, dialogo: true, formulario: true, resumen: true, grafico: true, caja: true };
 
 export function Miniatura({ tipo, diseno, ancho = 960, escala }: { tipo: TipoId; diseno: string; ancho?: number; escala: number }) {
   const Demo = DEMOS[tipo];
@@ -326,6 +352,10 @@ export const DEMOS_APOYO: Record<ApoyoId, ComponentType<{ breve?: boolean }>> = 
   ),
   "area-texto": () => <AreaTexto etiqueta="Notas" placeholder="Alergias, lesiones, celebraciones..." className="w-full max-w-sm" />,
   seleccion: DemoSeleccion,
+  ranking: function DemoRanking({ breve }) {
+    const semana = useSemana();
+    return semana && <div className="w-full max-w-md"><Ranking titulo="Lo más vendido" filas={semana.ranking.slice(0, breve ? 3 : 5)} formato={dineroEntero} /></div>;
+  },
   estado: () => (
     <div className="flex flex-wrap justify-center gap-2">
       <Estado tono="exito">Pagado</Estado>

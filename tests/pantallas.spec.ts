@@ -5,10 +5,11 @@ import { abrirVista, desborde, estilo } from "./util.ts";
 
 const base = estilo("base");
 
-for (const id of ["base", "mercado"]) {
+for (const id of ["base", "mercado", "botica"]) {
   for (const modo of ["claro", "oscuro"] as const) {
     test(`accesibilidad y ancho de las pantallas: ${id}, ${modo}`, async ({ page }) => {
-      for (const pantalla of ["acceso", "lista", "horario", "formulario"] as const) {
+      test.slow(); // son 6 pantallas en 3 anchos
+      for (const pantalla of ["acceso", "panel", "caja", "lista", "horario", "formulario"] as const) {
         for (const width of [360, 768, 1280]) {
           await page.setViewportSize({ width, height: 800 });
           await abrirVista(page, pantalla, estilo(id), modo);

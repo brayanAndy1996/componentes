@@ -44,9 +44,12 @@ export const DISENOS = {
   menu: ["lateral", "superior", "inferior"],
   dialogo: ["centrado", "lateral", "inferior"],
   formulario: ["sencillo", "secciones", "pasos"],
+  resumen: ["tarjetas", "franja", "destacado"],
+  grafico: ["barras", "linea"],
+  caja: ["mosaico", "mostrador", "bolsillo"],
 } as const;
 
-export const NEGOCIOS = { natacion: "Escuela de natación", restaurante: "Restaurante" } as const;
+export const NEGOCIOS = { natacion: "Escuela de natación", restaurante: "Restaurante", botica: "Botica" } as const;
 
 export type FormaId = keyof typeof FORMAS;
 export type SombraId = keyof typeof SOMBRAS;

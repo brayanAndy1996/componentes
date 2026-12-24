@@ -13,11 +13,13 @@ import { PantallaHorario, type TurnoDeGrupo } from "@/pantallas/horario";
 import { Estante, Mesa, Piscina } from "@/pantallas/ilustraciones";
 import { PantallaLista, type Reserva } from "@/pantallas/lista";
 import { Marco, SECCIONES } from "@/pantallas/marco";
+import { PUBLICOS } from "@/pantallas/ejemplos-publicos";
+import { PantallaPublica } from "@/pantallas/publica";
 import { PantallaPanel, type VentaReciente } from "@/pantallas/panel";
 import { type Estilo, validarEstilo, variablesDe } from "@/temas/estilo";
 
 export type Modo = "claro" | "oscuro";
-export const PANTALLAS = { acceso: "Acceso", panel: "Panel", caja: "Caja", lista: "Lista con filtros", horario: "Horario", formulario: "Formulario" } as const;
+export const PANTALLAS = { publica: "Página pública", acceso: "Acceso", panel: "Panel", caja: "Caja", lista: "Lista con filtros", horario: "Horario", formulario: "Formulario" } as const;
 export type PantallaId = keyof typeof PANTALLAS;
 export type Pedido = { pantalla: PantallaId; estilo: Estilo; modo: Modo };
 
@@ -72,17 +74,16 @@ export function Vista() {
   };
   return (
     <ConElecciones estilo={estilo}>
-      {pantalla === "acceso" ? (
-        <Acceso estilo={estilo} />
-      ) : (
-        <Sistema key={estilo.negocio} estilo={estilo} pantalla={pantalla} irA={irA} />
-      )}
+      <Sistema key={estilo.negocio} estilo={estilo} pantalla={pantalla} irA={irA} />
     </ConElecciones>
   );
 }
 
+const INGRESO = "/ingresar";
+const DIBUJOS = { natacion: Piscina, restaurante: Mesa, botica: Estante };
+
 /* El sistema de muestra: su menú y sus datos, que duran mientras no se recargue. */
-function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Exclude<PantallaId, "acceso">; irA: (p: PantallaId) => void }) {
+function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: PantallaId; irA: (p: PantallaId) => void }) {
   const hoy = useHoy();
   const { marca, usuario, nombres, servicios, textos, filas, clases } = EJEMPLOS[estilo.negocio];
   const reservas = useGuardados<Reserva>(useMemo(() => (hoy ? reservasDeEjemplo(filas, hoy) : []), [filas, hoy]));
@@ -100,12 +101,33 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Exclude<
   // Los enlaces solo llevan a las pantallas que ya existen.
   const alTocar = (e: MouseEvent) => {
     const direccion = (e.target as Element).closest("a")?.getAttribute("href");
+    const ancla = direccion?.match(/^#([\w-]+)$/)?.[1];
+    if (ancla) {
+      // Lo que va después del # es el estilo de esta vista: baja sin cambiarlo.
+      e.preventDefault();
+      const destino = document.getElementById(ancla);
+      if (destino) scrollTo({ top: destino.getBoundingClientRect().top + scrollY - 64 });
+      return;
+    }
+    if (direccion === INGRESO) {
+      e.preventDefault();
+      return irA("acceso");
+    }
     const seccion = SECCIONES.find((s) => direccion?.endsWith(s.href));
     if (!seccion) return;
     e.preventDefault();
     if (Object.hasOwn(PANTALLAS, seccion.id)) irA(seccion.id as PantallaId);
   };
 
+  if (pantalla === "acceso") return <Acceso estilo={estilo} />;
+  if (pantalla === "publica") {
+    const Dibujo = DIBUJOS[estilo.negocio];
+    return (
+      <div onClickCapture={alTocar}>
+        <PantallaPublica marca={marca} imagen={<Dibujo />} negocio={PUBLICOS[estilo.negocio]} nombres={nombres} opciones={servicios} ingreso={INGRESO} alReservar={(datos) => reservas.guardar(datos)} />
+      </div>
+    );
+  }
   return (
     <div onClickCapture={alTocar}>
       <Marco marca={marca} activo={pantalla === "formulario" ? "lista" : pantalla} usuario={usuario} alSalir={() => irA("acceso")}>
@@ -156,7 +178,7 @@ function useGuardados<T extends { id: string }>(iniciales: T[]) {
 }
 
 function Acceso({ estilo }: { estilo: Estilo }) {
-  const Dibujo = { natacion: Piscina, restaurante: Mesa, botica: Estante }[estilo.negocio];
+  const Dibujo = DIBUJOS[estilo.negocio];
   return (
     <PantallaAcceso
       marca={EJEMPLOS[estilo.negocio].marca}

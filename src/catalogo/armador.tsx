@@ -149,7 +149,7 @@ function Controles() {
             {(d) => (
               <span className="pointer-events-none min-w-0 flex-1">
                 <span inert className="block">
-                  <ConEstilo className={cx("grid grid-cols-[minmax(0,1fr)] overflow-hidden", ES_ANCHO[tipo] ? "h-40 justify-items-center" : "place-items-center p-3 [&>*]:[zoom:0.72]", tipo === "boton" && "h-18")}>
+                  <ConEstilo className={cx("grid grid-cols-[minmax(0,1fr)] relative isolate overflow-hidden", ES_ANCHO[tipo] ? "h-40 justify-items-center" : "place-items-center p-3 [&>*]:[zoom:0.72]", tipo === "boton" && "h-18")}>
                     {ES_ANCHO[tipo] ? <Miniatura tipo={tipo} diseno={d} escala={0.37} /> : <Demo diseno={d} breve />}
                   </ConEstilo>
                 </span>

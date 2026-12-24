@@ -9,7 +9,7 @@ const ENTRADAS = [
   ...Object.entries(TIPOS).map(([id, t]) => ({ id, nombre: t.nombre, grupo: t.grupo, cuantos: Object.keys(t.disenos).length })),
   ...APOYO.map((a) => ({ ...a, cuantos: 1 })),
 ];
-export const GRUPOS = ["Acciones", "Campos", "Datos", "Ventas", "Navegación", "Ventanas"].map((grupo) => ({ grupo, entradas: ENTRADAS.filter((e) => e.grupo === grupo) }));
+export const GRUPOS = ["Acciones", "Campos", "Datos", "Ventas", "Página pública", "Navegación", "Ventanas"].map((grupo) => ({ grupo, entradas: ENTRADAS.filter((e) => e.grupo === grupo) }));
 
 export const ENLACE_ARMAR = "foco inline-flex h-11 items-center justify-center rounded-control bg-primario px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-sobre-primario hover:bg-primario-fuerte";
 

@@ -17,7 +17,11 @@
     "formulario": "sencillo",
     "resumen": "tarjetas",
     "grafico": "barras",
-    "caja": "mosaico"
+    "caja": "mosaico",
+    "portada": "dividida",
+    "servicios": "tarjetas",
+    "precios": "planes",
+    "visita": "ficha"
   },
   "negocio": "natacion"
 }

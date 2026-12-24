@@ -17,7 +17,11 @@
     "formulario": "sencillo",
     "resumen": "franja",
     "grafico": "linea",
-    "caja": "mostrador"
+    "caja": "mostrador",
+    "portada": "inmersiva",
+    "servicios": "vitrina",
+    "precios": "filas",
+    "visita": "ficha"
   },
   "negocio": "botica"
 }

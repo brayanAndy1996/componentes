@@ -438,7 +438,11 @@ export type Pestana = {
   icono?: ReactNode;
   /** Cuántas cosas hay dentro. */
   cuantos?: number;
-  contenido: ReactNode;
+  /** Encabezan el contenido. */
+  titulo?: string;
+  descripcion?: ReactNode;
+  contenido?: ReactNode;
+  disabled?: boolean;
 };
 export type PestanasProps = {
   /** Describe el grupo para lectores de pantalla. */
@@ -447,6 +451,11 @@ export type PestanasProps = {
   /** Para manejarla desde fuera, junto con onChange. Sin este valor, empieza en la primera. */
   activa?: string;
   onChange?: (id: string) => void;
+  /** Una debajo de otra, con el contenido al lado. Si no hay ancho, como en celular, van arriba. */
+  vertical?: boolean;
+  /** Se reparten todo el ancho por igual. */
+  completo?: boolean;
+  className?: string;
 };
 
 export type DatoPerfil = { id: string; titulo: string; valor: ReactNode; href?: string; icono?: ReactNode };

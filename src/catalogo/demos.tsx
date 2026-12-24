@@ -427,18 +427,37 @@ const EVENTOS = [
   { id: "pasadas", titulo: "Anteriores", eventos: [{ id: "2", fecha: "2027-03-05", hora: "16:00", titulo: "Niños, nivel 2", icono: <Icono de="calendario" />, extra: <Estado tono="exito">Confirmada</Estado> }, { id: "3", fecha: "2027-02-26", hora: "16:00", titulo: "Niños, nivel 1", icono: <Icono de="calendario-cancelar" />, extra: <Estado tono="peligro">Cancelada</Estado> }] },
 ];
 
+const AJUSTES = [
+  { id: "cuenta", texto: "Cuenta", titulo: "Datos de la cuenta", descripcion: "Cambia el nombre, el correo y la foto del negocio." },
+  { id: "seguridad", texto: "Seguridad", disabled: true },
+  { id: "avisos", texto: "Avisos", titulo: "Avisos", descripcion: "Elige qué mensajes recibes y por dónde te llegan." },
+  { id: "pagos", texto: "Pagos", titulo: "Formas de pago", descripcion: "Define cómo te pagan tus clientes." },
+];
+const REPORTES = ["Resumen", "Ventas", "Asistencia", "Rendimiento", "Clientes nuevos", "Inventario", "Personal"].map((texto) => ({ id: texto.toLowerCase().replaceAll(" ", "-"), texto, descripcion: `Aquí va el reporte de ${texto.toLowerCase()}.` }));
+const COBROS = [
+  { id: "mensual", texto: "Mensual", titulo: "S/ 120 al mes", descripcion: "Pagas mes a mes y cancelas cuando quieras." },
+  { id: "anual", texto: "Anual", titulo: "S/ 1,200 al año", descripcion: "Pagas una vez y te ahorras dos meses." },
+];
+
 function DemoPestanas({ diseno, breve }: Demo) {
   const Pestanas = COMPONENTES.pestanas[diseno as keyof typeof COMPONENTES.pestanas] as ComponentType<PestanasProps>;
+  const cliente = (
+    <Pestanas
+      etiqueta={`Pestañas, diseño ${diseno}`}
+      pestanas={[
+        { id: "reservas", texto: "Reservas", cuantos: 1, contenido: <Historial grupos={breve ? EVENTOS.slice(0, 1) : EVENTOS} /> },
+        { id: "cuenta", texto: "Cuenta", contenido: <p>Los cobros y los pagos van aquí.</p> },
+        { id: "notas", texto: "Notas", contenido: <AreaTexto etiqueta="Lo que el equipo debe saber" /> },
+      ]}
+    />
+  );
+  if (breve) return <div className="w-full max-w-2xl">{cliente}</div>;
   return (
-    <div className="w-full max-w-2xl">
-      <Pestanas
-        etiqueta={`Pestañas, diseño ${diseno}`}
-        pestanas={[
-          { id: "reservas", texto: "Reservas", cuantos: 1, contenido: <Historial grupos={breve ? EVENTOS.slice(0, 1) : EVENTOS} /> },
-          { id: "cuenta", texto: "Cuenta", contenido: <p>Los cobros y los pagos van aquí.</p> },
-          { id: "notas", texto: "Notas", contenido: <AreaTexto etiqueta="Lo que el equipo debe saber" /> },
-        ]}
-      />
+    <div className="grid w-full items-start gap-x-12 gap-y-12 lg:grid-cols-2">
+      <Pestanas completo etiqueta={`Cobro, diseño ${diseno}`} pestanas={COBROS} />
+      <Pestanas vertical etiqueta={`Ajustes, diseño ${diseno}`} pestanas={AJUSTES} />
+      {cliente}
+      <Pestanas etiqueta={`Reportes, diseño ${diseno}`} pestanas={REPORTES} className="max-w-md" />
     </div>
   );
 }

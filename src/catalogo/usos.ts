@@ -231,8 +231,13 @@ import { dineroEntero } from "@/lib/dinero";
   pestanas={[
     { id: "reservas", texto: "Reservas", cuantos: 2, contenido: <Historial grupos={grupos} /> },
     { id: "cuenta", texto: "Cuenta", contenido: <Tabla {...cuenta} /> },
+    { id: "avisos", texto: "Avisos", titulo: "Avisos", descripcion: "Elige qué mensajes recibe.", contenido: <Avisos /> },
+    { id: "reportes", texto: "Reportes", disabled: true },
   ]}
-/>`,
+/>
+
+// En columna, con el contenido al lado:   vertical
+// Repartidas en todo el ancho:            completo`,
   perfil: `import { Perfil } from "@/components/ui/perfil";
 
 <Perfil

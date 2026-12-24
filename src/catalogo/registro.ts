@@ -45,6 +45,7 @@ import * as perfilLateral from "@/disenos/perfil/lateral";
 import * as pestanasCarpeta from "@/disenos/pestanas/carpeta";
 import * as pestanasLinea from "@/disenos/pestanas/linea";
 import * as pestanasPastillas from "@/disenos/pestanas/pastillas";
+import * as pestanasRelleno from "@/disenos/pestanas/relleno";
 import * as portadaCartel from "@/disenos/portada/cartel";
 import * as portadaDividida from "@/disenos/portada/dividida";
 import * as portadaInmersiva from "@/disenos/portada/inmersiva";
@@ -93,7 +94,7 @@ export const COMPONENTES = {
   resumen: { tarjetas: resumenTarjetas.Resumen, franja: resumenFranja.Resumen, destacado: resumenDestacado.Resumen },
   grafico: { barras: graficoBarras.Grafico, linea: graficoLinea.Grafico },
   caja: { mosaico: cajaMosaico.Caja, mostrador: cajaMostrador.Caja, bolsillo: cajaBolsillo.Caja },
-  pestanas: { linea: pestanasLinea.Pestanas, pastillas: pestanasPastillas.Pestanas, carpeta: pestanasCarpeta.Pestanas },
+  pestanas: { linea: pestanasLinea.Pestanas, pastillas: pestanasPastillas.Pestanas, relleno: pestanasRelleno.Pestanas, carpeta: pestanasCarpeta.Pestanas },
   perfil: { lateral: perfilLateral.Perfil, cabecera: perfilCabecera.Perfil },
   portada: { dividida: portadaDividida.Portada, inmersiva: portadaInmersiva.Portada, cartel: portadaCartel.Portada },
   servicios: { tarjetas: serviciosTarjetas.Servicios, carta: serviciosCarta.Servicios, vitrina: serviciosVitrina.Servicios },
@@ -272,10 +273,11 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
   pestanas: {
     nombre: "Pestañas",
     grupo: "Navegación",
-    resumen: "Para repartir mucha información de una misma cosa sin cambiar de página.",
+    resumen: "Tabs: reparten la información de una misma cosa sin cambiar de página. Van en fila o en columna.",
     disenos: {
       linea: { nombre: "Línea", conviene: "Casi siempre. Es discreta y deja que mande el contenido." },
       pastillas: { nombre: "Pastillas", conviene: "De 2 a 4 opciones cortas, como Día, Semana y Mes." },
+      relleno: { nombre: "Relleno", conviene: "Elegir entre dos o tres modos que cambian lo de abajo: Mensual o Anual." },
       carpeta: { nombre: "Carpeta", conviene: "Cuando cada pestaña es un bloque aparte, con su propio formulario o tabla." },
     },
   },

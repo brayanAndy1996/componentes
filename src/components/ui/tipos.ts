@@ -48,6 +48,18 @@ export type CampoTextoProps = Omit<ComponentProps<"input">, "size"> & Campo & { 
 
 export type AreaTextoProps = ComponentProps<"textarea"> & Campo;
 
+export type CampoBusquedaProps = Omit<ComponentProps<"input">, "size" | "type" | "value" | "defaultValue" | "onChange"> & Campo & {
+  /** El texto. Para que el campo lleve la cuenta solo, usa `defaultValue`. */
+  value?: string;
+  defaultValue?: string;
+  /** Con cada letra: para filtrar una lista que ya está en la pantalla. */
+  onChange?: (texto: string) => void;
+  /** Al presionar Enter o el botón: para buscar en el servidor. */
+  alBuscar?: (texto: string) => void;
+  /** Cambia la lupa por un indicador mientras llegan los resultados. */
+  cargando?: boolean;
+};
+
 export type CasillaProps = Omit<ComponentProps<"input">, "type" | "size"> & {
   /** El texto de la casilla. Es obligatorio: aunque se oculte, lo leen los lectores de pantalla. */
   children: ReactNode;

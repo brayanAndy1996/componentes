@@ -3,6 +3,7 @@ import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { BarraFlotante } from "@/components/ui/barra-flotante";
 import { Boton } from "@/components/ui/boton";
 import { claseEtiqueta } from "@/components/ui/campo";
+import { CampoBusqueda } from "@/components/ui/campo-busqueda";
 import { CampoTexto } from "@/components/ui/campo-texto";
 import { Dialogo } from "@/components/ui/dialogo";
 import { Filtros } from "@/components/ui/filtros";
@@ -16,15 +17,12 @@ type ConCaja = { caja: EstadoCaja; className?: string };
 
 export function Buscador({ caja, className, placeholder = "Buscar producto o código" }: ConCaja & { placeholder?: string }) {
   return (
-    <CampoTexto
+    <CampoBusqueda
       etiqueta="Buscar producto"
       etiquetaOculta
-      type="search"
-      autoComplete="off"
       placeholder={placeholder}
-      icono={<Icono de="buscar" />}
       value={caja.texto}
-      onChange={(e) => caja.setTexto(e.target.value)}
+      onChange={caja.setTexto}
       onKeyDown={(e) => {
         if (e.key !== "Enter") return;
         e.preventDefault();

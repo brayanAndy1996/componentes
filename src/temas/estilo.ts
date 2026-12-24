@@ -37,6 +37,7 @@ export const SOMBRAS = {
 export const DISENOS = {
   boton: ["solido", "pildora", "relieve", "bloque"],
   "campo-fecha": ["clasico", "atajos", "tira"],
+  "campo-busqueda": ["clasica", "pildora", "con-boton"],
   casilla: ["amplia", "compacta", "tarjeta", "ficha"],
   "grupo-casillas": ["lista", "tarjetas"],
   tabla: ["limpia", "tarjetas", "libreta"],

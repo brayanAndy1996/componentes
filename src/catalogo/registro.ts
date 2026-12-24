@@ -9,6 +9,9 @@ import * as botonBloque from "@/disenos/boton/bloque";
 import * as botonPildora from "@/disenos/boton/pildora";
 import * as botonRelieve from "@/disenos/boton/relieve";
 import * as botonSolido from "@/disenos/boton/solido";
+import * as busquedaClasica from "@/disenos/campo-busqueda/clasica";
+import * as busquedaConBoton from "@/disenos/campo-busqueda/con-boton";
+import * as busquedaPildora from "@/disenos/campo-busqueda/pildora";
 import * as fechaAtajos from "@/disenos/campo-fecha/atajos";
 import * as fechaClasico from "@/disenos/campo-fecha/clasico";
 import * as fechaTira from "@/disenos/campo-fecha/tira";
@@ -61,6 +64,7 @@ import type { Elecciones, TipoId } from "@/temas/estilo";
 export const COMPONENTES = {
   boton: { solido: botonSolido.Boton, pildora: botonPildora.Boton, relieve: botonRelieve.Boton, bloque: botonBloque.Boton },
   "campo-fecha": { clasico: fechaClasico.CampoFecha, atajos: fechaAtajos.CampoFecha, tira: fechaTira.CampoFecha },
+  "campo-busqueda": { clasica: busquedaClasica.CampoBusqueda, pildora: busquedaPildora.CampoBusqueda, "con-boton": busquedaConBoton.CampoBusqueda },
   casilla: { amplia: casillaAmplia.Casilla, compacta: casillaCompacta.Casilla, tarjeta: casillaTarjeta.Casilla, ficha: casillaFicha.Casilla },
   "grupo-casillas": { lista: grupoLista.GrupoCasillas, tarjetas: grupoTarjetas.GrupoCasillas },
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
@@ -100,6 +104,16 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       clasico: { nombre: "Clásico", conviene: "Formularios largos y fechas lejanas. Se puede escribir o elegir." },
       atajos: { nombre: "Con atajos", conviene: "Filtros y pedidos, donde casi siempre es hoy o mañana." },
       tira: { nombre: "Tira de días", conviene: "Reservas de clases, mesas o turnos dentro de la semana." },
+    },
+  },
+  "campo-busqueda": {
+    nombre: "Búsqueda",
+    grupo: "Campos",
+    resumen: "Para encontrar un cliente, un producto o una reserva. Escape borra lo escrito.",
+    disenos: {
+      clasica: { nombre: "Clásica", conviene: "Filtros y formularios. Mide y se ve igual que los demás campos." },
+      pildora: { nombre: "Píldora", conviene: "Arriba de la página, cuando buscar es lo principal: catálogos, cartas, tiendas." },
+      "con-boton": { nombre: "Con botón", conviene: "Búsquedas que se confirman: miles de productos, historial, consultas al servidor." },
     },
   },
   casilla: {

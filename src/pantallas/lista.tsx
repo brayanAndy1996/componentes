@@ -2,8 +2,8 @@
 import { useMemo, useState } from "react";
 import { BarraFlotante } from "@/components/ui/barra-flotante";
 import { Boton } from "@/components/ui/boton";
+import { CampoBusqueda } from "@/components/ui/campo-busqueda";
 import { CampoFecha } from "@/components/ui/campo-fecha";
-import { CampoTexto } from "@/components/ui/campo-texto";
 import { Dialogo } from "@/components/ui/dialogo";
 import { Estado, type Tono } from "@/components/ui/estado";
 import { Icono } from "@/components/ui/iconos";
@@ -89,7 +89,7 @@ export function PantallaLista({ titulo = "Reservas", nombres, reservas, servicio
       </div>
 
       <section aria-label="Filtros" className="flex flex-wrap items-end gap-x-4 gap-y-4">
-        <CampoTexto etiqueta="Buscar" type="search" placeholder={`${nombres.cliente} o ${nombres.detalle.toLowerCase()}`} icono={<Icono de="buscar" />} value={texto} onChange={(e) => setTexto(e.target.value)} className="flex-[2_1_15rem]" />
+        <CampoBusqueda etiqueta="Buscar" placeholder={`${nombres.cliente} o ${nombres.detalle.toLowerCase()}`} value={texto} onChange={setTexto} className="flex-[2_1_15rem]" />
         <Seleccion etiqueta="Estado" value={estado} onChange={setEstado} opciones={[{ valor: "todos", texto: "Todos" }, ...Object.entries(ESTADOS).map(([valor, e]) => ({ valor, texto: e.texto }))]} className="flex-[1_1_10rem]" />
         <CampoFecha etiqueta="Fecha" value={fecha} onChange={setFecha} className="flex-[1.5_1_18rem]" />
       </section>

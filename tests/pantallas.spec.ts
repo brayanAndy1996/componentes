@@ -28,7 +28,7 @@ for (let i = 0; i < MAS_DISENOS; i++) {
   test(`la lista filtra, ordena y pagina con: ${Object.values(disenos).join(", ")}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await abrirVista(page, "lista", { ...base, disenos });
-    const nombres = page.locator("tbody tr td:first-child");
+    const nombres = page.locator("tbody tr td:nth-child(2)"); // la primera es la casilla
     await expect(page.getByText("11 reservas")).toBeVisible();
     await expect(nombres).toHaveCount(7);
 

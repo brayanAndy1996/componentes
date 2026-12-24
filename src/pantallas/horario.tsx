@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { BarraFlotante } from "@/components/ui/barra-flotante";
 import { Boton } from "@/components/ui/boton";
 import { Dialogo } from "@/components/ui/dialogo";
 import { Horario } from "@/components/ui/horario";
@@ -63,9 +64,9 @@ export function PantallaHorario({ titulo = "Horario", textos, turnos, alGuardar 
         <div className="min-h-dvh" />
       )}
 
-      <div aria-live="polite" className="pointer-events-none sticky bottom-[calc(var(--menu-inferior,0px)+1rem)] z-5 flex justify-center">
+      <BarraFlotante>
         {elegido && (
-          <div className="borde pointer-events-auto flex w-full max-w-2xl flex-wrap items-center gap-x-6 gap-y-3 rounded-[min(var(--radio-tarjeta),20px)] bg-superficie p-4 shadow-flotante">
+          <>
             <div className="min-w-0 flex-[1_1_14rem]">
               <p className="text-lg leading-tight font-bold">{elegido.titulo}</p>
               <p className="mt-1 text-sm text-texto-suave">
@@ -78,9 +79,9 @@ export function PantallaHorario({ titulo = "Horario", textos, turnos, alGuardar 
               <Boton tamano="sm" variante="terciario" icono={<Icono de="editar" className="size-4" />} onClick={() => abrir(elegido)}>Editar</Boton>
               <button type="button" aria-label="Cerrar detalle" onClick={() => setIdElegido(null)} className="foco grid size-10 cursor-pointer place-items-center rounded-control text-texto-suave hover:bg-superficie-2 hover:text-texto"><Icono de="cerrar" /></button>
             </div>
-          </div>
+          </>
         )}
-      </div>
+      </BarraFlotante>
 
       <Dialogo open={ventana.abierta} onClose={cerrar} titulo={ventana.turno ? textos.editar : textos.crear}>
         <FormularioTurno

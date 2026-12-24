@@ -102,9 +102,12 @@ const PRODUCTOS: Producto[] = [
 
 function DemoTabla({ diseno, breve }: Demo) {
   const Tabla = COMPONENTES.tabla[diseno as keyof typeof COMPONENTES.tabla] as ComponentType<TablaProps<Producto>>;
+  const [seleccion, setSeleccion] = useState<string[]>(["2"]);
   return (
     <div className="w-full">
       <Tabla
+        seleccion={seleccion}
+        onSeleccion={breve ? undefined : setSeleccion}
         etiqueta={`Productos, diseño ${diseno}`}
         filas={breve ? PRODUCTOS.slice(0, 3) : PRODUCTOS}
         idDe={(p) => p.id}

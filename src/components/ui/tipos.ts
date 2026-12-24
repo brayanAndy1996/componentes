@@ -172,4 +172,8 @@ export type TablaProps<T> = {
   vacio?: ReactNode;
   /** Filas por página. Sin este valor se muestran todas. */
   porPagina?: number;
+  /** Ids de las filas marcadas. */
+  seleccion?: string[];
+  /** Con esta función, cada fila lleva una casilla y hay una para marcar todas. */
+  onSeleccion?: (ids: string[]) => void;
 };

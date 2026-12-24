@@ -37,6 +37,9 @@ const [fecha, setFecha] = useState<string | null>(null); // "2027-03-15"
     { id: "pago", titulo: "Pago", valor: (a) => a.pago, celda: (a) => <Estado tono="exito">{a.pago}</Estado> },
   ]}
   acciones={(a) => <button onClick={() => editar(a)}>Editar</button>}
+  // Opcional: una casilla por fila y otra para marcar todas
+  seleccion={marcados} // ids: ["12", "15"]
+  onSeleccion={setMarcados}
 />`,
   horario: `import { Horario } from "@/components/ui/horario";
 

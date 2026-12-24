@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { BarraFlotante } from "@/components/ui/barra-flotante";
 import { Boton } from "@/components/ui/boton";
 import { CampoFecha } from "@/components/ui/campo-fecha";
 import { CampoTexto } from "@/components/ui/campo-texto";
@@ -39,18 +40,21 @@ type Props = {
   servicios: string[];
   /** Guarda una reserva: nueva si no hay id, o los cambios de una existente. */
   alGuardar: (datos: DatosReserva, id?: string) => void | Promise<void>;
-  alCancelar: (id: string) => void | Promise<void>;
+  /** Cambia el estado de una o varias reservas a la vez. */
+  alCambiarEstado: (ids: string[], estado: Reserva["estado"]) => void | Promise<void>;
 };
 
 const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function PantallaLista({ titulo = "Reservas", nombres, reservas, servicios, alGuardar, alCancelar }: Props) {
+export function PantallaLista({ titulo = "Reservas", nombres, reservas, servicios, alGuardar, alCambiarEstado }: Props) {
   const [texto, setTexto] = useState("");
   const [estado, setEstado] = useState("todos");
   const [fecha, setFecha] = useState<string | null>(null);
   // La ventana abierta. Se recuerda la última reserva para que no cambie mientras se cierra.
-  const [ventana, setVentana] = useState<{ tipo: "editar" | "cancelar" | null; reserva?: Reserva; vez: number }>({ tipo: null, vez: 0 });
-  const abrir = (tipo: "editar" | "cancelar", reserva?: Reserva) => setVentana((v) => ({ tipo, reserva, vez: v.vez + 1 }));
+  const [ventana, setVentana] = useState<{ tipo: "editar" | "cancelar" | null; reservas: Reserva[]; vez: number }>({ tipo: null, reservas: [], vez: 0 });
+  const abrir = (tipo: "editar" | "cancelar", ...reservas: Reserva[]) => setVentana((v) => ({ tipo, reservas, vez: v.vez + 1 }));
+  const [enEdicion] = ventana.reservas;
+  const [seleccion, setSeleccion] = useState<string[]>([]);
   const cerrar = () => setVentana((v) => ({ ...v, tipo: null }));
   const hayFiltros = !!texto || estado !== "todos" || !!fecha;
 
@@ -64,6 +68,9 @@ export function PantallaLista({ titulo = "Reservas", nombres, reservas, servicio
       ),
     [reservas, texto, estado, fecha],
   );
+
+  // Solo se actúa sobre lo que se ve: si un filtro oculta una marcada, no cuenta.
+  const marcadas = filas.filter((r) => seleccion.includes(r.id));
 
   const columnas: Columna<Reserva>[] = [
     { id: "cliente", titulo: nombres.cliente, valor: (r) => r.cliente, ordenable: true, principal: true },
@@ -102,6 +109,8 @@ export function PantallaLista({ titulo = "Reservas", nombres, reservas, servicio
           filas={filas}
           idDe={(r) => r.id}
           porPagina={7}
+          seleccion={seleccion}
+          onSeleccion={setSeleccion}
           vacio="Ninguna reserva coincide con los filtros."
           acciones={(r) => (
             <>
@@ -112,15 +121,37 @@ export function PantallaLista({ titulo = "Reservas", nombres, reservas, servicio
         />
       </div>
 
-      <Dialogo open={ventana.tipo === "editar"} onClose={cerrar} titulo={ventana.reserva ? "Editar reserva" : "Nueva reserva"}>
+      <BarraFlotante>
+        {marcadas.length > 0 && (
+          <>
+            <p className="flex-1 font-semibold whitespace-nowrap">{marcadas.length === 1 ? "1 seleccionada" : `${marcadas.length} seleccionadas`}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Boton
+                tamano="sm"
+                variante="terciario"
+                onClick={async () => {
+                  await alCambiarEstado(marcadas.map((r) => r.id), "confirmada");
+                  setSeleccion([]);
+                }}
+              >
+                Confirmar
+              </Boton>
+              <Boton tamano="sm" variante="peligro-suave" onClick={() => abrir("cancelar", ...marcadas)}>Cancelar reservas</Boton>
+              <button type="button" aria-label="Quitar selección" onClick={() => setSeleccion([])} className={accion}><Icono de="cerrar" /></button>
+            </div>
+          </>
+        )}
+      </BarraFlotante>
+
+      <Dialogo open={ventana.tipo === "editar"} onClose={cerrar} titulo={enEdicion ? "Editar reserva" : "Nueva reserva"}>
         <FormularioReserva
           key={ventana.vez}
-          inicial={ventana.reserva}
+          inicial={enEdicion}
           nombres={nombres}
           servicios={servicios}
           alCancelar={cerrar}
           alGuardar={async (datos) => {
-            await alGuardar(datos, ventana.reserva?.id);
+            await alGuardar(datos, enEdicion?.id);
             cerrar();
           }}
         />
@@ -130,15 +161,20 @@ export function PantallaLista({ titulo = "Reservas", nombres, reservas, servicio
         tamano="sm"
         open={ventana.tipo === "cancelar"}
         onClose={cerrar}
-        titulo="¿Cancelar la reserva?"
-        descripcion={ventana.reserva && <>{ventana.reserva.cliente}, {textoFecha(ventana.reserva.fecha, { weekday: "long", day: "numeric", month: "long" })} a las {ventana.reserva.hora}.</>}
+        titulo={ventana.reservas.length > 1 ? `¿Cancelar ${ventana.reservas.length} reservas?` : "¿Cancelar la reserva?"}
+        descripcion={
+          ventana.reservas.length > 1
+            ? `${new Intl.ListFormat("es").format(ventana.reservas.map((r) => r.cliente))}.`
+            : enEdicion && `${enEdicion.cliente}, ${textoFecha(enEdicion.fecha, { weekday: "long", day: "numeric", month: "long" })} a las ${enEdicion.hora}.`
+        }
         acciones={
           <>
             <Boton variante="terciario" onClick={cerrar}>No, volver</Boton>
             <Boton
               variante="peligro"
               onClick={async () => {
-                await alCancelar(ventana.reserva!.id);
+                await alCambiarEstado(ventana.reservas.map((r) => r.id), "cancelada");
+                setSeleccion([]);
                 cerrar();
               }}
             >

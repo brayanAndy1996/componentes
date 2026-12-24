@@ -96,7 +96,7 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Exclude<
     <div onClickCapture={alTocar}>
       <Marco marca={marca} activo={pantalla === "formulario" ? "lista" : pantalla} usuario={usuario} alSalir={() => irA("acceso")}>
         {pantalla === "lista" && (
-          <PantallaLista nombres={nombres} servicios={servicios} reservas={reservas.lista} alGuardar={reservas.guardar} alCancelar={(id) => reservas.guardar({ estado: "cancelada" }, id)} />
+          <PantallaLista nombres={nombres} servicios={servicios} reservas={reservas.lista} alGuardar={reservas.guardar} alCambiarEstado={(ids, estado) => ids.forEach((id) => reservas.guardar({ estado }, id))} />
         )}
         {pantalla === "horario" && (
           <PantallaHorario textos={textos} turnos={turnos.lista} alGuardar={(datos, id) => turnos.guardar({ ...datos, color: turnos.lista.find((t) => t.grupo === datos.grupo)?.color }, id)} />

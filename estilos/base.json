@@ -8,6 +8,7 @@
   "disenos": {
     "boton": "solido",
     "campo-fecha": "clasico",
+    "campo-rango": "clasico",
     "calendario": "sencillo",
     "campo-busqueda": "clasica",
     "casilla": "amplia",

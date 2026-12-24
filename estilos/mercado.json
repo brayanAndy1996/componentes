@@ -8,6 +8,7 @@
   "disenos": {
     "boton": "bloque",
     "campo-fecha": "tira",
+    "campo-rango": "clasico",
     "calendario": "sencillo",
     "campo-busqueda": "clasica",
     "casilla": "compacta",

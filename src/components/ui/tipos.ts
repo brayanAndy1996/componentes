@@ -48,6 +48,20 @@ export type CampoTextoProps = Omit<ComponentProps<"input">, "size"> & Campo & { 
 
 export type AreaTextoProps = ComponentProps<"textarea"> & Campo;
 
+/** Un rango de fechas "aaaa-mm-dd". Los dos días están incluidos. */
+export type Rango = { desde: string; hasta: string };
+
+export type CampoRangoProps = Campo & {
+  /** El rango, o null si falta alguna de las dos fechas. */
+  value: Rango | null;
+  onChange: (rango: Rango | null) => void;
+  min?: string;
+  max?: string;
+  /** Rangos a un toque, en el diseño Con atajos. Si no se pasan: hoy, últimos 7 días, este mes y el mes pasado. */
+  atajos?: (Rango & { texto: string })[];
+  // En un formulario, `name="viaje"` envía viaje-desde y viaje-hasta.
+};
+
 export type CalendarioProps = {
   /** Describe el calendario para lectores de pantalla. */
   etiqueta?: string;

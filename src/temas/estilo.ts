@@ -50,6 +50,7 @@ export const DISENOS = {
   resumen: ["tarjetas", "franja", "destacado"],
   grafico: ["barras", "linea"],
   caja: ["mosaico", "mostrador", "bolsillo"],
+  disclosure: ["pildora", "barra"],
   pestanas: ["linea", "pastillas", "carpeta"],
   perfil: ["lateral", "cabecera"],
   portada: ["dividida", "inmersiva", "cartel"],

@@ -25,6 +25,7 @@
     "servicios": "tarjetas",
     "precios": "planes",
     "visita": "ficha",
+    "disclosure": "barra",
     "pestanas": "linea",
     "perfil": "lateral"
   },

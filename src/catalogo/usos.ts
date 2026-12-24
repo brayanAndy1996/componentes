@@ -339,6 +339,16 @@ import Image from "next/image";
   onChange={setTurno}
   opciones={[{ valor: "manana", texto: "Mañana" }, { valor: "tarde", texto: "Tarde" }]}
 />`,
+  disclosure: `import { Disclosure } from "@/components/ui/disclosure";
+import { Icono } from "@/components/ui/iconos";
+
+<Disclosure titulo="Detalles del envío" icono={<Icono de="bolsa" />}>
+  <p>Despachamos en 2 días hábiles. El envío normal tarda de 3 a 5 días.</p>
+</Disclosure>
+
+// Empieza abierto:           defaultOpen
+// Lo manejas tú:             open={abierto} onOpenChange={setAbierto}
+// Dentro de otra sección:    nivel={4}, para que el encabezado siga el orden de la página`,
   calendario: `import { Calendario } from "@/components/ui/calendario";
 
 const [fecha, setFecha] = useState<string | null>(null); // "2027-03-15"

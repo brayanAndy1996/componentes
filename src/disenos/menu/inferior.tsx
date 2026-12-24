@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { Avisos, iniciales, Usuario } from "@/components/ui/partes-menu";
+import { iniciales } from "@/components/ui/avatar";
+import { Avisos, Usuario } from "@/components/ui/partes-menu";
 import type { MenuProps } from "@/components/ui/tipos";
 
 /*

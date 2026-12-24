@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { agruparAtencion, enlaceTelefono, enlaceWhatsapp, estadoAtencion, revisarAtencion } from "../src/lib/atencion.ts";
+import { agruparAtencion, estadoAtencion, revisarAtencion } from "../src/lib/atencion.ts";
+import { enlaceTelefono, enlaceWhatsapp, mismoTelefono } from "../src/lib/contacto.ts";
 import { DISENOS, type Elecciones } from "../src/temas/estilo.ts";
 import { abrirVista, desborde, estilo } from "./util.ts";
 
@@ -31,6 +32,11 @@ test("junta los días con el mismo horario y revisa si se puede reservar", () =>
   expect(revisarAtencion(HORARIO, "2020-01-06", "10:00")).toEqual({ hora: "Esa hora ya pasó. Elige otra." });
   expect(enlaceTelefono("(01) 555 0140")).toBe("tel:015550140");
   expect(enlaceWhatsapp("+51 900 000 000", "¡Hola!")).toBe("https://wa.me/51900000000?text=%C2%A1Hola!");
+  expect(enlaceWhatsapp("900 000 000", "Hola")).toBe("https://wa.me/51900000000?text=Hola"); // sin código, usa el del país
+  expect(enlaceWhatsapp("+34 600 000 000", "Hola")).toBe("https://wa.me/34600000000?text=Hola");
+  expect(mismoTelefono("+51 900-000-000", "900 000 000")).toBe(true);
+  expect(mismoTelefono("900 000 000", "900 000 001")).toBe(false);
+  expect(mismoTelefono("", "")).toBe(false);
 });
 
 test.describe("desde otro país", () => {

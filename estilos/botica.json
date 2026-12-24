@@ -21,7 +21,9 @@
     "portada": "inmersiva",
     "servicios": "vitrina",
     "precios": "filas",
-    "visita": "ficha"
+    "visita": "ficha",
+    "pestanas": "pastillas",
+    "perfil": "lateral"
   },
   "negocio": "botica"
 }

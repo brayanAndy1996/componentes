@@ -21,7 +21,9 @@
     "portada": "cartel",
     "servicios": "carta",
     "precios": "filas",
-    "visita": "franja"
+    "visita": "franja",
+    "pestanas": "carpeta",
+    "perfil": "cabecera"
   },
   "negocio": "restaurante"
 }

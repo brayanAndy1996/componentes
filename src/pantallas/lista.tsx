@@ -25,7 +25,7 @@ export type Reserva = {
   notas?: string;
 };
 
-const ESTADOS: Record<Reserva["estado"], { texto: string; tono: Tono }> = {
+export const ESTADOS: Record<Reserva["estado"], { texto: string; tono: Tono }> = {
   confirmada: { texto: "Confirmada", tono: "exito" },
   pendiente: { texto: "Pendiente", tono: "aviso" },
   cancelada: { texto: "Cancelada", tono: "peligro" },

@@ -29,6 +29,11 @@ import * as cajaMosaico from "@/disenos/caja/mosaico";
 import * as cajaMostrador from "@/disenos/caja/mostrador";
 import * as graficoBarras from "@/disenos/grafico/barras";
 import * as graficoLinea from "@/disenos/grafico/linea";
+import * as perfilCabecera from "@/disenos/perfil/cabecera";
+import * as perfilLateral from "@/disenos/perfil/lateral";
+import * as pestanasCarpeta from "@/disenos/pestanas/carpeta";
+import * as pestanasLinea from "@/disenos/pestanas/linea";
+import * as pestanasPastillas from "@/disenos/pestanas/pastillas";
 import * as portadaCartel from "@/disenos/portada/cartel";
 import * as portadaDividida from "@/disenos/portada/dividida";
 import * as portadaInmersiva from "@/disenos/portada/inmersiva";
@@ -66,6 +71,8 @@ export const COMPONENTES = {
   resumen: { tarjetas: resumenTarjetas.Resumen, franja: resumenFranja.Resumen, destacado: resumenDestacado.Resumen },
   grafico: { barras: graficoBarras.Grafico, linea: graficoLinea.Grafico },
   caja: { mosaico: cajaMosaico.Caja, mostrador: cajaMostrador.Caja, bolsillo: cajaBolsillo.Caja },
+  pestanas: { linea: pestanasLinea.Pestanas, pastillas: pestanasPastillas.Pestanas, carpeta: pestanasCarpeta.Pestanas },
+  perfil: { lateral: perfilLateral.Perfil, cabecera: perfilCabecera.Perfil },
   portada: { dividida: portadaDividida.Portada, inmersiva: portadaInmersiva.Portada, cartel: portadaCartel.Portada },
   servicios: { tarjetas: serviciosTarjetas.Servicios, carta: serviciosCarta.Servicios, vitrina: serviciosVitrina.Servicios },
   precios: { planes: preciosPlanes.Precios, filas: preciosFilas.Precios },
@@ -194,6 +201,25 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       bolsillo: { nombre: "Bolsillo", conviene: "Tomar pedidos caminando, con el celular en una mano." },
     },
   },
+  pestanas: {
+    nombre: "Pestañas",
+    grupo: "Navegación",
+    resumen: "Para repartir mucha información de una misma cosa sin cambiar de página.",
+    disenos: {
+      linea: { nombre: "Línea", conviene: "Casi siempre. Es discreta y deja que mande el contenido." },
+      pastillas: { nombre: "Pastillas", conviene: "De 2 a 4 opciones cortas, como Día, Semana y Mes." },
+      carpeta: { nombre: "Carpeta", conviene: "Cuando cada pestaña es un bloque aparte, con su propio formulario o tabla." },
+    },
+  },
+  perfil: {
+    nombre: "Perfil",
+    grupo: "Datos",
+    resumen: "La ficha de un cliente, un alumno o un proveedor: quién es, cómo va y qué puedes hacer.",
+    disenos: {
+      lateral: { nombre: "Lateral", conviene: "Si se consulta el teléfono o el saldo mientras se revisa el historial." },
+      cabecera: { nombre: "Cabecera", conviene: "Si lo de abajo necesita todo el ancho, como tablas con muchas columnas." },
+    },
+  },
   portada: {
     nombre: "Portada",
     grupo: "Página pública",
@@ -239,7 +265,9 @@ export const APOYO = [
   { id: "campo-texto", nombre: "Texto", grupo: "Campos" },
   { id: "area-texto", nombre: "Texto largo", grupo: "Campos" },
   { id: "seleccion", nombre: "Lista desplegable", grupo: "Campos" },
+  { id: "filtros", nombre: "Filtros rápidos", grupo: "Campos" },
   { id: "estado", nombre: "Estado", grupo: "Datos" },
+  { id: "historial", nombre: "Historial", grupo: "Datos" },
   { id: "ranking", nombre: "Lo más vendido", grupo: "Ventas" },
 ] as const;
 export type ApoyoId = (typeof APOYO)[number]["id"];

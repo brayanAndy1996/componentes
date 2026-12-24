@@ -2,11 +2,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
+import { Avatar } from "@/components/ui/avatar";
 import { Icono } from "@/components/ui/iconos";
 import type { ItemMenu, MenuProps } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
-
-export const iniciales = (nombre: string) => nombre.split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
 
 export function Avisos({ cuantos, className }: { cuantos?: number; className?: string }) {
   if (!cuantos) return null;
@@ -38,7 +37,7 @@ export function EnlacesVerticales({ items, activo, alIr }: { items: ItemMenu[]; 
 export function Usuario({ nombre, alSalir, conNombre }: { nombre: string; alSalir?: () => void; conNombre?: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-acento text-sm font-bold text-sobre-acento">{iniciales(nombre)}</span>
+      <Avatar nombre={nombre} className="size-9 bg-acento text-sm text-sobre-acento" />
       <span className={conNombre ? "min-w-0 flex-1 truncate text-sm font-semibold" : "sr-only"}>{nombre}</span>
       {alSalir && (
         <button type="button" onClick={alSalir} aria-label="Cerrar sesión" className="foco grid size-10 shrink-0 cursor-pointer place-items-center rounded-control text-texto-suave hover:bg-superficie-2 hover:text-texto">

@@ -21,7 +21,9 @@
     "portada": "dividida",
     "servicios": "tarjetas",
     "precios": "planes",
-    "visita": "ficha"
+    "visita": "ficha",
+    "pestanas": "linea",
+    "perfil": "lateral"
   },
   "negocio": "natacion"
 }

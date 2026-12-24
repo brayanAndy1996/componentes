@@ -79,6 +79,19 @@ export type GrupoCasillasProps = Campo & {
   color?: "primario" | "exito" | "aviso" | "info";
 };
 
+export type GrupoOpcionesProps = Campo & {
+  opciones: Omit<OpcionCasilla, "icono">[];
+  /** El valor elegido, o "" si no hay ninguno. Para que el grupo lo recuerde solo, usa `defaultValue`. */
+  value?: string;
+  defaultValue?: string;
+  onChange?: (valor: string) => void;
+  /** Una al lado de la otra; las que no entran bajan al siguiente renglón. */
+  horizontal?: boolean;
+  /** Hay que elegir una. */
+  required?: boolean;
+  color?: GrupoCasillasProps["color"];
+};
+
 export type Opcion = { valor: string; texto: string };
 export type SeleccionProps = Campo & {
   opciones: Opcion[];

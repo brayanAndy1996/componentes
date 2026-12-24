@@ -24,6 +24,22 @@ const [fecha, setFecha] = useState<string | null>(null); // "2027-03-15"
   min="2027-01-01"
   error={!fecha && "Elige un día."}
 />`,
+  "grupo-opciones": `import { GrupoOpciones } from "@/components/ui/grupo-opciones";
+
+const [plan, setPlan] = useState("basico");
+
+<GrupoOpciones
+  etiqueta="Elige tu plan"
+  ayuda="Puedes cambiarlo cuando quieras."
+  name="plan"
+  value={plan}
+  onChange={setPlan}
+  horizontal // quítalo para ponerlas una debajo de otra
+  opciones={[
+    { valor: "basico", texto: "Básico", ayuda: "4 clases al mes" },
+    { valor: "libre", texto: "Libre", ayuda: "Clases sin límite" },
+  ]}
+/>`,
   "grupo-casillas": `import { GrupoCasillas } from "@/components/ui/grupo-casillas";
 
 const [avisos, setAvisos] = useState<string[]>(["correo"]);

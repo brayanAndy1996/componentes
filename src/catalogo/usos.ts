@@ -339,6 +339,21 @@ import Image from "next/image";
   onChange={setTurno}
   opciones={[{ valor: "manana", texto: "Mañana" }, { valor: "tarde", texto: "Tarde" }]}
 />`,
+  "campo-rango": `import { CampoRango } from "@/components/ui/campo-rango";
+import type { Rango } from "@/components/ui/tipos";
+
+const [rango, setRango] = useState<Rango | null>(null); // { desde: "2027-03-01", hasta: "2027-03-15" }
+
+<CampoRango
+  etiqueta="Fechas del viaje"
+  value={rango}
+  onChange={setRango}
+  min="2027-01-01"
+  error={!rango && "Elige las dos fechas."}
+/>
+
+// Opcional, para el diseño Con atajos:
+// atajos={[{ texto: "Verano", desde: "2027-01-04", hasta: "2027-02-26" }]}`,
   calendario: `import { Calendario } from "@/components/ui/calendario";
 
 const [fecha, setFecha] = useState<string | null>(null); // "2027-03-15"

@@ -17,6 +17,8 @@ import * as busquedaPildora from "@/disenos/campo-busqueda/pildora";
 import * as fechaAtajos from "@/disenos/campo-fecha/atajos";
 import * as fechaClasico from "@/disenos/campo-fecha/clasico";
 import * as fechaTira from "@/disenos/campo-fecha/tira";
+import * as rangoAtajos from "@/disenos/campo-rango/atajos";
+import * as rangoClasico from "@/disenos/campo-rango/clasico";
 import * as casillaAmplia from "@/disenos/casilla/amplia";
 import * as casillaCompacta from "@/disenos/casilla/compacta";
 import * as casillaFicha from "@/disenos/casilla/ficha";
@@ -71,6 +73,7 @@ import type { Elecciones, TipoId } from "@/temas/estilo";
 export const COMPONENTES = {
   boton: { solido: botonSolido.Boton, pildora: botonPildora.Boton, relieve: botonRelieve.Boton, bloque: botonBloque.Boton },
   "campo-fecha": { clasico: fechaClasico.CampoFecha, atajos: fechaAtajos.CampoFecha, tira: fechaTira.CampoFecha },
+  "campo-rango": { clasico: rangoClasico.CampoRango, atajos: rangoAtajos.CampoRango },
   calendario: { sencillo: calendarioSencillo.Calendario, completo: calendarioCompleto.Calendario },
   "campo-busqueda": { clasica: busquedaClasica.CampoBusqueda, pildora: busquedaPildora.CampoBusqueda, "con-boton": busquedaConBoton.CampoBusqueda },
   casilla: { amplia: casillaAmplia.Casilla, compacta: casillaCompacta.Casilla, tarjeta: casillaTarjeta.Casilla, ficha: casillaFicha.Casilla },
@@ -113,6 +116,15 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       clasico: { nombre: "Clásico", conviene: "Formularios largos y fechas lejanas. Se puede escribir o elegir." },
       atajos: { nombre: "Con atajos", conviene: "Filtros y pedidos, donde casi siempre es hoy o mañana." },
       tira: { nombre: "Tira de días", conviene: "Reservas de clases, mesas o turnos dentro de la semana." },
+    },
+  },
+  "campo-rango": {
+    nombre: "Rango de fechas",
+    grupo: "Campos",
+    resumen: "Para elegir desde qué día hasta qué día.",
+    disenos: {
+      clasico: { nombre: "Clásico", conviene: "Viajes, vacaciones, matrículas: fechas exactas. Se pueden escribir o elegir." },
+      atajos: { nombre: "Con atajos", conviene: "Reportes de ventas, caja y asistencia, donde casi siempre es esta semana o este mes." },
     },
   },
   calendario: {

@@ -13,7 +13,7 @@ import { Icono } from "@/components/ui/iconos";
 import { ContenidoDialogo } from "@/components/ui/partes-dialogo";
 import { Ranking } from "@/components/ui/ranking";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CajaProps, CalendarioProps, CampoBusquedaProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, GrupoOpcionesProps, HorarioProps, ItemMenu, MenuProps, PerfilProps, PestanasProps, PortadaProps, PreciosProps, ResumenProps, ServiciosProps, TablaProps, VisitaProps } from "@/components/ui/tipos";
+import type { BotonProps, CajaProps, CalendarioProps, CampoBusquedaProps, CampoFechaProps, CampoRangoProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, GrupoOpcionesProps, HorarioProps, ItemMenu, MenuProps, PerfilProps, PestanasProps, PortadaProps, PreciosProps, Rango, ResumenProps, ServiciosProps, TablaProps, VisitaProps } from "@/components/ui/tipos";
 import { CLASES as DIALOGO_CENTRADO } from "@/disenos/dialogo/centrado";
 import { CLASES as DIALOGO_INFERIOR } from "@/disenos/dialogo/inferior";
 import { CLASES as DIALOGO_LATERAL } from "@/disenos/dialogo/lateral";
@@ -55,6 +55,14 @@ function DemoBoton({ diseno, breve }: Demo) {
       </div>
     </div>
   );
+}
+
+function DemoRango({ diseno, breve }: Demo) {
+  const CampoRango = COMPONENTES["campo-rango"][diseno as keyof (typeof COMPONENTES)["campo-rango"]] as ComponentType<CampoRangoProps>;
+  const hoy = useHoy();
+  const [elegido, setElegido] = useState<Rango | null | undefined>(undefined);
+  const value = elegido === undefined ? (hoy && { desde: hoy.set({ day: 1 }).toString(), hasta: hoy.toString() }) : elegido;
+  return <CampoRango etiqueta={diseno === "atajos" ? "Ventas del periodo" : "Fechas del viaje"} etiquetaOculta={breve} value={value} onChange={setElegido} ayuda={breve ? undefined : "Los dos días están incluidos."} className="w-full max-w-sm" />;
 }
 
 function DemoCalendario({ diseno, breve }: Demo) {
@@ -491,7 +499,7 @@ function DemoVisita({ diseno }: Demo) {
   return <div className="w-full"><Visita {...visita} /></div>;
 }
 
-export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, calendario: DemoCalendario, "campo-busqueda": DemoBusqueda, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, "grupo-opciones": DemoGrupoOpciones, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja, pestanas: DemoPestanas, perfil: DemoPerfil, portada: DemoPortada, servicios: DemoServicios, precios: DemoPrecios, visita: DemoVisita };
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, "campo-rango": DemoRango, calendario: DemoCalendario, "campo-busqueda": DemoBusqueda, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, "grupo-opciones": DemoGrupoOpciones, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja, pestanas: DemoPestanas, perfil: DemoPerfil, portada: DemoPortada, servicios: DemoServicios, precios: DemoPrecios, visita: DemoVisita };
 
 /* Los que ocupan todo el ancho de la página. Sus miniaturas se dibujan a
    tamaño de PC y se encogen. */

@@ -1,6 +1,7 @@
 "use client";
 import { type KeyboardEvent, type ReactNode, use, useEffect, useRef, useState } from "react";
-import { Button, Calendar, CalendarCell, CalendarGrid, CalendarGridBody, CalendarGridHeader, CalendarHeaderCell, CalendarStateContext, I18nProvider } from "react-aria-components";
+import { Button, Calendar, CalendarCell, CalendarGrid, CalendarGridBody, CalendarGridHeader, CalendarHeaderCell, CalendarStateContext, I18nProvider, RangeCalendar, RangeCalendarStateContext } from "react-aria-components";
+import type { CalendarDate } from "@internationalized/date";
 import { Icono } from "@/components/ui/iconos";
 import type { CalendarioProps } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
@@ -33,11 +34,27 @@ export function MarcoCalendario({ etiqueta, value, defaultValue, onChange, min, 
   );
 }
 
+/* El calendario que se abre en un campo de rango: se elige el primer día y después el último. */
+export function CalendarioRango() {
+  return (
+    <RangeCalendar firstDayOfWeek="mon" className="w-[min(18.75rem,calc(100vw-3.75rem))] max-w-full font-texto text-texto">
+      <MesDelCalendario />
+    </RangeCalendar>
+  );
+}
+
+/* El estado del calendario, sea de un día o de un rango. */
+const useEstado = () => {
+  const unDia = use(CalendarStateContext);
+  const rango = use(RangeCalendarStateContext);
+  return { estado: (unDia ?? rango)!, esRango: !unDia };
+};
+
 const FLECHA = "foco grid size-9 cursor-pointer place-items-center rounded-pastilla text-primario-texto hover:bg-superficie-2 data-disabled:cursor-default data-disabled:opacity-30";
 
 /* El mes, y la lista de años que se abre al tocar el título. */
 export function MesDelCalendario() {
-  const estado = use(CalendarStateContext)!;
+  const { estado, esRango } = useEstado();
   const [enAnios, setEnAnios] = useState(false);
   return (
     <>
@@ -70,7 +87,7 @@ export function MesDelCalendario() {
         <CalendarGrid weekdayStyle="short" className="w-full table-fixed border-collapse">
           <CalendarGridHeader>{(dia) => <CalendarHeaderCell className="h-9 text-[0.8125rem] font-medium text-texto-suave">{dia}</CalendarHeaderCell>}</CalendarGridHeader>
           <CalendarGridBody>
-            {(fecha) => (
+            {(fecha) => esRango ? <DiaDeRango fecha={fecha} /> : (
               <CalendarCell
                 date={fecha}
                 className={cx(
@@ -89,11 +106,43 @@ export function MesDelCalendario() {
   );
 }
 
+/* Un día dentro de un rango: la franja une los días, y los dos extremos llevan círculo. */
+function DiaDeRango({ fecha }: { fecha: CalendarDate }) {
+  return (
+    <CalendarCell
+      date={fecha}
+      className={({ isSelected, isSelectionStart, isSelectionEnd }) => cx(
+        "group my-0.5 flex h-10 cursor-pointer justify-center outline-none [td:first-child>&]:rounded-l-[min(var(--radio),10px)] [td:last-child>&]:rounded-r-[min(var(--radio),10px)]",
+        isSelected && !isSelectionStart && !isSelectionEnd && "bg-primario-suave",
+        isSelectionStart !== isSelectionEnd && cx("from-transparent from-50% to-primario-suave to-50%", isSelectionStart ? "bg-linear-to-r" : "bg-linear-to-l"),
+        "data-disabled:pointer-events-none data-unavailable:cursor-default",
+      )}
+    >
+      {({ formattedDate, isSelected, isSelectionStart, isSelectionEnd, isToday, isDisabled, isUnavailable, isFocusVisible }) => (
+        <span
+          className={cx(
+            "grid size-10 place-items-center rounded-pastilla text-[0.9375rem] font-medium tabular-nums",
+            isSelectionStart || isSelectionEnd
+              ? "bg-primario font-bold text-sobre-primario"
+              : isToday
+                ? cx("font-bold text-primario-texto", !isSelected && "bg-primario-suave")
+                : !isSelected && "group-data-focused:bg-superficie-2 group-data-hovered:bg-superficie-2",
+            isUnavailable ? "line-through opacity-45" : isDisabled && "opacity-35",
+            isFocusVisible && "outline-2 outline-offset-2 outline-primario-texto",
+          )}
+        >
+          {formattedDate}
+        </span>
+      )}
+    </CalendarCell>
+  );
+}
+
 const COLUMNAS = 3;
 
 /* Los años en tres columnas. Con las flechas del teclado se recorren. */
 function Anios({ alElegir }: { alElegir: (anio?: number) => void }) {
-  const estado = use(CalendarStateContext)!;
+  const { estado } = useEstado();
   const actual = estado.focusedDate.year;
   const { minValue, maxValue } = estado;
   const desde = minValue?.year ?? actual - 100;

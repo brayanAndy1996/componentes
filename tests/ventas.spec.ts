@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { aMonto, dinero, montosRapidos, redondear } from "../src/lib/dinero.ts";
+import { agruparVentas, cuantosDias, esteMes, nombrarRango, rangoAnterior, ultimosDias } from "../src/lib/periodo.ts";
 import { escala } from "../src/lib/use-grafico.ts";
 import { DISENOS, type Elecciones } from "../src/temas/estilo.ts";
 import { abrirVista, desborde, estilo } from "./util.ts";
@@ -137,6 +138,8 @@ for (const grafico of DISENOS.grafico) {
     // La tabla y el gráfico dicen lo mismo.
     for (const celda of (await fila.getByRole("cell").allInnerTexts()).slice(1)) expect(dicho).toContain(celda);
     await page.getByRole("button", { name: "30 días" }).click();
+    await expect(page.getByRole("row", { name: /, 9 de febrero/ })).toBeVisible(); // al cambiar de fechas sigue en la tabla
+    await page.getByRole("button", { name: "Ver gráfico" }).click();
     await expect(page.getByRole("group", { name: /^Ventas por día\./ })).toBeVisible();
   });
 
@@ -166,3 +169,87 @@ for (const width of [1280, 360]) {
     });
   }
 }
+
+test("las cuentas con rangos: días, periodo anterior y nombres", () => {
+  const rango = { desde: "2027-02-25", hasta: "2027-03-02" };
+  expect(cuantosDias(rango)).toBe(6);
+  expect(rangoAnterior(rango)).toEqual({ desde: "2027-02-19", hasta: "2027-02-24" });
+  expect(rangoAnterior({ desde: "2027-01-01", hasta: "2027-01-01" })).toEqual({ desde: "2026-12-31", hasta: "2026-12-31" });
+  expect(ultimosDias("2027-03-02", 7)).toEqual({ desde: "2027-02-24", hasta: "2027-03-02" });
+  expect(esteMes("2027-03-10")).toEqual({ desde: "2027-03-01", hasta: "2027-03-10" });
+  expect(nombrarRango(ultimosDias("2027-03-10", 7), "2027-03-10")).toEqual({ serie: "Últimos 7 días", serieAnterior: "7 días anteriores", contra: "los 7 días anteriores" });
+  expect(nombrarRango({ desde: "2027-03-10", hasta: "2027-03-10" }, "2027-03-10")).toEqual({ serie: "Hoy", serieAnterior: "Día anterior", contra: "el día anterior" });
+  expect(nombrarRango(rango, "2027-03-10").serie).toMatch(/25 feb.*2 mar 2027/);
+});
+
+test("el gráfico agrupa por día, semana o mes sin perder ninguna venta", () => {
+  const dias = (desde: string, n: number, total: number) =>
+    Array.from({ length: n }, (_, i) => ({ fecha: new Date(Date.parse(`${desde}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10), total: total + i, ventas: 1 }));
+  for (const [n, unidad, puntos] of [[1, "día", 1], [31, "día", 31], [32, "semana", 5], [124, "semana", 18], [125, "mes", 5], [366, "mes", 13]] as const) {
+    const [ahora, antes] = [dias("2027-01-05", n, 10), dias("2025-06-01", n, 3)];
+    const g = agruparVentas(ahora, antes);
+    expect([g.unidad, g.puntos.length], `${n} días`).toEqual([unidad, puntos]);
+    const suma = (l: { total: number }[]) => l.reduce((s, d) => s + d.total, 0);
+    expect(g.puntos.reduce((s, p) => s + p.valor, 0)).toBe(suma(ahora));
+    expect(g.puntos.reduce((s, p) => s + p.anterior!, 0)).toBe(suma(antes));
+    expect(new Set(g.puntos.map((p) => p.id)).size).toBe(puntos);
+  }
+  // La semana más reciente está completa; la primera lleva los días que sobran.
+  expect(agruparVentas(dias("2027-01-05", 32, 0), dias("2026-01-05", 32, 0)).grupos.map((g) => g.ventas)).toEqual([4, 7, 7, 7, 7]);
+  // Los meses a medias dicen qué días cubren.
+  const meses = agruparVentas(dias("2027-01-05", 125, 0), dias("2026-01-05", 125, 0)).puntos.map((p) => p.nombre);
+  expect(meses[0]).toMatch(/^5.31 ene 2027$/);
+  expect(meses[1]).toBe("febrero de 2027");
+});
+
+test("el panel muestra las ventas de las fechas que se elijan", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-03-10T12:00:00"));
+  await abrir(page, "panel", { "campo-rango": "clasico", resumen: "tarjetas" }, 1280, "base");
+  const main = page.getByRole("main");
+  const escribir = async (fechas: string) => {
+    await main.getByRole("spinbutton").first().click();
+    await page.keyboard.type(fechas);
+  };
+  const resumen = (nombre: string | RegExp) => main.getByRole("region", { name: nombre });
+  const total = async () => main.getByRole("region", { name: /^Resumen/ }).getByRole("listitem").first().innerText();
+  await expect(resumen("Resumen: últimos 7 días")).toBeVisible();
+  await expect(main.getByRole("button", { name: "7 días", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  await main.getByRole("button", { name: "Este mes" }).click();
+  await expect(main.getByRole("spinbutton").first()).toHaveText("01"); // el campo sigue al atajo
+  await expect(resumen(/1.10 mar 2027/)).toBeVisible();
+
+  await escribir("1502202728022027");
+  await expect(resumen(/15.28 feb 2027/)).toContainText("frente a los 14 días anteriores");
+  for (const atajo of ["7 días", "30 días", "Este mes"]) await expect(main.getByRole("button", { name: atajo, exact: true })).toHaveAttribute("aria-pressed", "false");
+  const antes = await total();
+
+  await escribir("0503202701032027"); // al revés: avisa y deja lo que había
+  await expect(main.getByText("La primera fecha debe ir antes que la segunda.")).toBeVisible();
+  await page.waitForTimeout(700);
+  expect(await total()).toBe(antes);
+
+  await escribir("0101202710032027");
+  await expect(main.getByRole("heading", { name: "Ventas por semana" })).toBeVisible();
+  await main.getByRole("button", { name: "Ver tabla" }).click();
+  await expect(main.getByRole("columnheader", { name: "Semana" })).toBeVisible();
+  await escribir("0104202610032027");
+  await expect(main.getByRole("heading", { name: "Ventas por mes" })).toBeVisible();
+  await expect(main.getByRole("columnheader", { name: "Mes" })).toBeVisible();
+  await escribir("1003202710032027");
+  await expect(resumen("Resumen: hoy")).toContainText("frente al día anterior");
+});
+
+test("con atajos, el panel también cambia, y un rango largo no se sale en celular", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-03-10T12:00:00"));
+  for (const [resumen, grafico] of [["tarjetas", "barras"], ["destacado", "linea"], ["franja", "barras"]] as const) {
+    await abrir(page, "panel", { "campo-rango": "atajos", resumen, grafico }, 360, "botica");
+    const main = page.getByRole("main");
+    await main.getByRole("button", { name: /mar 2027/ }).click();
+    await page.getByRole("button", { name: "Mes pasado" }).click();
+    await expect(main.getByRole("region", { name: /1.28 feb 2027/ })).toBeVisible();
+    expect(await desborde(page), resumen).toBeLessThanOrEqual(0);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`), resumen).toEqual([]);
+  }
+});

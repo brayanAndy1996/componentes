@@ -28,3 +28,7 @@ export const enUTC = (iso: string) => new Date(`${iso}T00:00:00Z`);
 export function textoFecha(iso: string, opciones: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) {
   return new Intl.DateTimeFormat(IDIOMA, { ...opciones, timeZone: "UTC" }).format(enUTC(iso));
 }
+
+const RANGO = new Intl.DateTimeFormat(IDIOMA, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+/** "1–15 dic 2026", sin repetir el mes ni el año si son los mismos. */
+export const textoRango = ({ desde, hasta }: { desde: string; hasta: string }) => (desde === hasta ? RANGO.format(enUTC(desde)) : RANGO.formatRange(enUTC(desde), enUTC(hasta)));

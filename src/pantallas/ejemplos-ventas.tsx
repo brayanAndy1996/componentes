@@ -1,9 +1,10 @@
 /* Productos y ventas inventados para ver el panel y la caja llenos. Reemplázalos por los tuyos. */
 import type { CalendarDate } from "@internationalized/date";
 import { Icono, type IconoId } from "@/components/ui/iconos";
-import type { MedioPago, Producto } from "@/components/ui/tipos";
+import type { MedioPago, Producto, Rango } from "@/components/ui/tipos";
 import { dinero, dineroEntero, redondear } from "@/lib/dinero";
-import { textoFecha } from "@/lib/fechas";
+import { aFecha, enUTC } from "@/lib/fechas";
+import { agruparVentas, cuantosDias, nombrarRango, rangoAnterior, type VentasDia } from "@/lib/periodo";
 import type { PeriodoPanel, VentaReciente } from "@/pantallas/panel";
 
 type Fila = [nombre: string, precio: number, categoria: string, icono: IconoId, codigo?: string, stock?: number];
@@ -69,52 +70,45 @@ const RITMO: Record<NegocioId, { ventas: number; ticket: number; semana: number[
   botica: { ventas: 92, ticket: 21, semana: [1.15, 1, 1, 0.95, 1.1, 1.05, 0.6] },
 };
 
-type Dia = { fecha: string; total: number; ventas: number };
-
-function dias(negocio: NegocioId, hoy: CalendarDate): Dia[] {
+/** Un día de ventas. El mismo día siempre da lo mismo, y el negocio crece un poco con el tiempo. */
+function diaDeEjemplo(negocio: NegocioId, fecha: string, hoy: CalendarDate): VentasDia {
   const { ventas, ticket, semana } = RITMO[negocio];
-  return Array.from({ length: 60 }, (_, i) => {
-    const fecha = hoy.subtract({ days: 59 - i }).toString();
-    const factor = semana[(new Date(`${fecha}T00:00:00Z`).getUTCDay() + 6) % 7] * (0.92 + i * 0.0025);
-    const n = Math.max(1, Math.round(ventas * factor * (0.85 + azar(i + 1) * 0.3)));
-    return { fecha, ventas: n, total: Math.round(n * ticket * (0.9 + azar(i + 101) * 0.2)) };
-  });
+  const numero = Math.round(enUTC(fecha).getTime() / 86_400_000);
+  const haceDias = cuantosDias({ desde: fecha, hasta: hoy.toString() }) - 1;
+  const factor = semana[(enUTC(fecha).getUTCDay() + 6) % 7] * (1.07 - haceDias * 0.0004);
+  const n = Math.max(1, Math.round(ventas * factor * (0.85 + azar(numero) * 0.3)));
+  return { fecha, ventas: n, total: Math.round(n * ticket * (0.9 + azar(numero + 101) * 0.2)) };
 }
+const diasDeEjemplo = (negocio: NegocioId, rango: Rango, hoy: CalendarDate) =>
+  Array.from({ length: cuantosDias(rango) }, (_, i) => diaDeEjemplo(negocio, aFecha(rango.desde)!.add({ days: i }).toString(), hoy));
 
-const suma = (lista: Dia[], de: "total" | "ventas") => lista.reduce((s, d) => s + d[de], 0);
+const suma = (lista: VentasDia[], de: "total" | "ventas") => lista.reduce((s, d) => s + d[de], 0);
 const cambio = (ahora: number, antes: number) => (antes ? ((ahora - antes) / antes) * 100 : undefined);
 
-/** Lo que muestra el panel. `nuevas` son las ventas hechas hoy en la caja de muestra. */
-export function periodosDeEjemplo(negocio: NegocioId, hoy: CalendarDate, nuevas: number[]): PeriodoPanel[] {
-  const todos = dias(negocio, hoy);
-  const ultimo = todos[59];
-  todos[59] = { ...ultimo, total: ultimo.total + nuevas.reduce((s, n) => s + n, 0), ventas: ultimo.ventas + nuevas.length };
-
-  return ([[7, "7 días", "los 7 días anteriores"], [30, "30 días", "los 30 días anteriores"]] as const).map(([n, nombre, contra]) => {
-    const [ahora, antes] = [todos.slice(-n), todos.slice(-2 * n, -n)];
-    const total = suma(ahora, "total");
-    const promedio = (l: Dia[]) => suma(l, "total") / suma(l, "ventas");
-    const anuladas = [Math.round(n * 0.4), Math.round(n * 0.3)];
-    return {
-      id: String(n),
-      nombre,
-      contra,
-      serie: `Últimos ${n} días`,
-      serieAnterior: `${n} días anteriores`,
-      datos: [
-        { id: "ventas", titulo: "Ventas", valor: dineroEntero(total), cambio: cambio(total, suma(antes, "total")), icono: <Icono de="monedas" />, tendencia: ahora.map((d) => d.total) },
-        { id: "tickets", titulo: "Tickets", valor: suma(ahora, "ventas").toLocaleString("es-PE"), cambio: cambio(suma(ahora, "ventas"), suma(antes, "ventas")), icono: <Icono de="recibo" />, tendencia: ahora.map((d) => d.ventas) },
-        { id: "promedio", titulo: "Ticket promedio", valor: dinero(redondear(promedio(ahora))), cambio: cambio(promedio(ahora), promedio(antes)), icono: <Icono de="calculadora" />, tendencia: ahora.map((d) => d.total / d.ventas) },
-        { id: "anuladas", titulo: "Anuladas", valor: String(anuladas[0]), cambio: cambio(anuladas[0], anuladas[1]), subirEsMalo: true, icono: <Icono de="egreso" /> },
-      ],
-      puntos: ahora.map((d, i) => ({ id: d.fecha, texto: textoFecha(d.fecha, n === 7 ? { weekday: "short" } : { day: "numeric", month: "short" }), nombre: textoFecha(d.fecha, { weekday: "long", day: "numeric", month: "long" }), valor: d.total, anterior: antes[i].total })),
-      ranking: [0.2, 0.16, 0.11, 0.08, 0.05].map((parte, i) => {
-        const p = PRODUCTOS[negocio][(i * 2) % PRODUCTOS[negocio].length];
-        const unidades = Math.max(1, Math.round((total * parte) / p.precio));
-        return { id: p.id, texto: p.nombre, detalle: unidades === 1 ? "1 unidad" : `${unidades.toLocaleString("es-PE")} unidades`, valor: redondear(unidades * p.precio) };
-      }),
-    };
-  });
+/** Lo que muestra el panel para un rango. `nuevas` son las ventas hechas hoy en la caja de muestra. */
+export function periodoDeEjemplo(negocio: NegocioId, rango: Rango, hoy: CalendarDate, nuevas: number[] = []): PeriodoPanel {
+  const ahora = diasDeEjemplo(negocio, rango, hoy).map((d) => (d.fecha === hoy.toString() ? { ...d, total: d.total + nuevas.reduce((s, n) => s + n, 0), ventas: d.ventas + nuevas.length } : d));
+  const antes = diasDeEjemplo(negocio, rangoAnterior(rango), hoy);
+  const { grupos, ...grafico } = agruparVentas(ahora, antes);
+  const n = ahora.length;
+  const total = suma(ahora, "total");
+  const promedio = (l: VentasDia[]) => suma(l, "total") / suma(l, "ventas");
+  const anuladas = [Math.round(n * 0.4), Math.round(n * 0.3)];
+  return {
+    ...nombrarRango(rango, hoy.toString()),
+    ...grafico,
+    datos: [
+      { id: "ventas", titulo: "Ventas", valor: dineroEntero(total), cambio: cambio(total, suma(antes, "total")), icono: <Icono de="monedas" />, tendencia: grupos.map((d) => d.total) },
+      { id: "tickets", titulo: "Tickets", valor: suma(ahora, "ventas").toLocaleString("es-PE"), cambio: cambio(suma(ahora, "ventas"), suma(antes, "ventas")), icono: <Icono de="recibo" />, tendencia: grupos.map((d) => d.ventas) },
+      { id: "promedio", titulo: "Ticket promedio", valor: dinero(redondear(promedio(ahora))), cambio: cambio(promedio(ahora), promedio(antes)), icono: <Icono de="calculadora" />, tendencia: grupos.map((d) => d.total / d.ventas) },
+      { id: "anuladas", titulo: "Anuladas", valor: String(anuladas[0]), cambio: cambio(anuladas[0], anuladas[1]), subirEsMalo: true, icono: <Icono de="egreso" /> },
+    ],
+    ranking: [0.2, 0.16, 0.11, 0.08, 0.05].map((parte, i) => {
+      const p = PRODUCTOS[negocio][(i * 2) % PRODUCTOS[negocio].length];
+      const unidades = Math.max(1, Math.round((total * parte) / p.precio));
+      return { id: p.id, texto: p.nombre, detalle: unidades === 1 ? "1 unidad" : `${unidades.toLocaleString("es-PE")} unidades`, valor: redondear(unidades * p.precio) };
+    }),
+  };
 }
 
 export function ultimasDeEjemplo(negocio: NegocioId): VentaReciente[] {

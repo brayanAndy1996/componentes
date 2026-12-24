@@ -21,7 +21,7 @@ export function Grafico(props: GraficoProps) {
               {serieAnterior && <polyline points={anterior} stroke={COLOR_ANTERIOR} {...trazo} />}
               <polyline points={linea} stroke={COLOR} {...trazo} />
             </svg>
-            {activo !== null && serieAnterior && puntos[activo].anterior !== undefined && <Punto x={x(activo)} y={y(puntos[activo].anterior!)} color={COLOR_ANTERIOR} />}
+            {(activo !== null || puntos.length === 1) && serieAnterior && puntos[visto].anterior !== undefined && <Punto x={x(visto)} y={y(puntos[visto].anterior!)} color={COLOR_ANTERIOR} />}
             {puntos[visto] && <Punto x={x(visto)} y={y(puntos[visto].valor)} color={COLOR} />}
           </div>
         );

@@ -21,8 +21,9 @@ import { AbiertoAhora } from "@/components/ui/partes-publicas";
 import { cx } from "@/lib/cx";
 import { dineroEntero } from "@/lib/dinero";
 import { useHoy } from "@/lib/fechas";
+import { ultimosDias } from "@/lib/periodo";
 import { EJEMPLOS, turnosDeEjemplo } from "@/pantallas/datos-ejemplo";
-import { MEDIOS, periodosDeEjemplo, PRODUCTOS as EN_VENTA } from "@/pantallas/ejemplos-ventas";
+import { MEDIOS, periodoDeEjemplo, PRODUCTOS as EN_VENTA } from "@/pantallas/ejemplos-ventas";
 import { PUBLICOS } from "@/pantallas/ejemplos-publicos";
 import { Estante, Mesa, Piscina } from "@/pantallas/ilustraciones";
 import { SECCIONES } from "@/pantallas/marco";
@@ -411,7 +412,7 @@ function DemoFormulario({ diseno }: Demo) {
 /** Las ventas de ejemplo de los últimos 7 días. */
 function useSemana() {
   const hoy = useHoy();
-  return useMemo(() => (hoy ? periodosDeEjemplo("restaurante", hoy, [])[0] : null), [hoy]);
+  return useMemo(() => (hoy ? periodoDeEjemplo("restaurante", ultimosDias(hoy.toString(), 7), hoy) : null), [hoy]);
 }
 
 function DemoResumen({ diseno }: Demo) {

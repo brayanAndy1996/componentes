@@ -334,6 +334,8 @@ export type GraficoProps = {
   serie: string;
   /** Nombre del periodo anterior. Sin este valor no se compara. */
   serieAnterior?: string;
+  /** Qué es cada punto, para la tabla: "Día", "Semana", "Mes". Si falta, "Día". */
+  unidad?: string;
 };
 
 export type Producto = {

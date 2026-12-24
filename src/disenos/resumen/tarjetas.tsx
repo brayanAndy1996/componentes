@@ -13,8 +13,8 @@ export function Resumen({ etiqueta, contra, datos }: ResumenProps) {
               {d.icono && <span className="grid size-9 place-items-center rounded-control bg-primario-suave text-primario-texto">{d.icono}</span>}
             </p>
             <div className="flex items-end justify-between gap-4">
-              <p className="text-3xl leading-tight font-bold tracking-tight">{d.valor}</p>
-              {d.tendencia && <Tendencia valores={d.tendencia} className="mb-1.5 h-8 w-20 shrink-0 text-primario-texto" />}
+              <p className="text-3xl leading-tight font-bold tracking-tight whitespace-nowrap">{d.valor}</p>
+              {d.tendencia && <Tendencia valores={d.tendencia} className="mb-1.5 h-8 w-20 min-w-6 text-primario-texto" />}
             </div>
             <Cambio dato={d} contra={contra} className="mt-1" />
           </li>

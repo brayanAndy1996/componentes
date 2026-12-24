@@ -55,6 +55,8 @@ La moneda se cambia en un solo lugar, `src/lib/dinero.ts`. Viene en soles (S/).
 
 La página pública (`pantallas/publica.tsx`) dice si el negocio está abierto en ese momento. La zona horaria se cambia en `src/lib/atencion.ts`; viene la de Lima. Los textos, precios y horarios de muestra están en `pantallas/ejemplos-publicos.tsx`.
 
+El panel de ventas recibe el `rango` que se está viendo y avisa con `onRango` cuando cambia: pide ahí los datos y pásalos en `periodo`. Las cuentas (días anteriores, agrupar por semana o por mes) están en `src/lib/periodo.ts`.
+
 La lista de clientes enlaza a `/clientes/<id>`: ahí va `PantallaCliente`. El código del país para WhatsApp se cambia en `src/lib/contacto.ts`; viene el 51.
 
 El modo claro u oscuro sigue al sistema. Para fijarlo: `<html data-modo="claro">`.

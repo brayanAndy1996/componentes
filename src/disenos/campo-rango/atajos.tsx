@@ -5,12 +5,9 @@ import { Button, DateRangePicker, Dialog, Group, I18nProvider, Popover } from "r
 import { claseCaja, claseEtiqueta, MensajeCampo } from "@/components/ui/campo";
 import { Icono } from "@/components/ui/iconos";
 import { CalendarioRango } from "@/components/ui/partes-calendario";
-import type { CampoRangoProps, Rango } from "@/components/ui/tipos";
+import type { CampoRangoProps } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
-import { aFecha, enUTC, IDIOMA, useHoy } from "@/lib/fechas";
-
-const LARGA = new Intl.DateTimeFormat(IDIOMA, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const enTexto = ({ desde, hasta }: Rango) => (desde === hasta ? LARGA.format(enUTC(desde)) : LARGA.formatRange(enUTC(desde), enUTC(hasta)));
+import { aFecha, IDIOMA, textoRango, useHoy } from "@/lib/fechas";
 
 function deSiempre(hoy: CalendarDate) {
   const inicioDeMes = hoy.set({ day: 1 });
@@ -45,9 +42,9 @@ export function CampoRango({ etiqueta, etiquetaOculta, value, onChange, min, max
       >
         <span id={id} className={etiquetaOculta ? "sr-only" : claseEtiqueta}>{etiqueta}</span>
         <Group className={cx(claseCaja, error && "border-peligro")}>
-          <Button aria-label={value ? enTexto(value) : "Elegir fechas"} className="flex h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 px-3.5 text-left outline-none">
+          <Button aria-label={value ? textoRango(value) : "Elegir fechas"} className="flex h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 px-3.5 text-left outline-none">
             <span className="shrink-0 text-texto-suave"><Icono de="calendario" /></span>
-            <span className={cx("min-w-0 flex-1 truncate", !value && "text-texto-suave")}>{value ? enTexto(value) : "Elegir fechas"}</span>
+            <span className={cx("min-w-0 flex-1 truncate", !value && "text-texto-suave")}>{value ? textoRango(value) : "Elegir fechas"}</span>
             <span className="shrink-0 text-texto-suave"><Icono de="abajo" className="size-4" /></span>
           </Button>
         </Group>

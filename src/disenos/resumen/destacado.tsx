@@ -1,4 +1,4 @@
-import { Cambio, Tendencia } from "@/components/ui/partes-resumen";
+import { Cambio, Tendencia, frenteA } from "@/components/ui/partes-resumen";
 import type { ResumenProps } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
 
@@ -12,7 +12,7 @@ export function Resumen({ etiqueta, contra, datos: [principal, ...demas] }: Resu
           <p className="text-5xl leading-none font-bold tracking-tight @3xl:text-6xl">{principal.valor}</p>
           {principal.cambio !== undefined && (
             <p className="text-[0.9375rem] font-medium">
-              {Math.round(principal.cambio) > 0 && "+"}{Math.round(principal.cambio)} % {contra && `frente a ${contra}`}
+              {Math.round(principal.cambio) > 0 && "+"}{Math.round(principal.cambio)} % {contra && frenteA(contra)}
             </p>
           )}
           {principal.tendencia && <Tendencia relleno valores={principal.tendencia} className="mt-auto mr-1 h-20 min-h-20 @3xl:h-auto @3xl:flex-1" />}

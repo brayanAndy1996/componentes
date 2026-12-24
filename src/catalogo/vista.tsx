@@ -3,17 +3,18 @@ import { type MouseEvent, useEffect, useMemo, useState } from "react";
 import { ConElecciones } from "@/catalogo/elecciones";
 import { useHoy } from "@/lib/fechas";
 import { PantallaAcceso } from "@/pantallas/acceso";
-import type { Venta } from "@/components/ui/tipos";
+import type { Rango, Venta } from "@/components/ui/tipos";
 import { Icono } from "@/components/ui/iconos";
 import { dinero, redondear } from "@/lib/dinero";
 import { mismoTelefono } from "@/lib/contacto";
+import { ultimosDias } from "@/lib/periodo";
 import { PantallaCaja } from "@/pantallas/caja";
 import { type Movimiento, PantallaCliente } from "@/pantallas/cliente";
 import { type Cliente, PantallaClientes } from "@/pantallas/clientes";
 import { EJEMPLOS, reservasDeEjemplo, turnosDeEjemplo } from "@/pantallas/datos-ejemplo";
 import { clientesDeEjemplo, MUESTRAS } from "@/pantallas/ejemplos-clientes";
 import type { DatosReserva } from "@/pantallas/formulario-reserva";
-import { MEDIOS, periodosDeEjemplo, PRODUCTOS, ultimasDeEjemplo } from "@/pantallas/ejemplos-ventas";
+import { MEDIOS, periodoDeEjemplo, PRODUCTOS, ultimasDeEjemplo } from "@/pantallas/ejemplos-ventas";
 import { PantallaFormulario } from "@/pantallas/formulario";
 import { PantallaHorario, type TurnoDeGrupo } from "@/pantallas/horario";
 import { Estante, Mesa, Piscina } from "@/pantallas/ilustraciones";
@@ -123,6 +124,9 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Pantalla
   };
   const vendidas = (id: string) => ventas.flatMap((v) => v.lineas).reduce((s, l) => s + (l.producto.id === id ? l.cantidad : 0), 0);
 
+  const [elegido, setElegido] = useState<Rango | null>(null);
+  const rango = elegido ?? (hoy && ultimosDias(hoy.toString(), 7));
+
   const [busqueda, setBusqueda] = useState("");
   const porConfirmar = reservas.lista.filter((r) => r.estado === "pendiente").length;
   const deudores = clientes.filter((c) => c.debe > 0);
@@ -185,8 +189,8 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Pantalla
         busqueda={{ placeholder: "Buscar un cliente", alBuscar: (texto) => { setBusqueda(texto); irA("clientes"); } }}
         destacado={{ titulo: "Tu página pública", texto: "Mírala como la ven tus clientes.", accion: { texto: "Ver página", href: "/" }, imagen: <Dibujo /> }}
       >
-        {pantalla === "panel" && hoy && (
-          <PantallaPanel periodos={periodosDeEjemplo(estilo.negocio, hoy, ventas.map((v) => v.total))} ultimas={[...ventas, ...ultimasDeEjemplo(estilo.negocio)]} alAbrirCaja={() => irA("caja")} />
+        {pantalla === "panel" && hoy && rango && (
+          <PantallaPanel rango={rango} onRango={setElegido} periodo={periodoDeEjemplo(estilo.negocio, rango, hoy, ventas.map((v) => v.total))} hoy={hoy.toString()} min={hoy.subtract({ years: 1 }).toString()} ultimas={[...ventas, ...ultimasDeEjemplo(estilo.negocio)]} alAbrirCaja={() => irA("caja")} />
         )}
         {pantalla === "caja" && (
           <PantallaCaja

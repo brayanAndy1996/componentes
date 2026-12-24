@@ -12,7 +12,7 @@ export const COLOR_ANTERIOR = "color-mix(in oklab, var(--texto) 34%, var(--super
  * Lo que rodea a cualquier gráfico: título, leyenda, ejes, detalle al pasar el
  * mouse o con las flechas, y los mismos datos como tabla.
  */
-export function MarcoGrafico({ titulo, puntos, formato, serie, serieAnterior, clave, children }: GraficoProps & { clave: "barra" | "linea"; children: (d: { tope: number; activo: number | null; x: (i: number) => number }) => ReactNode }) {
+export function MarcoGrafico({ titulo, puntos, formato, serie, serieAnterior, unidad = "Día", clave, children }: GraficoProps & { clave: "barra" | "linea"; children: (d: { tope: number; activo: number | null; x: (i: number) => number }) => ReactNode }) {
   const [enTabla, setEnTabla] = useState(false);
   const { tope, marcas } = escala(puntos);
   const { activo, eventos } = usePuntoActivo(puntos.length);
@@ -43,7 +43,7 @@ export function MarcoGrafico({ titulo, puntos, formato, serie, serieAnterior, cl
         <div tabIndex={0} role="group" aria-label={`${titulo}: datos`} className="foco max-h-72 overflow-auto">
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 bg-superficie text-texto-suave">
-              <tr><th className="py-2 font-semibold">Día</th><th className="py-2 text-right font-semibold">{serie}</th>{serieAnterior && <th className="py-2 pl-4 text-right font-semibold">{serieAnterior}</th>}</tr>
+              <tr><th className="py-2 font-semibold">{unidad}</th><th className="py-2 text-right font-semibold">{serie}</th>{serieAnterior && <th className="py-2 pl-4 text-right font-semibold">{serieAnterior}</th>}</tr>
             </thead>
             <tbody>
               {puntos.map((p) => (

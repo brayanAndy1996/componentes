@@ -2,6 +2,9 @@ import { Icono } from "@/components/ui/iconos";
 import type { DatoResumen } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
 
+/** "frente a los 7 días anteriores", "frente al día anterior" */
+export const frenteA = (contra: string) => `frente a ${contra}`.replace("a el ", "al ");
+
 /* Cuánto subió o bajó. El color dice si es bueno, y la flecha y el signo lo repiten. */
 export function Cambio({ dato, contra, className }: { dato: DatoResumen; contra?: string; className?: string }) {
   if (dato.cambio === undefined) return null;
@@ -13,7 +16,7 @@ export function Cambio({ dato, contra, className }: { dato: DatoResumen; contra?
         {n !== 0 && <Icono de={n > 0 ? "arriba" : "abajo"} className="size-4" />}
         {n > 0 ? `+${n}` : n} %
       </span>
-      {contra && <span className="text-texto-suave">frente a {contra}</span>}
+      {contra && <span className="text-texto-suave">{frenteA(contra)}</span>}
     </span>
   );
 }

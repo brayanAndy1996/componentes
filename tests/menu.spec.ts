@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DISENOS, type Elecciones } from "../src/temas/estilo.ts";
 import AxeBuilder from "@axe-core/playwright";
-import { abrirVista, conBorrador, desborde, estilo } from "./util.ts";
+import { abrirVista, conBorrador, desborde, estilo, quieto } from "./util.ts";
 
 async function abrir(page: Page, menu: Elecciones["menu"], width: number) {
   const base = estilo("base");
@@ -18,13 +18,15 @@ for (const diseno of DISENOS.menu) {
     await nav.getByRole("link", { name: "Horario" }).click();
     await expect(page.getByRole("heading", { name: "Horario", level: 1 })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Horario" })).toHaveAttribute("aria-current", "page");
-    if (diseno === "completo") await page.getByRole("button", { name: /Rosa Medina/ }).click();
-    await page.getByRole("button", { name: "Cerrar sesión" }).click();
+    // Unos tienen el botón a la vista y otros, dentro de la cuenta.
+    const salir = page.getByRole("button", { name: "Cerrar sesión" });
+    if (!(await salir.isVisible())) await page.getByRole("button", { name: /Rosa Medina/ }).click();
+    await salir.click();
     await expect(page.getByRole("heading", { name: "Entra a tu cuenta" })).toBeVisible();
   });
 }
 
-for (const diseno of ["completo", "lateral", "superior"] as const) {
+for (const diseno of DISENOS.menu.filter((d) => d !== "inferior")) {
   test(`${diseno} en celular: el cajón se abre, se cierra con Escape y lleva a otra sección`, async ({ page }) => {
     await abrir(page, diseno, 390);
     await expect(page.getByRole("navigation", { name: "Principal" })).toHaveCount(0);
@@ -61,24 +63,47 @@ test("el menú de la vista previa cambia la pantalla del armador", async ({ page
   await expect(page.frameLocator("iframe").getByRole("heading", { name: "Horario", level: 1 })).toBeVisible();
 });
 
-for (const diseno of ["completo", "lateral"] as const) {
+const PLEGABLES = DISENOS.menu.filter((d) => d !== "superior" && d !== "inferior");
+for (const diseno of PLEGABLES) {
   test(`${diseno}: con un clic se oculta, siguen los íconos y se recuerda`, async ({ page }) => {
     await abrir(page, diseno, 1280);
     const nav = page.getByRole("navigation", { name: "Principal" });
     const ancho = async () => (await nav.boundingBox())!.width;
-    const abierto = await ancho();
+    const mostrar = page.getByRole("button", { name: "Mostrar menú" });
+    if (await mostrar.isVisible()) await mostrar.click(); // Muesca y Curva empiezan solo con íconos
+    await expect.poll(ancho).toBeGreaterThan(180);
+    await expect(nav.getByText("Horario")).toBeInViewport({ ratio: 1 });
     await page.getByRole("button", { name: "Ocultar menú" }).click();
     await expect.poll(ancho).toBeLessThan(90);
     await nav.getByRole("link", { name: "Horario" }).click(); // los íconos conservan su nombre
     await expect(page.getByRole("heading", { name: "Horario", level: 1 })).toBeVisible();
-    expect(await desborde(page)).toBeLessThanOrEqual(0);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
 
     await page.reload();
     await expect.poll(ancho).toBeLessThan(90);
-    await page.getByRole("button", { name: "Mostrar menú" }).click();
-    await expect.poll(ancho).toBe(abierto);
+    await mostrar.click();
+    await expect.poll(ancho).toBeGreaterThan(180);
+  });
+}
+
+for (const diseno of DISENOS.menu) {
+  test(`${diseno}: accesible y sin desbordes, abierto y oculto`, async ({ page }) => {
+    for (const [id, modo] of [["base", "claro"], ["botica", "oscuro"], ["mercado", "claro"]] as const) {
+      const e = estilo(id);
+      for (const width of [390, 800, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        await abrirVista(page, "panel", { ...e, disenos: { ...e.disenos, menu: diseno } }, modo);
+        expect(await desborde(page), `${id} a ${width}px`).toBeLessThanOrEqual(0);
+      }
+      for (let vez = 0; vez < 2; vez++) {
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`), id).toEqual([]);
+        const plegar = page.getByRole("button", { name: /^(Ocultar|Mostrar) menú$/ });
+        if (!(await plegar.isVisible())) break;
+        await plegar.click();
+        await quieto(page);
+        expect(await desborde(page), id).toBeLessThanOrEqual(0);
+      }
+    }
   });
 }
 
@@ -113,7 +138,7 @@ test("completo: el buscador lleva al cliente y las notificaciones a lo pendiente
   await expect(page.getByRole("heading", { name: "Aprende a nadar sin apuro" })).toBeVisible();
 });
 
-for (const diseno of ["Completo", "Lateral", "Superior"]) {
+for (const diseno of ["Completo", "Lateral", "Superior", "Solapa", "Sobrio", "Muesca", "Personal", "Degradado", "Curva"]) {
   test(`${diseno}: una sección con páginas adentro se abre y se cierra`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await conBorrador(page, estilo("base"));

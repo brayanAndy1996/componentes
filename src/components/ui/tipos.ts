@@ -207,6 +207,8 @@ export type ItemMenu = {
   avisos?: number;
   /** Páginas de adentro: la sección se abre y se cierra con un clic. `extra` va a la derecha. */
   hijos?: { id: string; texto: string; href: string; extra?: ReactNode }[];
+  /** Va separada de las demás, al final: ajustes, ayuda. */
+  aparte?: boolean;
 };
 
 export type MenuProps = {
@@ -216,7 +218,7 @@ export type MenuProps = {
   activo: string;
   usuario: string;
   alSalir?: () => void;
-  /* Lo que sigue se ve en el diseño Completo. */
+  /* Lo que sigue es opcional. Lo muestran todos los diseños menos Lateral, Superior e Inferior. */
   /** Una línea debajo de la marca: "Escuela de natación". */
   lema?: string;
   /** Un ícono o tu logo. Sin él se muestran las iniciales. */

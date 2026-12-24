@@ -258,7 +258,8 @@ function DemoHorario({ diseno }: Demo) {
 
 const ITEMS_MENU: ItemMenu[] = [
   ...SECCIONES.map((s) => (s.id === "lista" ? { ...s, avisos: 3 } : s)),
-  { id: "ajustes", texto: "Ajustes", href: "/equipo", icono: <Icono de="ajustes" />, hijos: [{ id: "equipo", texto: "Equipo", href: "/equipo" }, { id: "precios", texto: "Precios", href: "/precios" }] },
+  { id: "ajustes", texto: "Ajustes", href: "/equipo", icono: <Icono de="ajustes" />, aparte: true, hijos: [{ id: "equipo", texto: "Equipo", href: "/equipo" }, { id: "precios", texto: "Precios", href: "/precios" }] },
+  { id: "ayuda", texto: "Ayuda", href: "/ayuda", icono: <Icono de="ayuda" />, aparte: true },
 ];
 const PARTES_MENU = ITEMS_MENU.flatMap<{ id: string; texto: string; href: string }>((i) => i.hijos ?? [i]);
 
@@ -267,7 +268,7 @@ function DemoMenu({ diseno }: Demo) {
   const [activo, setActivo] = useState("lista");
   return (
     <div
-      className="borde w-full overflow-clip rounded-[16px] [--alto-menu:35rem]"
+      className={cx("borde w-full overflow-clip rounded-[16px]", diseno === "personal" ? "[--alto-menu:55rem]" : "[--alto-menu:42rem]")}
       onClickCapture={(e) => {
         const direccion = (e.target as Element).closest("a")?.getAttribute("href");
         if (!direccion) return;

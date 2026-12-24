@@ -9,7 +9,7 @@ const ENTRADAS = [
   ...Object.entries(TIPOS).map(([id, t]) => ({ id, nombre: t.nombre, grupo: t.grupo, cuantos: Object.keys(t.disenos).length })),
   ...APOYO.map((a) => ({ ...a, cuantos: 1 })),
 ];
-export const GRUPOS = ["Acciones", "Campos", "Datos", "Navegación"].map((grupo) => ({ grupo, entradas: ENTRADAS.filter((e) => e.grupo === grupo) }));
+export const GRUPOS = ["Acciones", "Campos", "Datos", "Navegación", "Ventanas"].map((grupo) => ({ grupo, entradas: ENTRADAS.filter((e) => e.grupo === grupo) }));
 
 export const ENLACE_ARMAR = "foco inline-flex h-11 items-center justify-center rounded-control bg-primario px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-sobre-primario hover:bg-primario-fuerte";
 
@@ -17,15 +17,18 @@ export const ENLACE_ARMAR = "foco inline-flex h-11 items-center justify-center r
 export function Menu() {
   const ruta = usePathname();
   const enlace = (href: string) =>
-    cx("foco flex min-h-10 items-center justify-between gap-3 rounded-control px-3 text-[0.9375rem] font-medium whitespace-nowrap", ruta === href ? "bg-superficie-2 text-texto" : "text-texto-suave hover:text-texto");
+    cx("foco flex min-h-10 items-center justify-between gap-3 lg:min-h-9 rounded-control px-3 text-[0.9375rem] font-medium whitespace-nowrap", ruta === href ? "bg-superficie-2 text-texto" : "text-texto-suave hover:text-texto");
   return (
     <aside aria-label="Menú del catálogo" className="borde-b flex min-w-0 flex-col gap-4 bg-superficie p-4 lg:sticky lg:top-0 lg:h-dvh lg:gap-7 lg:border-b-0 lg:border-r lg:border-borde lg:p-5">
       <div className="flex items-center justify-between gap-3">
         <Link href="/" className="titulo foco rounded-sm text-xl">Componentes</Link>
         <Link href="/armar" className={cx(ENLACE_ARMAR, "lg:hidden")}>Armar estilo</Link>
       </div>
-      <nav aria-label="Catálogo" className="-mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-1 lg:flex-col lg:gap-6 lg:overflow-y-auto lg:px-0">
-        <Link href="/" aria-current={ruta === "/" ? "page" : undefined} className={enlace("/")}>Ver todos</Link>
+      <nav aria-label="Catálogo" className="-mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-1 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:px-0">
+        <div className="flex gap-1 lg:flex-col lg:gap-0.5">
+          <Link href="/" aria-current={ruta === "/" ? "page" : undefined} className={enlace("/")}>Ver todos</Link>
+          <Link href="/iconos" aria-current={ruta === "/iconos" ? "page" : undefined} className={enlace("/iconos")}>Íconos</Link>
+        </div>
         {GRUPOS.map(({ grupo, entradas }) => (
           <div key={grupo} className="flex gap-1 lg:flex-col lg:gap-0.5">
             <p className="hidden px-3 pb-1 text-sm text-texto-suave lg:block">{grupo}</p>

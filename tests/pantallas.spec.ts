@@ -8,7 +8,7 @@ const base = estilo("base");
 for (const id of ["base", "mercado"]) {
   for (const modo of ["claro", "oscuro"] as const) {
     test(`accesibilidad y ancho de las pantallas: ${id}, ${modo}`, async ({ page }) => {
-      for (const pantalla of ["acceso", "lista", "horario"] as const) {
+      for (const pantalla of ["acceso", "lista", "horario", "formulario"] as const) {
         for (const width of [360, 768, 1280]) {
           await page.setViewportSize({ width, height: 800 });
           await abrirVista(page, pantalla, estilo(id), modo);
@@ -28,7 +28,7 @@ for (let i = 0; i < MAS_DISENOS; i++) {
   test(`la lista filtra, ordena y pagina con: ${Object.values(disenos).join(", ")}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await abrirVista(page, "lista", { ...base, disenos });
-    const nombres = page.locator("tbody tr td:first-child");
+    const nombres = page.locator("tbody tr td:nth-child(2)"); // la primera es la casilla
     await expect(page.getByText("11 reservas")).toBeVisible();
     await expect(nombres).toHaveCount(7);
 
@@ -48,6 +48,7 @@ for (let i = 0; i < MAS_DISENOS; i++) {
     await expect(page.getByText("3 reservas")).toBeVisible();
 
     await page.getByRole("button", { name: /Cancelar la reserva de Lucía/ }).click();
+    await page.getByRole("alertdialog", { name: "¿Cancelar la reserva?" }).getByRole("button", { name: "Sí, cancelar" }).click();
     await expect(page.getByText("2 reservas")).toBeVisible();
   });
 }

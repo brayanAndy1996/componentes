@@ -58,6 +58,9 @@ const [avisos, setAvisos] = useState<string[]>(["correo"]);
     { id: "pago", titulo: "Pago", valor: (a) => a.pago, celda: (a) => <Estado tono="exito">{a.pago}</Estado> },
   ]}
   acciones={(a) => <button onClick={() => editar(a)}>Editar</button>}
+  // Opcional: una casilla por fila y otra para marcar todas
+  seleccion={marcados} // ids: ["12", "15"]
+  onSeleccion={setMarcados}
 />`,
   horario: `import { Horario } from "@/components/ui/horario";
 
@@ -99,6 +102,54 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     </Menu>
   );
 }`,
+  dialogo: `import { Dialogo } from "@/components/ui/dialogo";
+
+const [abierto, setAbierto] = useState(false);
+
+<Dialogo
+  alerta // pide una decisión: no se cierra tocando fuera
+  tamano="sm"
+  open={abierto}
+  onClose={() => setAbierto(false)}
+  titulo="¿Eliminar el producto?"
+  descripcion="No se puede deshacer."
+  acciones={
+    <>
+      <Boton variante="terciario" onClick={() => setAbierto(false)}>No, volver</Boton>
+      <Boton variante="peligro" onClick={eliminar}>Sí, eliminar</Boton>
+    </>
+  }
+/>
+
+// tamano: "sm" | "md" | "lg". El contenido va dentro: <Dialogo ...>{...}</Dialogo>`,
+  formulario: `import { Formulario } from "@/components/ui/formulario";
+
+const [nombre, setNombre] = useState("");
+const [error, setError] = useState<string>();
+
+<Formulario
+  etiqueta="Nuevo cliente"
+  enviar="Guardar"
+  onCancel={volver}
+  onSubmit={() => guardar({ nombre })} // solo si todo está bien
+  secciones={[
+    {
+      id: "datos",
+      titulo: "Datos",
+      validar: () => {
+        const falta = nombre.trim() ? undefined : "Escribe el nombre.";
+        setError(falta);
+        return !falta;
+      },
+      campos: (
+        <CampoTexto etiqueta="Nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} error={error} />
+      ),
+    },
+  ]}
+/>`,
+  "area-texto": `import { AreaTexto } from "@/components/ui/area-texto";
+
+<AreaTexto etiqueta="Notas" name="notas" rows={4} />`,
   "campo-texto": `import { CampoTexto } from "@/components/ui/campo-texto";
 
 <CampoTexto etiqueta="Correo" name="correo" type="email" error={errores.correo} />`,

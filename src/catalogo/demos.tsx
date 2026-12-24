@@ -1,12 +1,19 @@
 "use client";
 import { type ComponentType, useMemo, useState } from "react";
+import { useDiseno } from "@/catalogo/elecciones";
 import { COMPONENTES, type ApoyoId } from "@/catalogo/registro";
 import { Boton as BotonElegido } from "@/components/ui/boton";
+import { AreaTexto } from "@/components/ui/area-texto";
+import { CampoFecha } from "@/components/ui/campo-fecha";
 import { CampoTexto } from "@/components/ui/campo-texto";
 import { Estado } from "@/components/ui/estado";
 import { Icono } from "@/components/ui/iconos";
+import { ContenidoDialogo } from "@/components/ui/partes-dialogo";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CampoFechaProps, CasillaProps, GrupoCasillasProps, HorarioProps, MenuProps, TablaProps } from "@/components/ui/tipos";
+import type { BotonProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GrupoCasillasProps, HorarioProps, MenuProps, TablaProps } from "@/components/ui/tipos";
+import { CLASES as DIALOGO_CENTRADO } from "@/disenos/dialogo/centrado";
+import { CLASES as DIALOGO_INFERIOR } from "@/disenos/dialogo/inferior";
+import { CLASES as DIALOGO_LATERAL } from "@/disenos/dialogo/lateral";
 import { cx } from "@/lib/cx";
 import { useHoy } from "@/lib/fechas";
 import { EJEMPLOS, turnosDeEjemplo } from "@/pantallas/datos-ejemplo";
@@ -85,11 +92,10 @@ function DemoCasilla({ diseno, breve }: Demo) {
   );
 }
 
-const dibujo = (d: string) => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 const AVISOS = [
   { valor: "correo", texto: "Correo", ayuda: "Recibos y cambios de horario.", icono: <Icono de="correo" /> },
-  { valor: "sms", texto: "Mensaje de texto", ayuda: "Solo para avisos urgentes.", icono: dibujo("M12 4.5c-5 0-8.5 3-8.5 7 0 2.2 1 4 2.7 5.3L5.5 20l4-1.7c.8.15 1.6.2 2.5.2 5 0 8.5-3 8.5-7s-3.5-7-8.5-7Z") },
-  { valor: "celular", texto: "Aviso en el celular", ayuda: "Un día antes de cada clase.", icono: dibujo("M6.5 10a5.5 5.5 0 0 1 11 0c0 4.5 2 5.5 2 7h-15c0-1.5 2-2.5 2-7ZM10 20h4") },
+  { valor: "sms", texto: "Mensaje de texto", ayuda: "Solo para avisos urgentes.", icono: <Icono de="mensaje" /> },
+  { valor: "celular", texto: "Aviso en el celular", ayuda: "Un día antes de cada clase.", icono: <Icono de="campana" /> },
 ];
 const DIAS_CLASE = DIAS.map((d) => ({ valor: d.toLowerCase(), texto: d }));
 
@@ -137,9 +143,12 @@ const PRODUCTOS: Producto[] = [
 
 function DemoTabla({ diseno, breve }: Demo) {
   const Tabla = COMPONENTES.tabla[diseno as keyof typeof COMPONENTES.tabla] as ComponentType<TablaProps<Producto>>;
+  const [seleccion, setSeleccion] = useState<string[]>(["2"]);
   return (
     <div className="w-full">
       <Tabla
+        seleccion={seleccion}
+        onSeleccion={breve ? undefined : setSeleccion}
         etiqueta={`Productos, diseño ${diseno}`}
         filas={breve ? PRODUCTOS.slice(0, 3) : PRODUCTOS}
         idDe={(p) => p.id}
@@ -194,11 +203,108 @@ function DemoMenu({ diseno }: Demo) {
   );
 }
 
-export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu };
+const CLASES_DIALOGO = { centrado: DIALOGO_CENTRADO, lateral: DIALOGO_LATERAL, inferior: DIALOGO_INFERIOR };
+
+function DemoDialogo({ diseno, breve }: Demo) {
+  const id = diseno as keyof typeof CLASES_DIALOGO;
+  const Dialogo = COMPONENTES.dialogo[id] as ComponentType<DialogoProps>;
+  const Boton = COMPONENTES.boton[useDiseno("boton")] as ComponentType<BotonProps>;
+  const [open, setOpen] = useState(false);
+  const cerrar = () => setOpen(false);
+  const textos = {
+    titulo: "Editar producto",
+    descripcion: "Los cambios se verán en la caja y en el inventario.",
+    children: (
+      <div className="flex flex-col gap-4">
+        <CampoTexto etiqueta="Nombre" defaultValue="Vitamina C efervescente" />
+        <CampoTexto etiqueta="Cantidad" type="number" defaultValue="96" />
+      </div>
+    ),
+  };
+  const acciones = (
+    <>
+      <Boton variante="terciario" onClick={cerrar}>Cancelar</Boton>
+      <Boton onClick={cerrar}>Guardar</Boton>
+    </>
+  );
+  return (
+    <div className="flex w-full flex-col items-center gap-4">
+      {/* Un dibujo del diálogo abierto: translate-z hace que "toda la pantalla" sea este recuadro. */}
+      <div inert className={cx("borde relative w-full translate-z-0 overflow-hidden rounded-[16px]", breve ? "h-[33rem]" : "h-[29rem]")}>
+        <div className="grid grid-cols-2 gap-3 p-5 @container">
+          <span className="borde h-20 rounded-control bg-superficie" />
+          <span className="borde h-20 rounded-control bg-superficie" />
+          <span className="borde col-span-2 h-96 rounded-control bg-superficie" />
+        </div>
+        <div className={CLASES_DIALOGO[id].velo}>
+          <div className={CLASES_DIALOGO[id].ventana.md}>
+            <ContenidoDialogo {...textos} acciones={acciones} onClose={cerrar} ids={{ titulo: `dibujo-${id}-t`, descripcion: `dibujo-${id}-d` }} asa={"asa" in CLASES_DIALOGO[id] && CLASES_DIALOGO[id].asa} />
+          </div>
+        </div>
+      </div>
+      {!breve && <Boton variante="terciario" onClick={() => setOpen(true)}>Probarlo en toda la pantalla</Boton>}
+      {!breve && <Dialogo open={open} onClose={cerrar} {...textos} acciones={acciones} />}
+    </div>
+  );
+}
+
+function DemoFormulario({ diseno }: Demo) {
+  const Formulario = COMPONENTES.formulario[diseno as keyof typeof COMPONENTES.formulario] as ComponentType<FormularioProps>;
+  const [d, setD] = useState({ nombre: "", codigo: "", stock: "", vence: null as string | null });
+  const [errores, setErrores] = useState<{ nombre?: string; stock?: string }>({});
+  const [guardado, setGuardado] = useState(false);
+  const poner = (parte: Partial<typeof d>) => {
+    setD({ ...d, ...parte });
+    setGuardado(false);
+  };
+  return (
+    <div className="flex w-full max-w-4xl flex-col gap-4">
+      <Formulario
+        etiqueta={`Nuevo producto, diseño ${diseno}`}
+        enviar="Guardar"
+        onSubmit={() => setGuardado(true)}
+        secciones={[
+          {
+            id: `${diseno}-producto`,
+            titulo: "Producto",
+            descripcion: "Como aparecerá en la caja y en los reportes.",
+            validar: () => {
+              setErrores((x) => ({ ...x, nombre: d.nombre.trim() ? undefined : "Escribe el nombre del producto." }));
+              return !!d.nombre.trim();
+            },
+            campos: (
+              <>
+                <CampoTexto etiqueta="Nombre" value={d.nombre} onChange={(e) => poner({ nombre: e.target.value })} error={errores.nombre} />
+                <CampoTexto etiqueta="Código (opcional)" value={d.codigo} onChange={(e) => poner({ codigo: e.target.value })} />
+              </>
+            ),
+          },
+          {
+            id: `${diseno}-inventario`,
+            titulo: "Inventario",
+            validar: () => {
+              setErrores((x) => ({ ...x, stock: d.stock ? undefined : "Escribe cuántos hay." }));
+              return !!d.stock;
+            },
+            campos: (
+              <>
+                <CampoTexto etiqueta="Cantidad" type="number" min={0} inputMode="numeric" value={d.stock} onChange={(e) => poner({ stock: e.target.value })} error={errores.stock} />
+                <CampoFecha etiqueta="Vence (opcional)" value={d.vence} onChange={(vence) => poner({ vence })} />
+              </>
+            ),
+          },
+        ]}
+      />
+      <p role="status" className="text-sm font-medium text-exito empty:hidden">{guardado && `Listo: ${d.nombre}, ${d.stock} unidades.`}</p>
+    </div>
+  );
+}
+
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario };
 
 /* Los que ocupan todo el ancho de la página. Sus miniaturas se dibujan a
    tamaño de PC y se encogen. */
-export const ES_ANCHO: Partial<Record<TipoId, true>> = { tabla: true, horario: true, menu: true };
+export const ES_ANCHO: Partial<Record<TipoId, true>> = { tabla: true, horario: true, menu: true, dialogo: true, formulario: true };
 
 export function Miniatura({ tipo, diseno, ancho = 960, escala }: { tipo: TipoId; diseno: string; ancho?: number; escala: number }) {
   const Demo = DEMOS[tipo];
@@ -218,6 +324,7 @@ export const DEMOS_APOYO: Record<ApoyoId, ComponentType<{ breve?: boolean }>> = 
       {!breve && <CampoTexto etiqueta="Correo" type="email" defaultValue="ana@correo" icono={<Icono de="correo" />} error="Falta la terminación, como .com" />}
     </div>
   ),
+  "area-texto": () => <AreaTexto etiqueta="Notas" placeholder="Alergias, lesiones, celebraciones..." className="w-full max-w-sm" />,
   seleccion: DemoSeleccion,
   estado: () => (
     <div className="flex flex-wrap justify-center gap-2">

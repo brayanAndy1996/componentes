@@ -33,8 +33,15 @@ test("copia el tema, sus fuentes y los diseños elegidos", () => {
 
 test("nada de lo copiado depende del catálogo", () => {
   llevar("base", proyecto, "--con-pantallas");
-  for (const r of ["components/ui/boton.tsx", "components/ui/tabla.tsx", "components/ui/campo-fecha.tsx", "components/ui/horario.tsx", "components/ui/menu.tsx", "pantallas/lista.tsx", "pantallas/acceso.tsx", "pantallas/horario.tsx", "pantallas/marco.tsx"])
+  for (const r of ["components/ui/iconos.tsx", "components/ui/boton.tsx", "components/ui/tabla.tsx", "components/ui/campo-fecha.tsx", "components/ui/horario.tsx", "components/ui/menu.tsx", "components/ui/dialogo.tsx", "components/ui/formulario.tsx", "pantallas/lista.tsx", "pantallas/acceso.tsx", "pantallas/horario.tsx", "pantallas/marco.tsx", "pantallas/formulario.tsx", "pantallas/formulario-reserva.tsx", "pantallas/formulario-turno.tsx"])
     expect(leer(`src/${r}`), r).not.toMatch(/@\/(catalogo|disenos|temas)\//);
+});
+
+test("copia el juego de íconos del estilo, con su licencia", () => {
+  llevar("base", proyecto);
+  const iconos = leer("src/components/ui/iconos.tsx");
+  expect(iconos).toBe(readFileSync(path.join(RAIZ, "src/iconos/linea.tsx"), "utf8"));
+  expect(iconos).toContain("MIT License");
 });
 
 test("el tema define todos los colores que usan los componentes", () => {

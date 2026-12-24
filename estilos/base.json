@@ -4,6 +4,7 @@
   "tipografia": "hanken",
   "forma": "suave",
   "sombra": "suave",
+  "iconos": "linea",
   "disenos": {
     "boton": "solido",
     "campo-fecha": "clasico",
@@ -11,7 +12,9 @@
     "grupo-casillas": "lista",
     "tabla": "limpia",
     "horario": "calendario",
-    "menu": "lateral"
+    "menu": "lateral",
+    "dialogo": "centrado",
+    "formulario": "sencillo"
   },
   "negocio": "natacion"
 }

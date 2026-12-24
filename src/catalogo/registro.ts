@@ -18,6 +18,12 @@ import * as casillaFicha from "@/disenos/casilla/ficha";
 import * as casillaTarjeta from "@/disenos/casilla/tarjeta";
 import * as grupoLista from "@/disenos/grupo-casillas/lista";
 import * as grupoTarjetas from "@/disenos/grupo-casillas/tarjetas";
+import * as dialogoCentrado from "@/disenos/dialogo/centrado";
+import * as dialogoInferior from "@/disenos/dialogo/inferior";
+import * as dialogoLateral from "@/disenos/dialogo/lateral";
+import * as formularioPasos from "@/disenos/formulario/pasos";
+import * as formularioSecciones from "@/disenos/formulario/secciones";
+import * as formularioSencillo from "@/disenos/formulario/sencillo";
 import * as horarioAgenda from "@/disenos/horario/agenda";
 import * as horarioCalendario from "@/disenos/horario/calendario";
 import * as horarioTablero from "@/disenos/horario/tablero";
@@ -37,6 +43,8 @@ export const COMPONENTES = {
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
   horario: { calendario: horarioCalendario.Horario, tablero: horarioTablero.Horario, agenda: horarioAgenda.Horario },
   menu: { lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu },
+  dialogo: { centrado: dialogoCentrado.Dialogo, lateral: dialogoLateral.Dialogo, inferior: dialogoInferior.Dialogo },
+  formulario: { sencillo: formularioSencillo.Formulario, secciones: formularioSecciones.Formulario, pasos: formularioPasos.Formulario },
 } satisfies { [T in TipoId]: Record<Elecciones[T], unknown> };
 
 type Ficha = { nombre: string; conviene: string };
@@ -112,11 +120,32 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       inferior: { nombre: "Inferior", conviene: "Equipos que trabajan desde el celular. Hasta 5 secciones, al alcance del pulgar." },
     },
   },
+  dialogo: {
+    nombre: "Diálogo",
+    grupo: "Ventanas",
+    resumen: "Para confirmar algo, o para crear y editar sin salir de la pantalla.",
+    disenos: {
+      centrado: { nombre: "Centrado", conviene: "Confirmaciones y formularios cortos. Es el que todos reconocen." },
+      lateral: { nombre: "Lateral", conviene: "Editar mientras se ve la lista detrás. En celular ocupa todo; las confirmaciones salen centradas." },
+      inferior: { nombre: "Inferior", conviene: "Uso desde el celular: los botones quedan al alcance del pulgar." },
+    },
+  },
+  formulario: {
+    nombre: "Formulario",
+    grupo: "Campos",
+    resumen: "Para registrar clientes, reservas o productos. Revisa los datos y lleva al primer error.",
+    disenos: {
+      sencillo: { nombre: "Sencillo", conviene: "Pocos campos, o formularios dentro de un diálogo." },
+      secciones: { nombre: "Secciones", conviene: "Páginas con muchos datos, como la ficha de un cliente o un producto." },
+      pasos: { nombre: "Por pasos", conviene: "Inscripciones y reservas que llena el cliente. Una cosa a la vez, sin abrumar." },
+    },
+  },
 };
 
 /* Piezas con un solo diseño por ahora. */
 export const APOYO = [
   { id: "campo-texto", nombre: "Texto", grupo: "Campos" },
+  { id: "area-texto", nombre: "Texto largo", grupo: "Campos" },
   { id: "seleccion", nombre: "Lista desplegable", grupo: "Campos" },
   { id: "estado", nombre: "Estado", grupo: "Datos" },
 ] as const;

@@ -44,6 +44,8 @@ export type CampoFechaProps = Campo & {
 
 export type CampoTextoProps = Omit<ComponentProps<"input">, "size"> & Campo & { icono?: ReactNode };
 
+export type AreaTextoProps = ComponentProps<"textarea"> & Campo;
+
 export type CasillaProps = Omit<ComponentProps<"input">, "type" | "size"> & {
   /** El texto de la casilla. Es obligatorio: aunque se oculte, lo leen los lectores de pantalla. */
   children: ReactNode;
@@ -80,6 +82,8 @@ export type GrupoCasillasProps = Campo & {
 export type Opcion = { valor: string; texto: string };
 export type SeleccionProps = Campo & {
   opciones: Opcion[];
+  /** Lo que se lee cuando value es "". */
+  placeholder?: string;
   value: string;
   onChange: (valor: string) => void;
 };
@@ -94,6 +98,43 @@ export type Columna<T> = {
   /** La columna que identifica a la fila (un nombre). Marca solo una. */
   principal?: boolean;
   numerica?: boolean;
+};
+
+export type DialogoProps = {
+  open: boolean;
+  /** Se llama al cerrar con la X, con Escape o tocando fuera. */
+  onClose: () => void;
+  titulo: string;
+  descripcion?: ReactNode;
+  children?: ReactNode;
+  /** Botones del pie. */
+  acciones?: ReactNode;
+  tamano?: "sm" | "md" | "lg";
+  /** Pide una decisión (¿eliminar?): no se cierra tocando fuera. */
+  alerta?: boolean;
+};
+
+export type SeccionFormulario = {
+  id: string;
+  titulo: string;
+  descripcion?: string;
+  /** Los campos. Se acomodan en dos columnas; con className="col-span-full" uno ocupa las dos. */
+  campos: ReactNode;
+  /** Revisa los campos, muestra sus errores y dice si está todo bien. */
+  validar?: () => boolean;
+};
+
+export type FormularioProps = {
+  /** Describe el formulario para lectores de pantalla. */
+  etiqueta: string;
+  secciones: SeccionFormulario[];
+  /** Se llama solo si todas las secciones están bien. */
+  onSubmit: () => void | Promise<void>;
+  /** Texto del botón final: "Guardar", "Reservar"... */
+  enviar: string;
+  onCancel?: () => void;
+  /** Problema al guardar, como "Sin conexión". */
+  error?: ReactNode;
 };
 
 export type ItemMenu = {
@@ -153,4 +194,8 @@ export type TablaProps<T> = {
   vacio?: ReactNode;
   /** Filas por página. Sin este valor se muestran todas. */
   porPagina?: number;
+  /** Ids de las filas marcadas. */
+  seleccion?: string[];
+  /** Con esta función, cada fila lleva una casilla y hay una para marcar todas. */
+  onSeleccion?: (ids: string[]) => void;
 };

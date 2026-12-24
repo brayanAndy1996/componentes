@@ -5,12 +5,12 @@ import { Icono } from "@/components/ui/iconos";
 import type { SeleccionProps } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
 
-export function Seleccion({ etiqueta, etiquetaOculta, opciones, value, onChange, ayuda, error, name, disabled, className }: SeleccionProps) {
+export function Seleccion({ etiqueta, etiquetaOculta, opciones, placeholder = "Elige una opción", value, onChange, ayuda, error, name, disabled, className }: SeleccionProps) {
   return (
-    <Select value={value} onChange={(v) => v !== null && onChange(String(v))} isDisabled={disabled} isInvalid={!!error} name={name} className={cx("flex min-w-0 flex-col gap-1.5 data-disabled:opacity-50", className)}>
+    <Select value={value || null} onChange={(v) => v !== null && onChange(String(v))} isDisabled={disabled} isInvalid={!!error} name={name} className={cx("flex min-w-0 flex-col gap-1.5 data-disabled:opacity-50", className)}>
       <Label className={etiquetaOculta ? "sr-only" : claseEtiqueta}>{etiqueta}</Label>
       <Button className={cx(claseCaja, "foco cursor-pointer justify-between gap-2 px-3.5 text-left", error && "border-peligro")}>
-        <SelectValue className="truncate">{({ selectedText }) => selectedText}</SelectValue>
+        <SelectValue className="truncate">{({ selectedText }) => selectedText || <span className="text-texto-suave">{placeholder}</span>}</SelectValue>
         <Icono de="abajo" className="size-4 text-texto-suave" />
       </Button>
       <MensajeCampo ayuda={ayuda} error={error} />

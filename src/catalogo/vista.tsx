@@ -1,17 +1,18 @@
 "use client";
-import { type MouseEvent, type ReactNode, useEffect, useMemo, useState } from "react";
+import { type MouseEvent, useEffect, useMemo, useState } from "react";
 import { ConElecciones } from "@/catalogo/elecciones";
 import { useHoy } from "@/lib/fechas";
 import { PantallaAcceso } from "@/pantallas/acceso";
 import { EJEMPLOS, reservasDeEjemplo, turnosDeEjemplo } from "@/pantallas/datos-ejemplo";
-import { PantallaHorario } from "@/pantallas/horario";
+import { PantallaFormulario } from "@/pantallas/formulario";
+import { PantallaHorario, type TurnoDeGrupo } from "@/pantallas/horario";
 import { Mesa, Piscina } from "@/pantallas/ilustraciones";
 import { PantallaLista, type Reserva } from "@/pantallas/lista";
 import { Marco, SECCIONES } from "@/pantallas/marco";
 import { type Estilo, validarEstilo, variablesDe } from "@/temas/estilo";
 
 export type Modo = "claro" | "oscuro";
-export const PANTALLAS = { acceso: "Acceso", lista: "Lista con filtros", horario: "Horario" } as const;
+export const PANTALLAS = { acceso: "Acceso", lista: "Lista con filtros", horario: "Horario", formulario: "Formulario" } as const;
 export type PantallaId = keyof typeof PANTALLAS;
 export type Pedido = { pantalla: PantallaId; estilo: Estilo; modo: Modo };
 
@@ -65,21 +66,24 @@ export function Vista() {
     if (window.parent !== window) window.parent.postMessage({ irA: destino } satisfies IrA, location.origin);
   };
   return (
-    <ConElecciones valor={estilo.disenos}>
+    <ConElecciones estilo={estilo}>
       {pantalla === "acceso" ? (
         <Acceso estilo={estilo} />
       ) : (
-        <DentroDelMenu key={estilo.negocio} estilo={estilo} pantalla={pantalla} irA={irA}>
-          {pantalla === "lista" ? <Lista estilo={estilo} /> : <Horario estilo={estilo} />}
-        </DentroDelMenu>
+        <Sistema key={estilo.negocio} estilo={estilo} pantalla={pantalla} irA={irA} />
       )}
     </ConElecciones>
   );
 }
 
-/* El menú de muestra: solo lleva a las pantallas que ya existen. */
-function DentroDelMenu({ estilo, pantalla, irA, children }: { estilo: Estilo; pantalla: PantallaId; irA: (p: PantallaId) => void; children: ReactNode }) {
-  const { marca, usuario } = EJEMPLOS[estilo.negocio];
+/* El sistema de muestra: su menú y sus datos, que duran mientras no se recargue. */
+function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Exclude<PantallaId, "acceso">; irA: (p: PantallaId) => void }) {
+  const hoy = useHoy();
+  const { marca, usuario, nombres, servicios, textos, filas, clases } = EJEMPLOS[estilo.negocio];
+  const reservas = useGuardados<Reserva>(useMemo(() => (hoy ? reservasDeEjemplo(filas, hoy) : []), [filas, hoy]));
+  const turnos = useGuardados<TurnoDeGrupo>(useMemo(() => (hoy ? turnosDeEjemplo(clases, hoy) : []), [clases, hoy]));
+
+  // Los enlaces solo llevan a las pantallas que ya existen.
   const alTocar = (e: MouseEvent) => {
     const direccion = (e.target as Element).closest("a")?.getAttribute("href");
     const seccion = SECCIONES.find((s) => direccion?.endsWith(s.href));
@@ -87,11 +91,43 @@ function DentroDelMenu({ estilo, pantalla, irA, children }: { estilo: Estilo; pa
     e.preventDefault();
     if (Object.hasOwn(PANTALLAS, seccion.id)) irA(seccion.id as PantallaId);
   };
+
   return (
     <div onClickCapture={alTocar}>
-      <Marco marca={marca} activo={pantalla} usuario={usuario} alSalir={() => irA("acceso")}>{children}</Marco>
+      <Marco marca={marca} activo={pantalla === "formulario" ? "lista" : pantalla} usuario={usuario} alSalir={() => irA("acceso")}>
+        {pantalla === "lista" && (
+          <PantallaLista nombres={nombres} servicios={servicios} reservas={reservas.lista} alGuardar={reservas.guardar} alCambiarEstado={(ids, estado) => ids.forEach((id) => reservas.guardar({ estado }, id))} />
+        )}
+        {pantalla === "horario" && (
+          <PantallaHorario textos={textos} turnos={turnos.lista} alGuardar={(datos, id) => turnos.guardar({ ...datos, color: turnos.lista.find((t) => t.grupo === datos.grupo)?.color }, id)} />
+        )}
+        {pantalla === "formulario" && (
+          <PantallaFormulario
+            descripcion="Al guardar, la verás en la lista de reservas."
+            nombres={nombres}
+            servicios={servicios}
+            alCancelar={() => irA("lista")}
+            alGuardar={(datos) => {
+              reservas.guardar(datos);
+              irA("lista");
+            }}
+          />
+        )}
+      </Marco>
     </div>
   );
+}
+
+/* Una lista en memoria que hace las veces de base de datos. */
+function useGuardados<T extends { id: string }>(iniciales: T[]) {
+  const [cambios, setCambios] = useState<Record<string, Partial<T>>>({});
+  const [nuevos, setNuevos] = useState<T[]>([]);
+  const lista = useMemo(() => [...nuevos, ...iniciales].map((x) => ({ ...x, ...cambios[x.id] })), [iniciales, nuevos, cambios]);
+  const guardar = (datos: Partial<T>, id?: string) => {
+    if (id) setCambios((c) => ({ ...c, [id]: { ...c[id], ...datos } }));
+    else setNuevos((n) => [{ ...datos, id: `nuevo-${n.length + 1}` } as T, ...n]);
+  };
+  return { lista, guardar };
 }
 
 function Acceso({ estilo }: { estilo: Estilo }) {
@@ -106,20 +142,4 @@ function Acceso({ estilo }: { estilo: Estilo }) {
       }}
     />
   );
-}
-
-function Lista({ estilo }: { estilo: Estilo }) {
-  const hoy = useHoy();
-  const { nombres, filas } = EJEMPLOS[estilo.negocio];
-  const iniciales = useMemo(() => (hoy ? reservasDeEjemplo(filas, hoy) : []), [filas, hoy]);
-  const [canceladas, setCanceladas] = useState<string[]>([]);
-  const reservas = useMemo<Reserva[]>(() => iniciales.map((r) => (canceladas.includes(r.id) ? { ...r, estado: "cancelada" } : r)), [iniciales, canceladas]);
-  return <PantallaLista nombres={nombres} reservas={reservas} alCancelar={(r) => setCanceladas((c) => [...c, r.id])} />;
-}
-
-function Horario({ estilo }: { estilo: Estilo }) {
-  const hoy = useHoy();
-  const { crear, clases } = EJEMPLOS[estilo.negocio];
-  const turnos = useMemo(() => (hoy ? turnosDeEjemplo(clases, hoy) : []), [clases, hoy]);
-  return <PantallaHorario crear={crear} turnos={turnos} />;
 }

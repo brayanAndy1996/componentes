@@ -73,10 +73,11 @@ if (!distintos.length) {
   for (const o of origenes) await copyFile(path.join(RAIZ, "node_modules", o), path.join(base, "estilo/fuentes", path.basename(o)));
 }
 
-/* 2. Componentes: los de apoyo tal cual, y el diseño elegido de los demás */
+/* 2. Componentes: los de apoyo tal cual, y el diseño y los íconos elegidos */
 for (const archivo of await readdir(path.join(RAIZ, "src/components/ui"))) {
   const tipo = archivo.replace(/\.tsx?$/, "");
-  await escribir(`components/ui/${archivo}`, await fuente(Object.hasOwn(DISENOS, tipo) ? `disenos/${tipo}/${estilo.disenos[tipo]}.tsx` : `components/ui/${archivo}`));
+  const origen = tipo === "iconos" ? `iconos/${estilo.iconos}.tsx` : Object.hasOwn(DISENOS, tipo) ? `disenos/${tipo}/${estilo.disenos[tipo]}.tsx` : `components/ui/${archivo}`;
+  await escribir(`components/ui/${archivo}`, await fuente(origen));
 }
 for (const archivo of await readdir(path.join(RAIZ, "src/lib"))) await escribir(`lib/${archivo}`, await fuente(`lib/${archivo}`));
 

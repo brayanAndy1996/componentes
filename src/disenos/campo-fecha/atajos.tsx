@@ -32,6 +32,7 @@ export function CampoFecha({ etiqueta, etiquetaOculta, value, onChange, min, max
         minValue={aFecha(min)}
         maxValue={aFecha(max)}
         isDisabled={disabled}
+        isInvalid={!!error || undefined}
         className={cx("flex min-w-0 flex-col gap-1.5 data-disabled:opacity-50", className)}
       >
         <span id={id} className={etiquetaOculta ? "sr-only" : claseEtiqueta}>{etiqueta}</span>

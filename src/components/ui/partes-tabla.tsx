@@ -1,10 +1,21 @@
 "use client";
+import { Casilla } from "@/components/ui/casilla";
 import { Icono } from "@/components/ui/iconos";
 import type { Columna } from "@/components/ui/tipos";
 import type { useTabla } from "@/lib/use-tabla";
 import { cx } from "@/lib/cx";
 
 type Tabla = ReturnType<typeof useTabla>;
+type Seleccion<T> = NonNullable<ReturnType<typeof useTabla<T>>["seleccion"]>;
+
+/* Marca o desmarca todas las filas, también las de otras páginas. */
+export function MarcarTodas<T>({ seleccion, conTexto }: { seleccion: Seleccion<T>; conTexto?: boolean }) {
+  return <Casilla etiquetaOculta={!conTexto} checked={seleccion.todas} parcial={seleccion.algunas} onChange={seleccion.alternarTodas}>Seleccionar todas</Casilla>;
+}
+
+export function MarcarFila<T>({ seleccion, fila }: { seleccion: Seleccion<T>; fila: T }) {
+  return <Casilla etiquetaOculta checked={seleccion.tiene(fila)} onChange={() => seleccion.alternar(fila)}>Seleccionar {seleccion.nombre(fila)}</Casilla>;
+}
 
 /* Título de columna; si se puede ordenar, es un botón. */
 export function TituloColumna<T>({ columna, tabla }: { columna: Columna<T>; tabla: Pick<Tabla, "orden" | "ordenarPor"> }) {

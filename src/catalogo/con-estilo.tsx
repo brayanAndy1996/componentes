@@ -18,7 +18,7 @@ export function ConEstilo({ children, className }: { children: ReactNode; classN
   useEffect(() => setMontado(true), []);
   return (
     <div style={variables} className={cx("bg-fondo font-texto text-texto", className)}>
-      <ConElecciones valor={estilo.disenos}>
+      <ConElecciones estilo={estilo}>
         <PortalProvider getContainer={() => capa.current}>{children}</PortalProvider>
       </ConElecciones>
       {montado && createPortal(<div ref={capa} style={variables} />, document.body)}

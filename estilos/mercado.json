@@ -4,6 +4,7 @@
   "tipografia": "caprasimo",
   "forma": "redondo",
   "sombra": "dura",
+  "iconos": "linea",
   "disenos": {
     "boton": "bloque",
     "campo-fecha": "tira",
@@ -11,7 +12,9 @@
     "grupo-casillas": "lista",
     "tabla": "libreta",
     "horario": "tablero",
-    "menu": "superior"
+    "menu": "superior",
+    "dialogo": "lateral",
+    "formulario": "secciones"
   },
   "negocio": "restaurante"
 }

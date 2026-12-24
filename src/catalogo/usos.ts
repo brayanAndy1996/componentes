@@ -189,6 +189,54 @@ import { dineroEntero } from "@/lib/dinero";
 />
 
 // La moneda se cambia en un solo lugar: src/lib/dinero.ts`,
+  portada: `import { Portada } from "@/components/ui/portada";
+import { AbiertoAhora } from "@/components/ui/partes-publicas";
+import Image from "next/image";
+
+<Portada
+  titulo="Aprende a nadar sin apuro"
+  texto="Clases para bebés, niños y adultos."
+  imagen={<Image src="/piscina.jpg" alt="" fill priority sizes="(min-width: 768px) 50vw, 100vw" />}
+  aviso={<AbiertoAhora atencion={atencion} />}
+  principal={{ texto: "Reservar una clase", href: "/reservar" }}
+  secundaria={{ texto: "Ver clases", href: "#servicios" }}
+/>`,
+  servicios: `import { Servicios } from "@/components/ui/servicios";
+
+<Servicios
+  id="servicios"
+  titulo="La carta"
+  items={[
+    { id: "1", grupo: "Platos", nombre: "Pizza margarita", descripcion: "Masa de 48 horas.", precio: "S/ 32.00" },
+    { id: "2", grupo: "Bebidas", nombre: "Café", precio: "S/ 7.00", etiqueta: "Nuevo" },
+  ]}
+/>`,
+  precios: `import { Precios } from "@/components/ui/precios";
+
+<Precios
+  id="precios"
+  titulo="Precios de las clases"
+  planes={[
+    { id: "1", nombre: "Clase suelta", precio: "S/ 35", cada: "por clase", incluye: ["Cualquier nivel"], accion: { texto: "Reservar", href: "/reservar" } },
+    { id: "2", nombre: "Mensualidad", precio: "S/ 180", cada: "al mes", incluye: ["3 clases por semana"], destacado: "El más elegido", accion: { texto: "Reservar", href: "/reservar" } },
+  ]}
+/>`,
+  visita: `import { Visita } from "@/components/ui/visita";
+
+<Visita
+  id="visita"
+  titulo="Ven a conocernos"
+  direccion="Av. Las Palmeras 240"
+  mapa="https://maps.app.goo.gl/..."
+  telefono="555 0140"
+  whatsapp="+51 900 000 000"
+  atencion={[
+    { dia: 0, abre: "08:00", cierra: "20:00" }, // 0 es lunes
+    { dia: 5, abre: "08:00", cierra: "13:00" },
+  ]}
+/>
+
+// "Abierto ahora" usa la hora de tu negocio: cámbiala en src/lib/atencion.ts`,
   ranking: `import { Ranking } from "@/components/ui/ranking";
 
 <Ranking

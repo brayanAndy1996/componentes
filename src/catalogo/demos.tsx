@@ -11,15 +11,18 @@ import { Icono } from "@/components/ui/iconos";
 import { ContenidoDialogo } from "@/components/ui/partes-dialogo";
 import { Ranking } from "@/components/ui/ranking";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CajaProps, CampoBusquedaProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, HorarioProps, MenuProps, ResumenProps, TablaProps } from "@/components/ui/tipos";
+import type { BotonProps, CajaProps, CampoBusquedaProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, HorarioProps, MenuProps, PortadaProps, PreciosProps, ResumenProps, ServiciosProps, TablaProps, VisitaProps } from "@/components/ui/tipos";
 import { CLASES as DIALOGO_CENTRADO } from "@/disenos/dialogo/centrado";
 import { CLASES as DIALOGO_INFERIOR } from "@/disenos/dialogo/inferior";
 import { CLASES as DIALOGO_LATERAL } from "@/disenos/dialogo/lateral";
+import { AbiertoAhora } from "@/components/ui/partes-publicas";
 import { cx } from "@/lib/cx";
 import { dineroEntero } from "@/lib/dinero";
 import { useHoy } from "@/lib/fechas";
 import { EJEMPLOS, turnosDeEjemplo } from "@/pantallas/datos-ejemplo";
 import { MEDIOS, periodosDeEjemplo, PRODUCTOS as EN_VENTA } from "@/pantallas/ejemplos-ventas";
+import { PUBLICOS } from "@/pantallas/ejemplos-publicos";
+import { Estante, Mesa, Piscina } from "@/pantallas/ilustraciones";
 import { SECCIONES } from "@/pantallas/marco";
 import type { TipoId } from "@/temas/estilo";
 
@@ -353,11 +356,37 @@ function DemoCaja({ diseno }: Demo) {
   return <div className="w-full"><Caja etiqueta={`Caja, diseño ${diseno}`} productos={EN_VENTA[diseno === "mostrador" ? "botica" : "restaurante"]} medios={MEDIOS} onCobrar={() => {}} /></div>;
 }
 
-export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, "campo-busqueda": DemoBusqueda, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja };
+/* Las secciones públicas: cada diseño con el negocio al que mejor le va. */
+function DemoPortada({ diseno }: Demo) {
+  const Portada = COMPONENTES.portada[diseno as keyof typeof COMPONENTES.portada] as ComponentType<PortadaProps>;
+  const [negocio, Dibujo] = ({ dividida: ["natacion", Piscina], inmersiva: ["restaurante", Mesa], cartel: ["botica", Estante] } as const)[diseno as "dividida"];
+  const { portada, reservar, visita } = PUBLICOS[negocio];
+  return <div className="w-full"><Portada {...portada} imagen={<Dibujo />} aviso={<AbiertoAhora atencion={visita.atencion} className="text-primario-texto" />} principal={{ texto: reservar, onClick: () => {} }} secundaria={{ texto: "Ver horarios", onClick: () => {} }} /></div>;
+}
+
+function DemoServicios({ diseno }: Demo) {
+  const Servicios = COMPONENTES.servicios[diseno as keyof typeof COMPONENTES.servicios] as ComponentType<ServiciosProps>;
+  const { titulo, texto, items } = PUBLICOS[({ tarjetas: "natacion", carta: "restaurante", vitrina: "botica" } as const)[diseno as "carta"]].servicios;
+  return <div className="w-full"><Servicios titulo={titulo} texto={texto} items={items} /></div>;
+}
+
+function DemoPrecios({ diseno }: Demo) {
+  const Precios = COMPONENTES.precios[diseno as keyof typeof COMPONENTES.precios] as ComponentType<PreciosProps>;
+  const { titulo, texto, planes } = PUBLICOS[diseno === "planes" ? "natacion" : "restaurante"].precios!;
+  return <div className="w-full"><Precios titulo={titulo} texto={texto} planes={planes.map(({ reserva: _, ...p }) => ({ ...p, accion: { texto: "Reservar", onClick: () => {} } }))} /></div>;
+}
+
+function DemoVisita({ diseno }: Demo) {
+  const Visita = COMPONENTES.visita[diseno as keyof typeof COMPONENTES.visita] as ComponentType<VisitaProps>;
+  const { enlace: _, ...visita } = PUBLICOS[diseno === "ficha" ? "natacion" : "restaurante"].visita;
+  return <div className="w-full"><Visita {...visita} /></div>;
+}
+
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, "campo-busqueda": DemoBusqueda, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja, portada: DemoPortada, servicios: DemoServicios, precios: DemoPrecios, visita: DemoVisita };
 
 /* Los que ocupan todo el ancho de la página. Sus miniaturas se dibujan a
    tamaño de PC y se encogen. */
-export const ES_ANCHO: Partial<Record<TipoId, true>> = { tabla: true, horario: true, menu: true, dialogo: true, formulario: true, resumen: true, grafico: true, caja: true };
+export const ES_ANCHO: Partial<Record<TipoId, true>> = { tabla: true, horario: true, menu: true, dialogo: true, formulario: true, resumen: true, grafico: true, caja: true, portada: true, servicios: true, precios: true, visita: true };
 
 export function Miniatura({ tipo, diseno, ancho = 960, escala }: { tipo: TipoId; diseno: string; ancho?: number; escala: number }) {
   const Demo = DEMOS[tipo];

@@ -48,6 +48,10 @@ export const DISENOS = {
   resumen: ["tarjetas", "franja", "destacado"],
   grafico: ["barras", "linea"],
   caja: ["mosaico", "mostrador", "bolsillo"],
+  portada: ["dividida", "inmersiva", "cartel"],
+  servicios: ["tarjetas", "carta", "vitrina"],
+  precios: ["planes", "filas"],
+  visita: ["ficha", "franja"],
 } as const;
 
 export const NEGOCIOS = { natacion: "Escuela de natación", restaurante: "Restaurante", botica: "Botica" } as const;

@@ -31,7 +31,7 @@ npm run llevar -- mercado ../mi-proyecto
 
 Copia el tema (`estilo/tema.css`), las fuentes que usa y los componentes (`components/ui/`). Al final dice si falta instalar algo.
 
-- `--con-pantallas` copia también las pantallas de acceso, panel de ventas, caja, lista con filtros, horario y formulario, con el menú que las rodea (`pantallas/marco.tsx`).
+- `--con-pantallas` copia también la página pública y las pantallas de acceso, panel de ventas, caja, lista con filtros, horario y formulario, con el menú que las rodea (`pantallas/marco.tsx`).
 - `--reemplazar` pisa los archivos que ya existen. Sin esta opción, lo que cambiaste en el proyecto no se toca.
 
 Los archivos copiados son tuyos: puedes adaptarlos a cada cliente. Si mejoras algo en el catálogo, vuelve a ejecutar el comando.
@@ -52,6 +52,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 ```
 
 La moneda se cambia en un solo lugar, `src/lib/dinero.ts`. Viene en soles (S/).
+
+La página pública (`pantallas/publica.tsx`) dice si el negocio está abierto en ese momento. La zona horaria se cambia en `src/lib/atencion.ts`; viene la de Lima. Los textos, precios y horarios de muestra están en `pantallas/ejemplos-publicos.tsx`.
 
 El modo claro u oscuro sigue al sistema. Para fijarlo: `<html data-modo="claro">`.
 

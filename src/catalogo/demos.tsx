@@ -260,7 +260,7 @@ const ITEMS_MENU: ItemMenu[] = [
   ...SECCIONES.map((s) => (s.id === "lista" ? { ...s, avisos: 3 } : s)),
   { id: "ajustes", texto: "Ajustes", href: "/equipo", icono: <Icono de="ajustes" />, hijos: [{ id: "equipo", texto: "Equipo", href: "/equipo" }, { id: "precios", texto: "Precios", href: "/precios" }] },
 ];
-const PARTES_MENU = ITEMS_MENU.flatMap((i) => i.hijos ?? [i]);
+const PARTES_MENU = ITEMS_MENU.flatMap<{ id: string; texto: string; href: string }>((i) => i.hijos ?? [i]);
 
 function DemoMenu({ diseno }: Demo) {
   const Menu = COMPONENTES.menu[diseno as keyof typeof COMPONENTES.menu] as ComponentType<MenuProps>;

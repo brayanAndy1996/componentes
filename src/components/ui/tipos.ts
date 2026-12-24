@@ -21,6 +21,8 @@ export type BotonProps = ComponentProps<"button"> & {
   cargando?: boolean;
   /** Ocupa todo el ancho disponible. */
   completo?: boolean;
+  /** Con dirección es un enlace que se ve como botón: "/reservas", "tel:...", "https://..." */
+  href?: string;
 };
 
 type Campo = {
@@ -294,4 +296,76 @@ export type CajaProps = {
   medios: MedioPago[];
   /** Guarda la venta. Si falla, lanza un error: la cuenta no se pierde. */
   onCobrar: (venta: Venta) => void | Promise<void>;
+};
+
+/* ---------- Página pública ---------- */
+
+/** Un botón de la página: lleva a una dirección o hace algo. */
+export type Accion = { texto: string; icono?: ReactNode; href?: string; onClick?: () => void };
+
+type SeccionPublica = {
+  /** Para enlazarla desde el menú: id="precios" → "#precios". */
+  id?: string;
+  titulo: string;
+  texto?: string;
+};
+
+export type PortadaProps = SeccionPublica & {
+  texto: string;
+  /** Foto (con next/image o <img>) o dibujo. Llena todo su espacio. */
+  imagen: ReactNode;
+  principal: Accion;
+  secundaria?: Accion;
+  /** Algo útil al instante: "Abierto hasta las 23:00". */
+  aviso?: ReactNode;
+};
+
+export type Servicio = {
+  id: string;
+  nombre: string;
+  descripcion?: string;
+  /** Ya con formato: "S/ 32.00", "Desde S/ 120". */
+  precio?: string;
+  icono?: ReactNode;
+  /** "Entradas", "Bebidas"... En la carta, separa la lista. */
+  grupo?: string;
+  /** "Nuevo", "Agotado", "Vegetariano" */
+  etiqueta?: string;
+};
+export type ServiciosProps = SeccionPublica & { items: Servicio[]; accion?: Accion };
+
+export type Plan = {
+  id: string;
+  nombre: string;
+  precio: string;
+  /** "al mes", "por clase" */
+  cada?: string;
+  descripcion?: string;
+  incluye: string[];
+  /** Resalta el plan, con este texto: "El más elegido". Marca solo uno. */
+  destacado?: string;
+  accion: Accion;
+};
+export type PreciosProps = SeccionPublica & { planes: Plan[] };
+
+/** Un tramo de atención. Si cierra después de medianoche, `cierra` es menor que `abre`. */
+export type Atencion = {
+  /** 0 es lunes y 6, domingo. */
+  dia: number;
+  /** "hh:mm" */
+  abre: string;
+  cierra: string;
+};
+
+export type VisitaProps = SeccionPublica & {
+  direccion: string;
+  /** Cómo reconocer el lugar: "Frente al parque, puerta azul". */
+  referencia?: string;
+  /** Dirección de Google Maps u otro mapa. */
+  mapa?: string;
+  telefono: string;
+  /** Con código de país: "+51 999 555 010". */
+  whatsapp?: string;
+  correo?: string;
+  atencion: Atencion[];
 };

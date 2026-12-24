@@ -23,7 +23,7 @@ export function Indice() {
         return (
           <li key={e.id} className={cx("borde relative flex min-w-0 flex-col overflow-hidden rounded-tarjeta bg-superficie shadow-tarjeta has-[a:hover]:border-primario-texto")}>
             <div inert className="flex-1">
-              <ConEstilo className={cx("overflow-hidden", e.id in ES_ANCHO ? "h-60" : "grid h-full min-h-52 grid-cols-[minmax(0,1fr)] place-items-center p-6")}>
+              <ConEstilo className={cx("relative isolate overflow-hidden", e.id in ES_ANCHO ? "h-60" : "grid h-full min-h-52 grid-cols-[minmax(0,1fr)] place-items-center p-6")}>
                 {e.id in ES_ANCHO ? <Miniatura tipo={e.id as TipoId} diseno={estilo.disenos[e.id as TipoId]} ancho={1120} escala={0.42} /> : Demo ? <div className="flex w-full justify-center"><Demo diseno={estilo.disenos[e.id as TipoId]} breve /></div> : Apoyo && <Apoyo breve />}
               </ConEstilo>
             </div>

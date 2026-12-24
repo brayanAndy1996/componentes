@@ -18,7 +18,11 @@
     "formulario": "secciones",
     "resumen": "destacado",
     "grafico": "linea",
-    "caja": "mosaico"
+    "caja": "mosaico",
+    "portada": "cartel",
+    "servicios": "carta",
+    "precios": "filas",
+    "visita": "franja"
   },
   "negocio": "restaurante"
 }

@@ -31,6 +31,16 @@ import * as cajaMosaico from "@/disenos/caja/mosaico";
 import * as cajaMostrador from "@/disenos/caja/mostrador";
 import * as graficoBarras from "@/disenos/grafico/barras";
 import * as graficoLinea from "@/disenos/grafico/linea";
+import * as portadaCartel from "@/disenos/portada/cartel";
+import * as portadaDividida from "@/disenos/portada/dividida";
+import * as portadaInmersiva from "@/disenos/portada/inmersiva";
+import * as preciosFilas from "@/disenos/precios/filas";
+import * as preciosPlanes from "@/disenos/precios/planes";
+import * as serviciosCarta from "@/disenos/servicios/carta";
+import * as serviciosTarjetas from "@/disenos/servicios/tarjetas";
+import * as serviciosVitrina from "@/disenos/servicios/vitrina";
+import * as visitaFicha from "@/disenos/visita/ficha";
+import * as visitaFranja from "@/disenos/visita/franja";
 import * as resumenDestacado from "@/disenos/resumen/destacado";
 import * as resumenFranja from "@/disenos/resumen/franja";
 import * as resumenTarjetas from "@/disenos/resumen/tarjetas";
@@ -59,6 +69,10 @@ export const COMPONENTES = {
   resumen: { tarjetas: resumenTarjetas.Resumen, franja: resumenFranja.Resumen, destacado: resumenDestacado.Resumen },
   grafico: { barras: graficoBarras.Grafico, linea: graficoLinea.Grafico },
   caja: { mosaico: cajaMosaico.Caja, mostrador: cajaMostrador.Caja, bolsillo: cajaBolsillo.Caja },
+  portada: { dividida: portadaDividida.Portada, inmersiva: portadaInmersiva.Portada, cartel: portadaCartel.Portada },
+  servicios: { tarjetas: serviciosTarjetas.Servicios, carta: serviciosCarta.Servicios, vitrina: serviciosVitrina.Servicios },
+  precios: { planes: preciosPlanes.Precios, filas: preciosFilas.Precios },
+  visita: { ficha: visitaFicha.Visita, franja: visitaFranja.Visita },
 } satisfies { [T in TipoId]: Record<Elecciones[T], unknown> };
 
 type Ficha = { nombre: string; conviene: string };
@@ -190,6 +204,44 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       mosaico: { nombre: "Mosaico", conviene: "Restaurantes y cafés: pocos productos, botones grandes para pantalla táctil." },
       mostrador: { nombre: "Mostrador", conviene: "Boticas y tiendas con muchos productos: se busca o se escanea el código." },
       bolsillo: { nombre: "Bolsillo", conviene: "Tomar pedidos caminando, con el celular en una mano." },
+    },
+  },
+  portada: {
+    nombre: "Portada",
+    grupo: "Página pública",
+    resumen: "Lo primero que ve un cliente: qué ofreces, si está abierto y cómo reservar.",
+    disenos: {
+      dividida: { nombre: "Dividida", conviene: "Casi cualquier negocio. Funciona con foto o con dibujo." },
+      inmersiva: { nombre: "Inmersiva", conviene: "Si tienes una foto muy buena del local o de tus platos." },
+      cartel: { nombre: "Cartel", conviene: "Marcas con carácter y una frase corta. No depende de la foto." },
+    },
+  },
+  servicios: {
+    nombre: "Servicios",
+    grupo: "Página pública",
+    resumen: "Lo que ofreces, con su precio si quieres mostrarlo.",
+    disenos: {
+      tarjetas: { nombre: "Tarjetas", conviene: "De 3 a 8 servicios que necesitan una explicación corta." },
+      carta: { nombre: "Carta", conviene: "Restaurantes, o cualquier lista larga con precios por grupos." },
+      vitrina: { nombre: "Vitrina", conviene: "Destacar pocos servicios con mucho color. Se desliza de lado." },
+    },
+  },
+  precios: {
+    nombre: "Precios",
+    grupo: "Página pública",
+    resumen: "Para comparar planes y elegir uno en el momento.",
+    disenos: {
+      planes: { nombre: "Planes", conviene: "De 2 a 4 planes, con uno recomendado." },
+      filas: { nombre: "Filas", conviene: "Muchos planes, o cuando se diferencian en poco." },
+    },
+  },
+  visita: {
+    nombre: "Visítanos",
+    grupo: "Página pública",
+    resumen: "Dirección, contacto y horarios. Dice si está abierto en este momento.",
+    disenos: {
+      ficha: { nombre: "Ficha", conviene: "Información clara y ordenada, junto a otras secciones con tarjetas." },
+      franja: { nombre: "Franja", conviene: "Cerrar la página con fuerza, con el color de la marca." },
     },
   },
 };

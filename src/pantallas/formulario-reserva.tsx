@@ -6,6 +6,8 @@ import { CampoTexto } from "@/components/ui/campo-texto";
 import { Formulario } from "@/components/ui/formulario";
 import { Seleccion } from "@/components/ui/seleccion";
 import { useHoy } from "@/lib/fechas";
+import type { Atencion } from "@/components/ui/tipos";
+import { revisarAtencion } from "@/lib/atencion";
 import type { Reserva } from "@/pantallas/lista";
 
 export type DatosReserva = Omit<Reserva, "id">;
@@ -19,11 +21,13 @@ type Props = {
   servicios: string[];
   alGuardar: (datos: DatosReserva) => void | Promise<void>;
   alCancelar?: () => void;
+  /** Lo llena el propio cliente: le habla de "tú" y no muestra el estado. */
+  publico?: { atencion: Atencion[]; detalle?: string };
 };
 
-export function FormularioReserva({ inicial, nombres, servicios, alGuardar, alCancelar }: Props) {
+export function FormularioReserva({ inicial, nombres, servicios, alGuardar, alCancelar, publico }: Props) {
   const hoy = useHoy()?.toString();
-  const [d, setD] = useState<DatosReserva>(inicial ?? { cliente: "", telefono: "", correo: "", detalle: "", fecha: "", hora: "", estado: "pendiente", notas: "" });
+  const [d, setD] = useState<DatosReserva>(inicial ?? { cliente: "", telefono: "", correo: "", detalle: publico?.detalle ?? "", fecha: "", hora: "", estado: "pendiente", notas: "" });
   const [errores, setErrores] = useState<Errores>({});
   // Al corregir un campo, su error desaparece.
   const poner = (parte: Partial<DatosReserva>) => {
@@ -45,19 +49,19 @@ export function FormularioReserva({ inicial, nombres, servicios, alGuardar, alCa
       secciones={[
         {
           id: "cliente",
-          titulo: nombres.cliente,
-          descripcion: "A quién contactar si hay un cambio.",
+          titulo: publico ? "Tus datos" : nombres.cliente,
+          descripcion: publico ? "Para confirmarte o avisarte si hay un cambio." : "A quién contactar si hay un cambio.",
           validar: () =>
             revisar({
-              cliente: d.cliente.trim() ? undefined : `Escribe el nombre del ${cliente}.`,
+              cliente: d.cliente.trim() ? undefined : publico ? "Escribe tu nombre." : `Escribe el nombre del ${cliente}.`,
               telefono: (d.telefono ?? "").replace(/\D/g, "").length >= 6 ? undefined : "Escribe un teléfono de 6 cifras o más.",
               correo: !d.correo || /^\S+@\S+\.\S+$/.test(d.correo) ? undefined : "Escribe un correo válido, como ana@correo.com.",
             }),
           campos: (
             <>
-              <CampoTexto className="col-span-full" etiqueta="Nombre completo" autoComplete="off" value={d.cliente} onChange={(e) => poner({ cliente: e.target.value })} error={errores.cliente} />
-              <CampoTexto etiqueta="Teléfono" type="tel" value={d.telefono ?? ""} onChange={(e) => poner({ telefono: e.target.value })} error={errores.telefono} />
-              <CampoTexto etiqueta="Correo (opcional)" type="email" value={d.correo ?? ""} onChange={(e) => poner({ correo: e.target.value })} error={errores.correo} />
+              <CampoTexto className="col-span-full" etiqueta="Nombre completo" autoComplete={publico ? "name" : "off"} value={d.cliente} onChange={(e) => poner({ cliente: e.target.value })} error={errores.cliente} />
+              <CampoTexto etiqueta="Teléfono" type="tel" autoComplete={publico ? "tel" : "off"} value={d.telefono ?? ""} onChange={(e) => poner({ telefono: e.target.value })} error={errores.telefono} />
+              <CampoTexto etiqueta="Correo (opcional)" type="email" autoComplete={publico ? "email" : "off"} value={d.correo ?? ""} onChange={(e) => poner({ correo: e.target.value })} error={errores.correo} />
             </>
           ),
         },
@@ -69,18 +73,19 @@ export function FormularioReserva({ inicial, nombres, servicios, alGuardar, alCa
               detalle: d.detalle ? undefined : "Elige una opción.",
               fecha: d.fecha ? undefined : "Elige un día.",
               hora: d.hora ? undefined : "Escribe la hora.",
+              ...(publico && d.fecha && d.hora ? revisarAtencion(publico.atencion, d.fecha, d.hora) : {}),
             }),
           campos: (
             <>
               <Seleccion className="col-span-full" etiqueta={nombres.detalle} opciones={servicios.map((s) => ({ valor: s, texto: s }))} value={d.detalle} onChange={(v) => poner({ detalle: v })} error={errores.detalle} />
               <CampoFecha className="col-span-full" etiqueta="Día" min={inicial ? undefined : hoy} value={d.fecha || null} onChange={(f) => poner({ fecha: f ?? "" })} error={errores.fecha} />
               <CampoTexto etiqueta="Hora" type="time" value={d.hora} onChange={(e) => poner({ hora: e.target.value })} error={errores.hora} />
-              <Seleccion
+              {!publico && <Seleccion
                 etiqueta="Estado"
                 opciones={[{ valor: "pendiente", texto: "Pendiente" }, { valor: "confirmada", texto: "Confirmada" }, { valor: "cancelada", texto: "Cancelada" }]}
                 value={d.estado}
                 onChange={(v) => poner({ estado: v as Reserva["estado"] })}
-              />
+              />}
             </>
           ),
         },

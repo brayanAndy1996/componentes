@@ -51,12 +51,14 @@ const COLORES = {
 const CON_TONO = "[--primario:var(--tono)] [--primario-texto:var(--tono)] [--sobre-primario:var(--superficie)] [--campo:color-mix(in_oklab,var(--tono)_13%,var(--superficie))]";
 
 /* El título, la ayuda y el error que rodean a las opciones. */
-export function MarcoGrupo({ marco, etiqueta, etiquetaOculta, ayuda, error, required, color = "primario", className, children }: Omit<GrupoCasillasProps, "opciones"> & { marco: RefObject<HTMLDivElement | null>; children: ReactNode }) {
+export function MarcoGrupo({ rol = "group", marco, etiqueta, etiquetaOculta, ayuda, error, required, color = "primario", className, children }: Pick<GrupoCasillasProps, "etiqueta" | "etiquetaOculta" | "ayuda" | "error" | "required" | "color" | "className"> & { rol?: "group" | "radiogroup"; marco: RefObject<HTMLDivElement | null>; children: ReactNode }) {
   const id = useId();
   return (
     <div
       ref={marco}
-      role="group"
+      role={rol}
+      aria-required={rol === "radiogroup" && required ? true : undefined}
+      aria-invalid={rol === "radiogroup" && error ? true : undefined}
       aria-labelledby={`${id}-titulo`}
       aria-describedby={cx(ayuda && `${id}-ayuda`, error && `${id}-error`) || undefined}
       className={cx("flex min-w-0 flex-col gap-2 font-texto text-texto", COLORES[color], color !== "primario" && CON_TONO, className)}

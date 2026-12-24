@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Enlace } from "@/components/ui/base-boton";
 import { Boton } from "@/components/ui/boton";
-import { CampoTexto } from "@/components/ui/campo-texto";
+import { CampoBusqueda } from "@/components/ui/campo-busqueda";
 import { Dialogo } from "@/components/ui/dialogo";
 import { Filtros } from "@/components/ui/filtros";
 import { Icono } from "@/components/ui/iconos";
@@ -96,7 +96,7 @@ export function PantallaClientes({ titulo = "Clientes", marca, clientes, grupo, 
       </div>
 
       <section aria-label="Filtros" className="flex flex-wrap items-end gap-4">
-        <CampoTexto etiqueta="Buscar" type="search" autoComplete="off" placeholder="Nombre o teléfono" icono={<Icono de="buscar" />} value={texto} onChange={(e) => setTexto(e.target.value)} className="flex-[2_1_16rem]" />
+        <CampoBusqueda etiqueta="Buscar" placeholder="Nombre o teléfono" value={texto} onChange={setTexto} className="flex-[2_1_16rem]" />
         <Seleccion etiqueta={grupo.nombre} value={delGrupo} onChange={setDelGrupo} opciones={[{ valor: "todos", texto: "Todos" }, ...grupo.opciones.map((o) => ({ valor: o, texto: o }))]} className="flex-[1_1_12rem]" />
         <Filtros
           etiqueta="Cuenta"

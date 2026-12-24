@@ -13,7 +13,7 @@ import { Icono } from "@/components/ui/iconos";
 import { ContenidoDialogo } from "@/components/ui/partes-dialogo";
 import { Ranking } from "@/components/ui/ranking";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CajaProps, CalendarioProps, CampoBusquedaProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, HorarioProps, MenuProps, PerfilProps, PestanasProps, PortadaProps, PreciosProps, ResumenProps, ServiciosProps, TablaProps, VisitaProps } from "@/components/ui/tipos";
+import type { BotonProps, CajaProps, CalendarioProps, CampoBusquedaProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, GrupoOpcionesProps, HorarioProps, MenuProps, PerfilProps, PestanasProps, PortadaProps, PreciosProps, ResumenProps, ServiciosProps, TablaProps, VisitaProps } from "@/components/ui/tipos";
 import { CLASES as DIALOGO_CENTRADO } from "@/disenos/dialogo/centrado";
 import { CLASES as DIALOGO_INFERIOR } from "@/disenos/dialogo/inferior";
 import { CLASES as DIALOGO_LATERAL } from "@/disenos/dialogo/lateral";
@@ -169,6 +169,45 @@ function DemoGrupoCasillas({ diseno, breve }: Demo) {
       </form>
       <form onSubmit={(e) => e.preventDefault()}>
         <GrupoCasillas etiqueta="Canales activos" ayuda="Por dónde te podemos escribir." color="exito" defaultValue={["correo"]} opciones={AVISOS.map(({ valor, texto }) => ({ valor, texto }))} />
+      </form>
+    </div>
+  );
+}
+
+const PLANES = [
+  { valor: "basico", texto: "Plan básico", ayuda: "4 clases al mes", icono: <Icono de="olas" /> },
+  { valor: "frecuente", texto: "Plan frecuente", ayuda: "8 clases al mes", icono: <Icono de="nadar" /> },
+  { valor: "libre", texto: "Plan libre", ayuda: "Clases sin límite", icono: <Icono de="trofeo" /> },
+];
+
+function DemoGrupoOpciones({ diseno, breve }: Demo) {
+  const GrupoOpciones = COMPONENTES["grupo-opciones"][diseno as keyof (typeof COMPONENTES)["grupo-opciones"]] as ComponentType<GrupoOpcionesProps>;
+  const [plan, setPlan] = useState("basico");
+  const [entrega, setEntrega] = useState("");
+  const [enviado, setEnviado] = useState(false);
+  if (breve) return <GrupoOpciones etiqueta="Elige tu plan" opciones={PLANES.slice(0, 2)} defaultValue="basico" className="w-full max-w-60" />;
+  return (
+    <div className="flex w-full max-w-lg flex-col gap-9">
+      <div className="flex flex-col gap-3">
+        <GrupoOpciones etiqueta="Elige tu plan" ayuda="Puedes cambiarlo cuando quieras." opciones={PLANES} value={plan} onChange={setPlan} />
+        <p aria-live="polite" className="text-sm text-texto-suave">Elegido: {PLANES.find((p) => p.valor === plan)?.texto}</p>
+      </div>
+      <form onSubmit={(e) => e.preventDefault()}>
+        <GrupoOpciones horizontal etiqueta="Turno" name="turno" defaultValue="tarde" opciones={[{ valor: "manana", texto: "Mañana", ayuda: "7 a 12", icono: <Icono de="sol" /> }, { valor: "tarde", texto: "Tarde", ayuda: "2 a 6", icono: <Icono de="reloj" /> }, { valor: "noche", texto: "Noche", ayuda: "6 a 9", icono: <Icono de="luna" /> }]} />
+      </form>
+      <GrupoOpciones horizontal etiqueta="Envío" defaultValue="rapido" opciones={[{ valor: "normal", texto: "Normal", ayuda: "3 a 5 días", precio: "S/ 8" }, { valor: "rapido", texto: "Rápido", ayuda: "Mañana", precio: "S/ 15" }, { valor: "hoy", texto: "Hoy", ayuda: "En 2 horas", precio: "S/ 25" }]} />
+      <form noValidate onSubmit={(e) => { e.preventDefault(); setEnviado(true); }} className="flex flex-col items-start gap-4">
+        <GrupoOpciones
+          etiqueta="Entrega"
+          name="entrega"
+          required
+          value={entrega}
+          onChange={setEntrega}
+          error={enviado && !entrega && "Elige cómo lo entregamos."}
+          opciones={[{ valor: "local", texto: "Recojo en el local", icono: <Icono de="tienda" /> }, { valor: "domicilio", texto: "A domicilio", icono: <Icono de="moto" /> }, { valor: "agencia", texto: "Por agencia", ayuda: "No disponible en tu zona.", icono: <Icono de="camion" />, disabled: true }]}
+          className="w-full"
+        />
+        <BotonElegido type="submit">Guardar</BotonElegido>
       </form>
     </div>
   );
@@ -434,7 +473,7 @@ function DemoVisita({ diseno }: Demo) {
   return <div className="w-full"><Visita {...visita} /></div>;
 }
 
-export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, calendario: DemoCalendario, "campo-busqueda": DemoBusqueda, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja, pestanas: DemoPestanas, perfil: DemoPerfil, portada: DemoPortada, servicios: DemoServicios, precios: DemoPrecios, visita: DemoVisita };
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, calendario: DemoCalendario, "campo-busqueda": DemoBusqueda, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, "grupo-opciones": DemoGrupoOpciones, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja, pestanas: DemoPestanas, perfil: DemoPerfil, portada: DemoPortada, servicios: DemoServicios, precios: DemoPrecios, visita: DemoVisita };
 
 /* Los que ocupan todo el ancho de la página. Sus miniaturas se dibujan a
    tamaño de PC y se encogen. */

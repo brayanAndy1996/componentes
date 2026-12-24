@@ -23,6 +23,10 @@ import * as casillaFicha from "@/disenos/casilla/ficha";
 import * as casillaTarjeta from "@/disenos/casilla/tarjeta";
 import * as grupoLista from "@/disenos/grupo-casillas/lista";
 import * as grupoTarjetas from "@/disenos/grupo-casillas/tarjetas";
+import * as opcionesFichas from "@/disenos/grupo-opciones/fichas";
+import * as opcionesLista from "@/disenos/grupo-opciones/lista";
+import * as opcionesPanel from "@/disenos/grupo-opciones/panel";
+import * as opcionesTarjetas from "@/disenos/grupo-opciones/tarjetas";
 import * as dialogoCentrado from "@/disenos/dialogo/centrado";
 import * as dialogoInferior from "@/disenos/dialogo/inferior";
 import * as dialogoLateral from "@/disenos/dialogo/lateral";
@@ -70,6 +74,7 @@ export const COMPONENTES = {
   "campo-busqueda": { clasica: busquedaClasica.CampoBusqueda, pildora: busquedaPildora.CampoBusqueda, "con-boton": busquedaConBoton.CampoBusqueda },
   casilla: { amplia: casillaAmplia.Casilla, compacta: casillaCompacta.Casilla, tarjeta: casillaTarjeta.Casilla, ficha: casillaFicha.Casilla },
   "grupo-casillas": { lista: grupoLista.GrupoCasillas, tarjetas: grupoTarjetas.GrupoCasillas },
+  "grupo-opciones": { lista: opcionesLista.GrupoOpciones, panel: opcionesPanel.GrupoOpciones, tarjetas: opcionesTarjetas.GrupoOpciones, fichas: opcionesFichas.GrupoOpciones },
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
   horario: { calendario: horarioCalendario.Horario, tablero: horarioTablero.Horario, agenda: horarioAgenda.Horario },
   menu: { lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu },
@@ -146,6 +151,17 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
     disenos: {
       lista: { nombre: "Lista", conviene: "Formularios y permisos. Ocupa poco y usa la casilla que elegiste para el estilo." },
       tarjetas: { nombre: "Tarjetas", conviene: "Pocas opciones que necesitan ícono y explicación: avisos, servicios, planes." },
+    },
+  },
+  "grupo-opciones": {
+    nombre: "Grupo de opciones",
+    grupo: "Campos",
+    resumen: "Para elegir una sola opción, con todas a la vista.",
+    disenos: {
+      lista: { nombre: "Lista", conviene: "Dentro de formularios. Sin marco, se acomoda junto a los demás campos." },
+      panel: { nombre: "Panel", conviene: "Una decisión que va sola en la página: el plan, la sede, la forma de entrega." },
+      tarjetas: { nombre: "Tarjetas", conviene: "Pocas opciones que se reconocen por su ícono: turnos, entrega, medios de pago." },
+      fichas: { nombre: "Fichas", conviene: "Comparar lado a lado: envíos con su precio, tarjetas guardadas, planes." },
     },
   },
   tabla: {

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { CampoTexto } from "@/components/ui/campo-texto";
 import { Dialogo } from "@/components/ui/dialogo";
 import { Formulario } from "@/components/ui/formulario";
-import { Seleccion } from "@/components/ui/seleccion";
+import { GrupoOpciones } from "@/components/ui/grupo-opciones";
 import type { MedioPago } from "@/components/ui/tipos";
 import { aMonto, dinero, redondear } from "@/lib/dinero";
 import type { Cliente } from "@/pantallas/clientes";
@@ -67,7 +67,7 @@ function Campos({ debe, medios, alCancelar, alGuardar }: { debe: number; medios:
           campos: (
             <>
               <CampoTexto className="col-span-full" etiqueta="Monto" inputMode="decimal" autoComplete="off" value={texto} onChange={(e) => { setTexto(e.target.value); setErrorMonto(undefined); }} error={errorMonto} ayuda={queda === null || queda < 0 ? undefined : queda === 0 ? "Con este pago queda al día." : `Después de este pago deberá ${dinero(queda)}.`} />
-              <Seleccion className="col-span-full" etiqueta="Medio de pago" value={medio} onChange={setMedio} opciones={medios.map((m) => ({ valor: m.id, texto: m.nombre }))} />
+              <GrupoOpciones horizontal className="col-span-full" etiqueta="Medio de pago" value={medio} onChange={setMedio} opciones={medios.map((m) => ({ valor: m.id, texto: m.nombre, icono: m.icono }))} />
             </>
           ),
         },

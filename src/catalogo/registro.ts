@@ -71,6 +71,7 @@ import * as menuInferior from "@/disenos/menu/inferior";
 import * as menuLateral from "@/disenos/menu/lateral";
 import * as menuMuesca from "@/disenos/menu/muesca";
 import * as menuPersonal from "@/disenos/menu/personal";
+import * as menuRelieve from "@/disenos/menu/relieve";
 import * as menuSobrio from "@/disenos/menu/sobrio";
 import * as menuSolapa from "@/disenos/menu/solapa";
 import * as menuSuperior from "@/disenos/menu/superior";
@@ -91,7 +92,7 @@ export const COMPONENTES = {
   "grupo-opciones": { lista: opcionesLista.GrupoOpciones, panel: opcionesPanel.GrupoOpciones, tarjetas: opcionesTarjetas.GrupoOpciones, fichas: opcionesFichas.GrupoOpciones },
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
   horario: { calendario: horarioCalendario.Horario, tablero: horarioTablero.Horario, agenda: horarioAgenda.Horario },
-  menu: { completo: menuCompleto.Menu, lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu, solapa: menuSolapa.Menu, sobrio: menuSobrio.Menu, muesca: menuMuesca.Menu, personal: menuPersonal.Menu, degradado: menuDegradado.Menu, curva: menuCurva.Menu },
+  menu: { completo: menuCompleto.Menu, lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu, solapa: menuSolapa.Menu, sobrio: menuSobrio.Menu, muesca: menuMuesca.Menu, personal: menuPersonal.Menu, degradado: menuDegradado.Menu, curva: menuCurva.Menu, relieve: menuRelieve.Menu },
   dialogo: { centrado: dialogoCentrado.Dialogo, lateral: dialogoLateral.Dialogo, inferior: dialogoInferior.Dialogo },
   formulario: { sencillo: formularioSencillo.Formulario, secciones: formularioSecciones.Formulario, pasos: formularioPasos.Formulario },
   resumen: { tarjetas: resumenTarjetas.Resumen, franja: resumenFranja.Resumen, destacado: resumenDestacado.Resumen },
@@ -222,6 +223,7 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       personal: { nombre: "Personal", conviene: "Portales donde cada quien entra a lo suyo: alumnos, socios, pacientes." },
       degradado: { nombre: "Degradado", conviene: "Marcas frescas y cercanas. El color baja desde arriba y se aclara." },
       curva: { nombre: "Curva", conviene: "Pocas secciones y mucho espacio para la página. Empieza solo con íconos." },
+      relieve: { nombre: "Relieve", conviene: "Paneles de consulta, suaves a la vista. Cada sección muestra sus páginas abiertas." },
     },
   },
   dialogo: {

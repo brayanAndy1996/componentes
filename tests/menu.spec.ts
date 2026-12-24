@@ -138,16 +138,18 @@ test("completo: el buscador lleva al cliente y las notificaciones a lo pendiente
   await expect(page.getByRole("heading", { name: "Aprende a nadar sin apuro" })).toBeVisible();
 });
 
-for (const diseno of ["Completo", "Lateral", "Superior", "Solapa", "Sobrio", "Muesca", "Personal", "Degradado", "Curva"]) {
+for (const diseno of ["Completo", "Lateral", "Superior", "Solapa", "Sobrio", "Muesca", "Personal", "Degradado", "Curva", "Relieve"]) {
   test(`${diseno}: una sección con páginas adentro se abre y se cierra`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await conBorrador(page, estilo("base"));
     await page.goto("/componentes/menu");
     const muestra = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("heading", { name: diseno, exact: true }) }).first();
     const ajustes = muestra.getByRole("button", { name: "Ajustes" });
-    await expect(ajustes).toHaveAttribute("aria-expanded", "false");
-    await ajustes.click();
-    await expect(ajustes).toHaveAttribute("aria-expanded", "true");
+    if (diseno !== "Relieve") {
+      await expect(ajustes).toHaveAttribute("aria-expanded", "false");
+      await ajustes.click();
+    }
+    await expect(ajustes).toHaveAttribute("aria-expanded", "true"); // en Relieve empieza abierta
     const equipo = (diseno === "Superior" ? page.getByRole("dialog", { name: "Ajustes" }) : muestra).getByRole("link", { name: "Equipo" });
     await expect(equipo).toBeVisible();
     if (diseno === "Superior") await page.keyboard.press("Escape");

@@ -277,7 +277,7 @@ function DemoMenu({ diseno }: Demo) {
   const [activo, setActivo] = useState("lista");
   return (
     <div
-      className={cx("borde w-full overflow-clip rounded-[16px]", diseno === "personal" ? "[--alto-menu:55rem]" : "[--alto-menu:42rem]")}
+      className={cx("borde w-full overflow-clip rounded-[16px]", diseno === "personal" || diseno === "relieve" ? "[--alto-menu:55rem]" : "[--alto-menu:42rem]")}
       onClickCapture={(e) => {
         const direccion = (e.target as Element).closest("a")?.getAttribute("href");
         if (!direccion) return;

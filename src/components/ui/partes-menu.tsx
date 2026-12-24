@@ -42,6 +42,12 @@ export type ClasesEnlaces = {
   hija?: string;
   /** La primera de las que van aparte. */
   aparte?: string;
+  /** La lista de páginas de adentro. Sin este valor, lleva una línea a la izquierda. */
+  hijas?: string;
+  /** Las secciones empiezan abiertas. */
+  abiertas?: boolean;
+  /** La elegida lleva una flecha al final. */
+  flecha?: boolean;
 };
 const SUAVE: ClasesEnlaces = { enlace: "text-texto-suave hover:text-texto aria-[current=page]:bg-primario-suave aria-[current=page]:text-primario-texto" };
 /** La elegida, llena con el color de la marca. */
@@ -63,7 +69,9 @@ type Enlaces = {
 export function EnlacesVerticales({ items, activo, alIr, plegado = false, alDesplegar, clases = SUAVE }: Enlaces) {
   const id = useId();
   const [cambiadas, setCambiadas] = useState<Record<string, boolean>>({});
-  const fila = cx("foco relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-control text-left text-[0.9375rem] font-medium hover:bg-superficie-2 aria-[current=page]:font-semibold", clases.enlace, plegado ? "justify-center" : "px-3");
+  const fila = cx("group/enlace foco relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-control text-left text-[0.9375rem] font-medium hover:bg-superficie-2 aria-[current=page]:font-semibold", clases.enlace, plegado ? "justify-center" : "px-3");
+
+  const flecha = clases.flecha && !plegado && <Icono de="derecha" className="hidden size-4.5 shrink-0 group-aria-[current=page]/enlace:block" />;
 
   return (
     <ul className="flex min-h-full flex-col gap-1">
@@ -74,6 +82,7 @@ export function EnlacesVerticales({ items, activo, alIr, plegado = false, alDesp
             <span className="grid shrink-0 place-items-center [&_svg]:size-5.5">{i.icono}</span>
             <span className={plegado ? "sr-only" : "min-w-0 flex-1 truncate"}>{i.texto}</span>
             <Avisos cuantos={i.avisos} className={plegado ? "absolute top-0.5 right-1.5" : undefined} />
+            {flecha}
           </>
         );
         const titulo = plegado ? i.texto : undefined;
@@ -81,7 +90,7 @@ export function EnlacesVerticales({ items, activo, alIr, plegado = false, alDesp
           return <li key={i.id} className={separada}><Link href={i.href} title={titulo} onClick={alIr} aria-current={i.id === activo ? "page" : undefined} className={fila}>{contenido}</Link></li>;
         }
         const contiene = i.hijos.some((h) => h.id === activo);
-        const abierta = !plegado && (cambiadas[i.id] ?? contiene);
+        const abierta = !plegado && (cambiadas[i.id] ?? (contiene || !!clases.abiertas));
         return (
           <li key={i.id} className={separada}>
             <button
@@ -99,12 +108,13 @@ export function EnlacesVerticales({ items, activo, alIr, plegado = false, alDesp
               {!plegado && <Icono de="abajo" className={cx("size-4.5 transition-transform duration-200 motion-reduce:transition-none", abierta && "rotate-180")} />}
             </button>
             <div id={`${id}-${n}`} className={cx("grid transition-[grid-template-rows,visibility] duration-200 motion-reduce:transition-none", abierta ? "grid-rows-[1fr]" : "invisible grid-rows-[0fr]")}>
-              <ul className="ml-5.5 flex min-h-0 flex-col gap-0.5 overflow-hidden border-l-2 border-superficie-2 pl-2">
+              <ul className={cx("flex min-h-0 flex-col gap-0.5 overflow-hidden", clases.hijas ?? "ml-5.5 border-l-2 border-superficie-2 pl-2")}>
                 {i.hijos.map((h) => (
                   <li key={h.id} className="first:pt-1 last:pb-1">
-                    <Link href={h.href} onClick={alIr} aria-current={h.id === activo ? "page" : undefined} className={cx("foco flex min-h-9.5 items-center justify-between gap-3 rounded-control px-3 text-[0.9375rem] hover:bg-superficie-2 focus-visible:-outline-offset-2 aria-[current=page]:font-semibold", clases.hija ?? clases.enlace)}>
+                    <Link href={h.href} onClick={alIr} aria-current={h.id === activo ? "page" : undefined} className={cx("group/enlace foco flex min-h-9.5 items-center justify-between gap-3 rounded-control px-3 text-[0.9375rem] hover:bg-superficie-2 focus-visible:-outline-offset-2 aria-[current=page]:font-semibold", clases.hija ?? clases.enlace)}>
                       <span className="min-w-0 truncate">{h.texto}</span>
                       {h.extra}
+                      {flecha}
                     </Link>
                   </li>
                 ))}

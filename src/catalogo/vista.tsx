@@ -5,8 +5,13 @@ import { useHoy } from "@/lib/fechas";
 import { PantallaAcceso } from "@/pantallas/acceso";
 import type { Venta } from "@/components/ui/tipos";
 import { redondear } from "@/lib/dinero";
+import { mismoTelefono } from "@/lib/contacto";
 import { PantallaCaja } from "@/pantallas/caja";
+import { type Movimiento, PantallaCliente } from "@/pantallas/cliente";
+import { type Cliente, PantallaClientes } from "@/pantallas/clientes";
 import { EJEMPLOS, reservasDeEjemplo, turnosDeEjemplo } from "@/pantallas/datos-ejemplo";
+import { clientesDeEjemplo, MUESTRAS } from "@/pantallas/ejemplos-clientes";
+import type { DatosReserva } from "@/pantallas/formulario-reserva";
 import { MEDIOS, periodosDeEjemplo, PRODUCTOS, ultimasDeEjemplo } from "@/pantallas/ejemplos-ventas";
 import { PantallaFormulario } from "@/pantallas/formulario";
 import { PantallaHorario, type TurnoDeGrupo } from "@/pantallas/horario";
@@ -19,7 +24,7 @@ import { PantallaPanel, type VentaReciente } from "@/pantallas/panel";
 import { type Estilo, validarEstilo, variablesDe } from "@/temas/estilo";
 
 export type Modo = "claro" | "oscuro";
-export const PANTALLAS = { publica: "Página pública", acceso: "Acceso", panel: "Panel", caja: "Caja", lista: "Lista con filtros", horario: "Horario", formulario: "Formulario" } as const;
+export const PANTALLAS = { publica: "Página pública", acceso: "Acceso", panel: "Panel", caja: "Caja", lista: "Lista con filtros", clientes: "Clientes", cliente: "Ficha de cliente", horario: "Horario", formulario: "Formulario" } as const;
 export type PantallaId = keyof typeof PANTALLAS;
 export type Pedido = { pantalla: PantallaId; estilo: Estilo; modo: Modo };
 
@@ -70,6 +75,7 @@ export function Vista() {
   const { pantalla, estilo } = pedido;
   const irA = (destino: PantallaId) => {
     setPedido({ ...pedido, pantalla: destino });
+    scrollTo(0, 0);
     if (window.parent !== window) window.parent.postMessage({ irA: destino } satisfies IrA, location.origin);
   };
   return (
@@ -88,6 +94,24 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Pantalla
   const { marca, usuario, nombres, servicios, textos, filas, clases } = EJEMPLOS[estilo.negocio];
   const reservas = useGuardados<Reserva>(useMemo(() => (hoy ? reservasDeEjemplo(filas, hoy) : []), [filas, hoy]));
   const turnos = useGuardados<TurnoDeGrupo>(useMemo(() => (hoy ? turnosDeEjemplo(clases, hoy) : []), [clases, hoy]));
+
+
+  const muestra = useMemo(() => (hoy ? clientesDeEjemplo(estilo.negocio, hoy) : { clientes: [], movimientos: [], visitas: [] }), [estilo.negocio, hoy]);
+  const registrados = useGuardados<Omit<Cliente, "debe">>(muestra.clientes);
+  const [pagos, setPagos] = useState<(Movimiento & { cliente: string })[]>([]);
+  const movimientos = [...muestra.movimientos, ...pagos];
+  const [clienteId, setClienteId] = useState("cliente-3");
+  const clientes: Cliente[] = registrados.lista.map((c) => ({ ...c, debe: redondear(movimientos.reduce((s, m) => s + (m.cliente === c.id ? m.monto : 0), 0)) }));
+  const cliente = clientes.find((c) => c.id === clienteId) ?? clientes[0];
+  // Si le cambian el número, sus reservas de antes siguen siendo suyas.
+  const telefonos = [cliente?.telefono, muestra.clientes.find((c) => c.id === cliente?.id)?.telefono].filter((t) => t !== undefined);
+  const pagar = (id: string, { monto, medio }: { monto: number; medio: string }) =>
+    setPagos((p) => [...p, { id: `pago-${p.length + 1}`, cliente: id, fecha: hoy!.toString(), concepto: `Pago con ${MEDIOS.find((m) => m.id === medio)?.nombre.toLowerCase()}`, monto: -monto }]);
+  /** Quien reserva por la página pública queda registrado como cliente. */
+  const reservarEnLinea = (d: DatosReserva) => {
+    reservas.guardar(d);
+    if (!clientes.some((c) => mismoTelefono(c.telefono, d.telefono ?? ""))) registrados.guardar({ nombre: d.cliente, telefono: d.telefono ?? "", correo: d.correo, desde: hoy!.toString() });
+  };
 
   const [ventas, setVentas] = useState<(Venta & VentaReciente)[]>([]);
   const cobrar = (v: Venta) => {
@@ -113,6 +137,12 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Pantalla
       e.preventDefault();
       return irA("acceso");
     }
+    const ficha = direccion?.match(/\/clientes\/([\w-]+)$/)?.[1];
+    if (ficha) {
+      e.preventDefault();
+      setClienteId(ficha);
+      return irA("cliente");
+    }
     const seccion = SECCIONES.find((s) => direccion?.endsWith(s.href));
     if (!seccion) return;
     e.preventDefault();
@@ -124,13 +154,13 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Pantalla
     const Dibujo = DIBUJOS[estilo.negocio];
     return (
       <div onClickCapture={alTocar}>
-        <PantallaPublica marca={marca} imagen={<Dibujo />} negocio={PUBLICOS[estilo.negocio]} nombres={nombres} opciones={servicios} ingreso={INGRESO} alReservar={(datos) => reservas.guardar(datos)} />
+        <PantallaPublica marca={marca} imagen={<Dibujo />} negocio={PUBLICOS[estilo.negocio]} nombres={nombres} opciones={servicios} ingreso={INGRESO} alReservar={reservarEnLinea} />
       </div>
     );
   }
   return (
     <div onClickCapture={alTocar}>
-      <Marco marca={marca} activo={pantalla === "formulario" ? "lista" : pantalla} usuario={usuario} alSalir={() => irA("acceso")}>
+      <Marco marca={marca} activo={{ formulario: "lista", cliente: "clientes" }[pantalla as "cliente"] ?? pantalla} usuario={usuario} alSalir={() => irA("acceso")}>
         {pantalla === "panel" && hoy && (
           <PantallaPanel periodos={periodosDeEjemplo(estilo.negocio, hoy, ventas.map((v) => v.total))} ultimas={[...ventas, ...ultimasDeEjemplo(estilo.negocio)]} alAbrirCaja={() => irA("caja")} />
         )}
@@ -144,6 +174,26 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Pantalla
         )}
         {pantalla === "lista" && (
           <PantallaLista nombres={nombres} servicios={servicios} reservas={reservas.lista} alGuardar={reservas.guardar} alCambiarEstado={(ids, estado) => ids.forEach((id) => reservas.guardar({ estado }, id))} />
+        )}
+        {pantalla === "clientes" && (
+          <PantallaClientes marca={marca} clientes={clientes} grupo={MUESTRAS[estilo.negocio].grupo} medios={MEDIOS} alPagar={pagar} alGuardar={(datos) => registrados.guardar({ ...datos, desde: hoy!.toString() })} />
+        )}
+        {pantalla === "cliente" && cliente && (
+          <PantallaCliente
+            key={cliente.id}
+            marca={marca}
+            cliente={cliente}
+            reservas={[...reservas.lista, ...muestra.visitas].filter((r) => telefonos.some((t) => mismoTelefono(r.telefono ?? "", t)))}
+            movimientos={movimientos.filter((m) => m.cliente === cliente.id)}
+            grupo={MUESTRAS[estilo.negocio].grupo}
+            existentes={clientes}
+            medios={MEDIOS}
+            nombres={nombres}
+            servicios={servicios}
+            alGuardar={(datos) => registrados.guardar(datos, cliente.id)}
+            alReservar={(datos) => reservas.guardar(datos)}
+            alPagar={pagar}
+          />
         )}
         {pantalla === "horario" && (
           <PantallaHorario textos={textos} turnos={turnos.lista} alGuardar={(datos, id) => turnos.guardar({ ...datos, color: turnos.lista.find((t) => t.grupo === datos.grupo)?.color }, id)} />

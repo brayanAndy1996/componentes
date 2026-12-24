@@ -8,6 +8,7 @@
   "disenos": {
     "boton": "bloque",
     "campo-fecha": "tira",
+    "campo-busqueda": "clasica",
     "casilla": "compacta",
     "grupo-casillas": "lista",
     "grupo-opciones": "panel",
@@ -22,7 +23,9 @@
     "portada": "cartel",
     "servicios": "carta",
     "precios": "filas",
-    "visita": "franja"
+    "visita": "franja",
+    "pestanas": "carpeta",
+    "perfil": "cabecera"
   },
   "negocio": "restaurante"
 }

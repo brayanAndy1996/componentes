@@ -71,6 +71,3 @@ export function agruparAtencion(atencion: Atencion[]): { desde: number; hasta: n
   });
   return grupos.map((g) => ({ ...g, dias: g.desde === g.hasta ? DIAS[g.desde] : `${DIAS[g.desde]} ${g.hasta - g.desde === 1 ? "y" : "a"} ${DIAS[g.hasta].toLowerCase()}` }));
 }
-
-export const enlaceTelefono = (numero: string) => `tel:${numero.replace(/[^\d+]/g, "")}`;
-export const enlaceWhatsapp = (numero: string, mensaje = "Hola, quisiera hacer una consulta.") => `https://wa.me/${numero.replace(/\D/g, "")}?text=${encodeURIComponent(mensaje)}`;

@@ -4,7 +4,8 @@ import { Enlace } from "@/components/ui/base-boton";
 import { Icono } from "@/components/ui/iconos";
 import { AbiertoAhora, Seccion } from "@/components/ui/partes-publicas";
 import type { VisitaProps } from "@/components/ui/tipos";
-import { agruparAtencion, enlaceTelefono, enlaceWhatsapp, useMinutoDeLaSemana } from "@/lib/atencion";
+import { agruparAtencion, useMinutoDeLaSemana } from "@/lib/atencion";
+import { enlaceTelefono, enlaceWhatsapp } from "@/lib/contacto";
 import { cx } from "@/lib/cx";
 
 /* Ficha: cómo llegar y cómo escribir a un lado, y los horarios al otro. */

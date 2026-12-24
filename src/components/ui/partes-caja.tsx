@@ -3,8 +3,10 @@ import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { BarraFlotante } from "@/components/ui/barra-flotante";
 import { Boton } from "@/components/ui/boton";
 import { claseEtiqueta } from "@/components/ui/campo";
+import { CampoBusqueda } from "@/components/ui/campo-busqueda";
 import { CampoTexto } from "@/components/ui/campo-texto";
 import { Dialogo } from "@/components/ui/dialogo";
+import { Filtros } from "@/components/ui/filtros";
 import { Icono } from "@/components/ui/iconos";
 import type { Producto } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
@@ -15,15 +17,12 @@ type ConCaja = { caja: EstadoCaja; className?: string };
 
 export function Buscador({ caja, className, placeholder = "Buscar producto o código" }: ConCaja & { placeholder?: string }) {
   return (
-    <CampoTexto
+    <CampoBusqueda
       etiqueta="Buscar producto"
       etiquetaOculta
-      type="search"
-      autoComplete="off"
       placeholder={placeholder}
-      icono={<Icono de="buscar" />}
       value={caja.texto}
-      onChange={(e) => caja.setTexto(e.target.value)}
+      onChange={caja.setTexto}
       onKeyDown={(e) => {
         if (e.key !== "Enter") return;
         e.preventDefault();
@@ -36,15 +35,7 @@ export function Buscador({ caja, className, placeholder = "Buscar producto o có
 
 export function Categorias({ caja, className }: ConCaja) {
   if (caja.categorias.length < 2) return null;
-  return (
-    <div role="group" aria-label="Categorías" className={cx("flex gap-2 overflow-x-auto p-1", className)}>
-      {[null, ...caja.categorias].map((c) => (
-        <button key={c ?? ""} type="button" aria-pressed={caja.categoria === c} onClick={() => caja.setCategoria(c)} className="borde foco h-10 shrink-0 cursor-pointer rounded-pastilla bg-superficie px-4 text-sm font-semibold text-texto hover:border-primario-texto aria-pressed:border-texto aria-pressed:bg-texto aria-pressed:text-fondo">
-          {c ?? "Todo"}
-        </button>
-      ))}
-    </div>
-  );
+  return <Filtros etiqueta="Categorías" className={className} valor={caja.categoria ?? ""} onChange={(c) => caja.setCategoria(c || null)} opciones={["", ...caja.categorias].map((c) => ({ id: c, texto: c || "Todo" }))} />;
 }
 
 /** "Agotado" o "Quedan 3", cuando conviene avisar. */

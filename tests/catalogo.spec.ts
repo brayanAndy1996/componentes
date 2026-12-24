@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { conBorrador, desborde, estilo } from "./util.ts";
 
-const RUTAS = ["/", "/componentes/boton", "/componentes/campo-fecha", "/componentes/tabla", "/componentes/horario", "/componentes/menu", "/componentes/dialogo", "/componentes/formulario", "/componentes/resumen", "/componentes/grafico", "/componentes/caja", "/componentes/ranking", "/componentes/portada", "/componentes/servicios", "/componentes/precios", "/componentes/visita", "/componentes/campo-texto", "/componentes/estado", "/armar"];
+const RUTAS = ["/", "/componentes/boton", "/componentes/campo-fecha", "/componentes/tabla", "/componentes/horario", "/componentes/menu", "/componentes/dialogo", "/componentes/formulario", "/componentes/resumen", "/componentes/grafico", "/componentes/caja", "/componentes/ranking", "/componentes/portada", "/componentes/servicios", "/componentes/precios", "/componentes/visita", "/componentes/pestanas", "/componentes/perfil", "/componentes/filtros", "/componentes/historial", "/componentes/campo-texto", "/componentes/estado", "/armar"];
 
 for (const [id, modo] of [["base", "claro"], ["mercado", "oscuro"]] as const) {
   for (const ruta of RUTAS) {

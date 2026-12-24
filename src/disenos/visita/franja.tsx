@@ -3,7 +3,8 @@ import { Enlace } from "@/components/ui/base-boton";
 import { Icono } from "@/components/ui/iconos";
 import { AbiertoAhora, INVERTIDO, SOBRE_PRIMARIO } from "@/components/ui/partes-publicas";
 import type { VisitaProps } from "@/components/ui/tipos";
-import { agruparAtencion, enlaceTelefono, enlaceWhatsapp } from "@/lib/atencion";
+import { agruparAtencion } from "@/lib/atencion";
+import { enlaceTelefono, enlaceWhatsapp } from "@/lib/contacto";
 import { cx } from "@/lib/cx";
 
 /* Franja: todo en una banda del color de la marca, de lado a lado. */

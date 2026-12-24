@@ -13,7 +13,7 @@ export function Caja(props: CajaProps) {
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <Buscador caja={caja} />
-          <Categorias caja={caja} className="-mx-1" />
+          <Categorias caja={caja} />
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
             {caja.encontrados.map((p) => {
               const n = caja.cantidadDe(p.id);

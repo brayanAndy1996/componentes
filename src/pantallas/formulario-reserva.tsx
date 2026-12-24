@@ -21,13 +21,15 @@ type Props = {
   servicios: string[];
   alGuardar: (datos: DatosReserva) => void | Promise<void>;
   alCancelar?: () => void;
+  /** Para reservar a nombre de alguien ya registrado: sus datos vienen puestos. */
+  cliente?: { nombre: string; telefono: string; correo?: string };
   /** Lo llena el propio cliente: le habla de "tú" y no muestra el estado. */
   publico?: { atencion: Atencion[]; detalle?: string };
 };
 
-export function FormularioReserva({ inicial, nombres, servicios, alGuardar, alCancelar, publico }: Props) {
+export function FormularioReserva({ inicial, nombres, servicios, alGuardar, alCancelar, cliente: conocido, publico }: Props) {
   const hoy = useHoy()?.toString();
-  const [d, setD] = useState<DatosReserva>(inicial ?? { cliente: "", telefono: "", correo: "", detalle: publico?.detalle ?? "", fecha: "", hora: "", estado: "pendiente", notas: "" });
+  const [d, setD] = useState<DatosReserva>(inicial ?? { cliente: conocido?.nombre ?? "", telefono: conocido?.telefono ?? "", correo: conocido?.correo ?? "", detalle: publico?.detalle ?? "", fecha: "", hora: "", estado: "pendiente", notas: "" });
   const [errores, setErrores] = useState<Errores>({});
   // Al corregir un campo, su error desaparece.
   const poner = (parte: Partial<DatosReserva>) => {

@@ -8,6 +8,7 @@
   "disenos": {
     "boton": "solido",
     "campo-fecha": "clasico",
+    "campo-busqueda": "clasica",
     "casilla": "amplia",
     "grupo-casillas": "lista",
     "grupo-opciones": "lista",
@@ -22,7 +23,9 @@
     "portada": "dividida",
     "servicios": "tarjetas",
     "precios": "planes",
-    "visita": "ficha"
+    "visita": "ficha",
+    "pestanas": "linea",
+    "perfil": "lateral"
   },
   "negocio": "natacion"
 }

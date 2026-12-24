@@ -206,6 +206,49 @@ import { dineroEntero } from "@/lib/dinero";
 />
 
 // La moneda se cambia en un solo lugar: src/lib/dinero.ts`,
+  pestanas: `import { Pestanas } from "@/components/ui/pestanas";
+
+<Pestanas
+  etiqueta="Información del cliente"
+  pestanas={[
+    { id: "reservas", texto: "Reservas", cuantos: 2, contenido: <Historial grupos={grupos} /> },
+    { id: "cuenta", texto: "Cuenta", contenido: <Tabla {...cuenta} /> },
+  ]}
+/>`,
+  perfil: `import { Perfil } from "@/components/ui/perfil";
+
+<Perfil
+  nombre="Lucía Fernández"
+  detalle="Mensualidad niños"
+  estado={<Estado tono="peligro">Debe S/ 180.00</Estado>}
+  cifras={[{ id: "visitas", titulo: "Visitas", valor: "24" }]}
+  datos={[{ id: "telefono", titulo: "Teléfono", valor: "555 0112", href: "tel:5550112", icono: <Icono de="telefono" /> }]}
+  acciones={<Boton>Registrar pago</Boton>}
+>
+  <Pestanas etiqueta="Información" pestanas={pestanas} />
+</Perfil>`,
+  filtros: `import { Filtros } from "@/components/ui/filtros";
+
+const [cuenta, setCuenta] = useState("todos");
+
+<Filtros
+  etiqueta="Cuenta"
+  valor={cuenta}
+  onChange={setCuenta}
+  opciones={[
+    { id: "todos", texto: "Todos", cuantos: 11 },
+    { id: "deben", texto: "Deben", cuantos: 3 },
+  ]}
+/>`,
+  historial: `import { Historial } from "@/components/ui/historial";
+
+<Historial
+  grupos={[
+    { id: "proximas", titulo: "Próximas", eventos: [
+      { id: "1", fecha: "2027-03-12", hora: "16:00", titulo: "Niños, nivel 2", extra: <Estado tono="exito">Confirmada</Estado> },
+    ] },
+  ]}
+/>`,
   portada: `import { Portada } from "@/components/ui/portada";
 import { AbiertoAhora } from "@/components/ui/partes-publicas";
 import Image from "next/image";
@@ -278,6 +321,14 @@ import Image from "next/image";
   onChange={setTurno}
   opciones={[{ valor: "manana", texto: "Mañana" }, { valor: "tarde", texto: "Tarde" }]}
 />`,
+  "campo-busqueda": `import { CampoBusqueda } from "@/components/ui/campo-busqueda";
+
+// Filtra con cada letra
+const [texto, setTexto] = useState("");
+<CampoBusqueda etiqueta="Buscar" value={texto} onChange={setTexto} placeholder="Nombre o código" />
+
+// Busca en el servidor al presionar Enter o el botón
+<CampoBusqueda etiqueta="Buscar producto" alBuscar={(texto) => pedir(texto)} cargando={pidiendo} />`,
   casilla: `import { Casilla } from "@/components/ui/casilla";
 
 <Casilla name="avisar" defaultChecked ayuda="Un día antes de la clase.">Avisar por correo</Casilla>

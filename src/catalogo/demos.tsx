@@ -11,7 +11,7 @@ import { Icono } from "@/components/ui/iconos";
 import { ContenidoDialogo } from "@/components/ui/partes-dialogo";
 import { Ranking } from "@/components/ui/ranking";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CajaProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, HorarioProps, MenuProps, ResumenProps, TablaProps } from "@/components/ui/tipos";
+import type { BotonProps, CajaProps, CampoBusquedaProps, CampoFechaProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, HorarioProps, MenuProps, ResumenProps, TablaProps } from "@/components/ui/tipos";
 import { CLASES as DIALOGO_CENTRADO } from "@/disenos/dialogo/centrado";
 import { CLASES as DIALOGO_INFERIOR } from "@/disenos/dialogo/inferior";
 import { CLASES as DIALOGO_LATERAL } from "@/disenos/dialogo/lateral";
@@ -58,6 +58,33 @@ function DemoFecha({ diseno, breve }: Demo) {
   const [elegida, setElegida] = useState<string | null | undefined>(undefined);
   const value = elegida === undefined ? (hoy?.toString() ?? null) : elegida;
   return <CampoFecha etiqueta="Día de la clase" etiquetaOculta={breve} value={value} onChange={setElegida} ayuda={breve ? undefined : "Puedes cambiarla hasta un día antes."} className="w-full max-w-sm" />;
+}
+
+const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+function DemoBusqueda({ diseno, breve }: Demo) {
+  const CampoBusqueda = COMPONENTES["campo-busqueda"][diseno as keyof (typeof COMPONENTES)["campo-busqueda"]] as ComponentType<CampoBusquedaProps>;
+  const [buscado, setBuscado] = useState("");
+  if (breve) return <CampoBusqueda etiqueta="Buscar" className="w-full max-w-sm" />;
+  const hallados = PRODUCTOS.filter((p) => sinTildes(`${p.nombre} ${p.codigo}`).includes(sinTildes(buscado.trim())));
+  const conBoton = diseno === "con-boton";
+  const muestra = conBoton ? { alBuscar: () => {} } : {};
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-7">
+      <div className="flex flex-col gap-3">
+        <CampoBusqueda etiqueta="Buscar" {...(conBoton ? { alBuscar: setBuscado } : { onChange: setBuscado })} />
+        <ul aria-label="Resultados" className="flex min-h-36 flex-col text-[0.9375rem]">
+          {hallados.map((p) => (
+            <li key={p.id} className="flex justify-between gap-4 py-1"><span>{p.nombre}</span><span className="text-texto-suave tabular-nums">{p.codigo}</span></li>
+          ))}
+          {!hallados.length && <li className="py-1 text-texto-suave">Ningún producto coincide.</li>}
+        </ul>
+      </div>
+      <CampoBusqueda {...muestra} etiqueta="Buscando" defaultValue="paracetamol" cargando ayuda="Mientras llegan los resultados." />
+      <CampoBusqueda {...muestra} etiqueta="Con error" defaultValue="ab" error="Escribe al menos 3 letras." />
+      <CampoBusqueda {...muestra} etiqueta="Deshabilitada" disabled />
+    </div>
+  );
 }
 
 const DIAS = ["Lunes", "Miércoles", "Viernes"];
@@ -326,7 +353,7 @@ function DemoCaja({ diseno }: Demo) {
   return <div className="w-full"><Caja etiqueta={`Caja, diseño ${diseno}`} productos={EN_VENTA[diseno === "mostrador" ? "botica" : "restaurante"]} medios={MEDIOS} onCobrar={() => {}} /></div>;
 }
 
-export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja };
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, "campo-busqueda": DemoBusqueda, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja };
 
 /* Los que ocupan todo el ancho de la página. Sus miniaturas se dibujan a
    tamaño de PC y se encogen. */

@@ -50,7 +50,7 @@
   font-weight: var(--peso-titulo);
   letter-spacing: var(--tracking-titulo);
   line-height: 1.08;
-  text-wrap: balance;
+  text-wrap-style: balance; /* sin tocar truncate */
 }
 
 /* Borde con el grosor del estilo: borde, borde-t, borde-r o borde-b */

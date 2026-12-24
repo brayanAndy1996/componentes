@@ -13,7 +13,7 @@ import { Icono } from "@/components/ui/iconos";
 import { ContenidoDialogo } from "@/components/ui/partes-dialogo";
 import { Ranking } from "@/components/ui/ranking";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CajaProps, CalendarioProps, CampoBusquedaProps, CampoFechaProps, CasillaProps, DialogoProps, DisclosureProps, FormularioProps, GraficoProps, GrupoCasillasProps, GrupoOpcionesProps, HorarioProps, MenuProps, PerfilProps, PestanasProps, PortadaProps, PreciosProps, ResumenProps, ServiciosProps, TablaProps, VisitaProps } from "@/components/ui/tipos";
+import type { BotonProps, CajaProps, CalendarioProps, CampoBusquedaProps, CampoFechaProps, CasillaProps, DialogoProps, DisclosureProps, FormularioProps, GraficoProps, GrupoCasillasProps, GrupoOpcionesProps, HorarioProps, ItemMenu, MenuProps, PerfilProps, PestanasProps, PortadaProps, PreciosProps, ResumenProps, ServiciosProps, TablaProps, VisitaProps } from "@/components/ui/tipos";
 import { CLASES as DIALOGO_CENTRADO } from "@/disenos/dialogo/centrado";
 import { CLASES as DIALOGO_INFERIOR } from "@/disenos/dialogo/inferior";
 import { CLASES as DIALOGO_LATERAL } from "@/disenos/dialogo/lateral";
@@ -256,6 +256,12 @@ function DemoHorario({ diseno }: Demo) {
   return <div className="w-full"><Horario etiqueta={`Clases, diseño ${diseno}`} fecha={fecha} onFecha={setVista} turnos={turnos} elegido={elegido} alElegir={(t) => setElegido(t.id === elegido ? null : t.id)} /></div>;
 }
 
+const ITEMS_MENU: ItemMenu[] = [
+  ...SECCIONES.map((s) => (s.id === "lista" ? { ...s, avisos: 3 } : s)),
+  { id: "ajustes", texto: "Ajustes", href: "/equipo", icono: <Icono de="ajustes" />, hijos: [{ id: "equipo", texto: "Equipo", href: "/equipo" }, { id: "precios", texto: "Precios", href: "/precios" }] },
+];
+const PARTES_MENU = ITEMS_MENU.flatMap((i) => i.hijos ?? [i]);
+
 function DemoMenu({ diseno }: Demo) {
   const Menu = COMPONENTES.menu[diseno as keyof typeof COMPONENTES.menu] as ComponentType<MenuProps>;
   const [activo, setActivo] = useState("lista");
@@ -264,15 +270,27 @@ function DemoMenu({ diseno }: Demo) {
       className="borde w-full overflow-clip rounded-[16px] [--alto-menu:35rem]"
       onClickCapture={(e) => {
         const direccion = (e.target as Element).closest("a")?.getAttribute("href");
-        const seccion = SECCIONES.find((s) => direccion?.endsWith(s.href));
-        if (!seccion) return;
+        if (!direccion) return;
         e.preventDefault(); // es una muestra: cambia la sección sin salir de la página
-        setActivo(seccion.id);
+        const seccion = PARTES_MENU.find((s) => direccion.endsWith(s.href));
+        if (seccion) setActivo(seccion.id);
       }}
     >
-      <Menu marca="Delfín Natación" items={SECCIONES} activo={activo} usuario="Rosa Medina" alSalir={() => {}}>
+      <Menu
+        marca="Delfín Natación"
+        lema="Escuela de natación"
+        logo={<Icono de="olas" />}
+        items={diseno === "inferior" ? ITEMS_MENU.slice(0, 5) : ITEMS_MENU}
+        activo={activo}
+        usuario="Rosa Medina"
+        cargo="Administración"
+        alSalir={() => {}}
+        busqueda={{ placeholder: "Buscar un cliente", alBuscar: () => setActivo("clientes") }}
+        notificaciones={[{ id: "reservas", texto: "3 reservas por confirmar", href: "/reservas", icono: <Icono de="calendario" /> }]}
+        destacado={{ titulo: "Tu página pública", texto: "Mírala como la ven tus clientes.", accion: { texto: "Ver página" }, imagen: <Piscina /> }}
+      >
         <div className="flex flex-col gap-4 p-5">
-          <p className="titulo text-2xl">{SECCIONES.find((s) => s.id === activo)?.texto}</p>
+          <p className="titulo text-2xl">{PARTES_MENU.find((s) => s.id === activo)?.texto}</p>
           <div aria-hidden="true" className="grid grid-cols-2 gap-3">
             <span className="borde h-20 rounded-control bg-superficie" />
             <span className="borde h-20 rounded-control bg-superficie" />

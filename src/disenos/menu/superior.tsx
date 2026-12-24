@@ -1,7 +1,11 @@
 "use client";
 import Link from "next/link";
-import { Avisos, Cajon, Usuario } from "@/components/ui/partes-menu";
+import { Icono } from "@/components/ui/iconos";
+import { Avisos, Cajon, claseDesplegable, Desplegable, Usuario } from "@/components/ui/partes-menu";
 import type { MenuProps } from "@/components/ui/tipos";
+import { cx } from "@/lib/cx";
+
+const SECCION = "foco flex min-h-10 cursor-pointer items-center gap-2 rounded-control px-3 text-[0.9375rem] font-medium whitespace-nowrap text-texto-suave hover:text-texto";
 
 /*
  * Superior: una barra arriba y todo el ancho libre para la página.
@@ -20,10 +24,16 @@ export function Menu({ children, ...menu }: MenuProps) {
               <ul className="flex gap-1">
                 {items.map((i) => (
                   <li key={i.id}>
-                    <Link href={i.href} aria-current={i.id === activo ? "page" : undefined} className="foco flex min-h-10 items-center gap-2 rounded-control px-3 text-[0.9375rem] font-medium whitespace-nowrap text-texto-suave hover:text-texto aria-[current=page]:bg-superficie-2 aria-[current=page]:font-semibold aria-[current=page]:text-texto">
-                      {i.texto}
-                      <Avisos cuantos={i.avisos} />
-                    </Link>
+                    {i.hijos ? (
+                      <Desplegable etiqueta={i.texto} className={cx(SECCION, i.hijos.some((h) => h.id === activo) && "bg-superficie-2 font-semibold text-texto")} boton={<>{i.texto}<Avisos cuantos={i.avisos} /><Icono de="abajo" className="size-4" /></>}>
+                        {(cerrar) => <ul>{i.hijos!.map((h) => <li key={h.id}><Link href={h.href} onClick={cerrar} aria-current={h.id === activo ? "page" : undefined} className={cx(claseDesplegable, "justify-between aria-[current=page]:font-bold")}>{h.texto}{h.extra}</Link></li>)}</ul>}
+                      </Desplegable>
+                    ) : (
+                      <Link href={i.href} aria-current={i.id === activo ? "page" : undefined} className={cx(SECCION, "aria-[current=page]:bg-superficie-2 aria-[current=page]:font-semibold aria-[current=page]:text-texto")}>
+                        {i.texto}
+                        <Avisos cuantos={i.avisos} />
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

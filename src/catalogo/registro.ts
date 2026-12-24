@@ -61,6 +61,7 @@ import * as resumenTarjetas from "@/disenos/resumen/tarjetas";
 import * as horarioAgenda from "@/disenos/horario/agenda";
 import * as horarioCalendario from "@/disenos/horario/calendario";
 import * as horarioTablero from "@/disenos/horario/tablero";
+import * as menuCompleto from "@/disenos/menu/completo";
 import * as menuInferior from "@/disenos/menu/inferior";
 import * as menuLateral from "@/disenos/menu/lateral";
 import * as menuSuperior from "@/disenos/menu/superior";
@@ -80,7 +81,7 @@ export const COMPONENTES = {
   "grupo-opciones": { lista: opcionesLista.GrupoOpciones, panel: opcionesPanel.GrupoOpciones, tarjetas: opcionesTarjetas.GrupoOpciones, fichas: opcionesFichas.GrupoOpciones },
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
   horario: { calendario: horarioCalendario.Horario, tablero: horarioTablero.Horario, agenda: horarioAgenda.Horario },
-  menu: { lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu },
+  menu: { completo: menuCompleto.Menu, lateral: menuLateral.Menu, superior: menuSuperior.Menu, inferior: menuInferior.Menu },
   dialogo: { centrado: dialogoCentrado.Dialogo, lateral: dialogoLateral.Dialogo, inferior: dialogoInferior.Dialogo },
   formulario: { sencillo: formularioSencillo.Formulario, secciones: formularioSecciones.Formulario, pasos: formularioPasos.Formulario },
   resumen: { tarjetas: resumenTarjetas.Resumen, franja: resumenFranja.Resumen, destacado: resumenDestacado.Resumen },
@@ -192,7 +193,8 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
     grupo: "Navegación",
     resumen: "Para moverse entre las secciones. Rodea la página y se adapta al celular.",
     disenos: {
-      lateral: { nombre: "Lateral", conviene: "Sistemas internos en PC, con muchas secciones. En celular se guarda en un cajón." },
+      completo: { nombre: "Completo", conviene: "El sistema principal de un negocio. Trae buscador, avisos y usuario arriba, y se oculta con un clic." },
+      lateral: { nombre: "Lateral", conviene: "Sistemas internos en PC, con muchas secciones. Se oculta con un clic; en celular se guarda en un cajón." },
       superior: { nombre: "Superior", conviene: "Pocas secciones y pantallas que necesitan todo el ancho, como tablas y horarios." },
       inferior: { nombre: "Inferior", conviene: "Equipos que trabajan desde el celular. Hasta 5 secciones, al alcance del pulgar." },
     },

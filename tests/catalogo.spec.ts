@@ -54,7 +54,7 @@ test("la vista previa sigue cada cambio", async ({ page }) => {
   await expect(lapiz).toHaveAttribute("fill", "none"); // Línea
   await page.getByRole("radio", { name: "Sharp" }).check();
   await expect(lapiz).toHaveAttribute("fill", "currentColor");
-  await page.getByRole("radio", { name: "Escuela de natación" }).check();
+  await page.getByRole("radio", { name: "Escuela de natación", exact: true }).check();
   await expect(vista.getByText("Delfín Natación")).toBeVisible();
 });
 

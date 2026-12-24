@@ -205,6 +205,8 @@ export type ItemMenu = {
   icono: ReactNode;
   /** Cuántas cosas hay por revisar ahí. */
   avisos?: number;
+  /** Páginas de adentro: la sección se abre y se cierra con un clic. `extra` va a la derecha. */
+  hijos?: { id: string; texto: string; href: string; extra?: ReactNode }[];
 };
 
 export type MenuProps = {
@@ -214,6 +216,18 @@ export type MenuProps = {
   activo: string;
   usuario: string;
   alSalir?: () => void;
+  /* Lo que sigue se ve en el diseño Completo. */
+  /** Una línea debajo de la marca: "Escuela de natación". */
+  lema?: string;
+  /** Un ícono o tu logo. Sin él se muestran las iniciales. */
+  logo?: ReactNode;
+  /** El cargo de quien entró: "Administración". */
+  cargo?: string;
+  /** Un buscador para todo el sistema. */
+  busqueda?: { placeholder: string; alBuscar: (texto: string) => void };
+  notificaciones?: { id: string; texto: string; href: string; icono?: ReactNode }[];
+  /** Una tarjeta al pie del menú, para algo que quieras que se note. */
+  destacado?: { titulo: string; texto: string; imagen?: ReactNode; accion: { texto: string; href?: string; onClick?: () => void } };
   /** La página. El menú la coloca a su lado, arriba o abajo. */
   children: ReactNode;
 };

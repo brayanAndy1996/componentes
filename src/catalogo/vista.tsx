@@ -4,7 +4,8 @@ import { ConElecciones } from "@/catalogo/elecciones";
 import { useHoy } from "@/lib/fechas";
 import { PantallaAcceso } from "@/pantallas/acceso";
 import type { Venta } from "@/components/ui/tipos";
-import { redondear } from "@/lib/dinero";
+import { Icono } from "@/components/ui/iconos";
+import { dinero, redondear } from "@/lib/dinero";
 import { mismoTelefono } from "@/lib/contacto";
 import { PantallaCaja } from "@/pantallas/caja";
 import { type Movimiento, PantallaCliente } from "@/pantallas/cliente";
@@ -91,7 +92,7 @@ const DIBUJOS = { natacion: Piscina, restaurante: Mesa, botica: Estante };
 /* El sistema de muestra: su menú y sus datos, que duran mientras no se recargue. */
 function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: PantallaId; irA: (p: PantallaId) => void }) {
   const hoy = useHoy();
-  const { marca, usuario, nombres, servicios, textos, filas, clases } = EJEMPLOS[estilo.negocio];
+  const { marca, lema, logo, usuario, nombres, servicios, textos, filas, clases } = EJEMPLOS[estilo.negocio];
   const reservas = useGuardados<Reserva>(useMemo(() => (hoy ? reservasDeEjemplo(filas, hoy) : []), [filas, hoy]));
   const turnos = useGuardados<TurnoDeGrupo>(useMemo(() => (hoy ? turnosDeEjemplo(clases, hoy) : []), [clases, hoy]));
 
@@ -122,6 +123,16 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Pantalla
   };
   const vendidas = (id: string) => ventas.flatMap((v) => v.lineas).reduce((s, l) => s + (l.producto.id === id ? l.cantidad : 0), 0);
 
+  const [busqueda, setBusqueda] = useState("");
+  const porConfirmar = reservas.lista.filter((r) => r.estado === "pendiente").length;
+  const deudores = clientes.filter((c) => c.debe > 0);
+  const agotados = PRODUCTOS[estilo.negocio].filter((p) => p.stock === 0);
+  const notificaciones = [
+    ...(porConfirmar ? [{ id: "reservas", texto: porConfirmar === 1 ? "1 reserva por confirmar" : `${porConfirmar} reservas por confirmar`, href: "/reservas", icono: <Icono de="calendario" /> }] : []),
+    ...(deudores.length ? [{ id: "deudas", texto: `${deudores.length === 1 ? "1 cliente debe" : `${deudores.length} clientes deben`} ${dinero(redondear(deudores.reduce((s, c) => s + c.debe, 0)))}`, href: "/clientes", icono: <Icono de="efectivo" /> }] : []),
+    ...agotados.map((p) => ({ id: p.id, texto: `Agotado: ${p.nombre}`, href: "/caja", icono: <Icono de="paquete" /> })),
+  ];
+
   // Los enlaces solo llevan a las pantallas que ya existen.
   const alTocar = (e: MouseEvent) => {
     const direccion = (e.target as Element).closest("a")?.getAttribute("href");
@@ -132,6 +143,10 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Pantalla
       const destino = document.getElementById(ancla);
       if (destino) scrollTo({ top: destino.getBoundingClientRect().top + scrollY - 64 });
       return;
+    }
+    if (direccion === "/") {
+      e.preventDefault();
+      return irA("publica");
     }
     if (direccion === INGRESO) {
       e.preventDefault();
@@ -146,12 +161,13 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Pantalla
     const seccion = SECCIONES.find((s) => direccion?.endsWith(s.href));
     if (!seccion) return;
     e.preventDefault();
+    setBusqueda("");
     if (Object.hasOwn(PANTALLAS, seccion.id)) irA(seccion.id as PantallaId);
   };
 
+  const Dibujo = DIBUJOS[estilo.negocio];
   if (pantalla === "acceso") return <Acceso estilo={estilo} />;
   if (pantalla === "publica") {
-    const Dibujo = DIBUJOS[estilo.negocio];
     return (
       <div onClickCapture={alTocar}>
         <PantallaPublica marca={marca} imagen={<Dibujo />} negocio={PUBLICOS[estilo.negocio]} nombres={nombres} opciones={servicios} ingreso={INGRESO} alReservar={reservarEnLinea} />
@@ -160,7 +176,15 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Pantalla
   }
   return (
     <div onClickCapture={alTocar}>
-      <Marco marca={marca} activo={{ formulario: "lista", cliente: "clientes" }[pantalla as "cliente"] ?? pantalla} usuario={usuario} alSalir={() => irA("acceso")}>
+      <Marco marca={marca} activo={{ formulario: "lista", cliente: "clientes" }[pantalla as "cliente"] ?? pantalla} usuario={usuario} alSalir={() => irA("acceso")}
+        lema={lema}
+        logo={<Icono de={logo} />}
+        cargo="Administración"
+        avisos={{ lista: porConfirmar }}
+        notificaciones={notificaciones}
+        busqueda={{ placeholder: "Buscar un cliente", alBuscar: (texto) => { setBusqueda(texto); irA("clientes"); } }}
+        destacado={{ titulo: "Tu página pública", texto: "Mírala como la ven tus clientes.", accion: { texto: "Ver página", href: "/" }, imagen: <Dibujo /> }}
+      >
         {pantalla === "panel" && hoy && (
           <PantallaPanel periodos={periodosDeEjemplo(estilo.negocio, hoy, ventas.map((v) => v.total))} ultimas={[...ventas, ...ultimasDeEjemplo(estilo.negocio)]} alAbrirCaja={() => irA("caja")} />
         )}
@@ -176,7 +200,7 @@ function Sistema({ estilo, pantalla, irA }: { estilo: Estilo; pantalla: Pantalla
           <PantallaLista nombres={nombres} servicios={servicios} reservas={reservas.lista} alGuardar={reservas.guardar} alCambiarEstado={(ids, estado) => ids.forEach((id) => reservas.guardar({ estado }, id))} />
         )}
         {pantalla === "clientes" && (
-          <PantallaClientes marca={marca} clientes={clientes} grupo={MUESTRAS[estilo.negocio].grupo} medios={MEDIOS} alPagar={pagar} alGuardar={(datos) => registrados.guardar({ ...datos, desde: hoy!.toString() })} />
+          <PantallaClientes key={busqueda} busqueda={busqueda} marca={marca} clientes={clientes} grupo={MUESTRAS[estilo.negocio].grupo} medios={MEDIOS} alPagar={pagar} alGuardar={(datos) => registrados.guardar({ ...datos, desde: hoy!.toString() })} />
         )}
         {pantalla === "cliente" && cliente && (
           <PantallaCliente

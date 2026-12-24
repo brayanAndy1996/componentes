@@ -1,51 +1,80 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { CambiarModo, ElegirEstilo } from "@/catalogo/barra";
 import { APOYO, TIPOS } from "@/catalogo/registro";
+import { Icono, type IconoId } from "@/components/ui/iconos";
+import { BotonPlegar, Destacado, EnlacesVerticales, Marca, PanelLateral, usePlegado } from "@/components/ui/partes-menu";
+import type { ItemMenu } from "@/components/ui/tipos";
 import { cx } from "@/lib/cx";
 
 const ENTRADAS = [
   ...Object.entries(TIPOS).map(([id, t]) => ({ id, nombre: t.nombre, grupo: t.grupo, cuantos: Object.keys(t.disenos).length })),
   ...APOYO.map((a) => ({ ...a, cuantos: 1 })),
 ];
-export const GRUPOS = ["Acciones", "Campos", "Datos", "Ventas", "Página pública", "Navegación", "Ventanas"].map((grupo) => ({ grupo, entradas: ENTRADAS.filter((e) => e.grupo === grupo) }));
+const ICONOS_GRUPO = { Acciones: "cursor", Campos: "campo", Datos: "tablero", Ventas: "carrito", "Página pública": "web", Navegación: "brujula", Ventanas: "ventanas" } satisfies Record<string, IconoId>;
+export const GRUPOS = Object.keys(ICONOS_GRUPO).map((grupo) => ({ grupo, entradas: ENTRADAS.filter((e) => e.grupo === grupo) }));
 
-export const ENLACE_ARMAR = "foco inline-flex h-11 items-center justify-center rounded-control bg-primario px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-sobre-primario hover:bg-primario-fuerte";
+const ITEMS: ItemMenu[] = [
+  { id: "/", texto: "Ver todos", href: "/", icono: <Icono de="inicio" /> },
+  { id: "/iconos", texto: "Íconos", href: "/iconos", icono: <Icono de="estrella" /> },
+  ...GRUPOS.map(({ grupo, entradas }) => ({
+    id: grupo,
+    texto: grupo,
+    href: `/componentes/${entradas[0].id}`,
+    icono: <Icono de={ICONOS_GRUPO[grupo as keyof typeof ICONOS_GRUPO]} />,
+    hijos: entradas.map((e) => ({
+      id: `/componentes/${e.id}`,
+      texto: e.nombre,
+      href: `/componentes/${e.id}`,
+      extra: <span className="text-sm font-normal tabular-nums"><span className="sr-only">, </span>{e.cuantos}<span className="sr-only">{e.cuantos === 1 ? " diseño" : " diseños"}</span></span>,
+    })),
+  })),
+];
 
-/* Menú del catálogo: a la izquierda en PC, arriba y deslizable en celular. */
-export function Menu() {
+const MARCA = <Marca marca="Mi Catálogo" lema="Componentes y estilos" logo={<Icono de="paleta" />} />;
+const ARMAR = { titulo: "Arma tu estilo", texto: "Elige colores, letra y diseños, y míralos en pantallas completas.", accion: { texto: "Armar estilo de página", href: "/armar" } };
+
+/* El menú del catálogo y la página a su lado. Se oculta con un clic, y en
+   celular se guarda en un cajón. */
+export function ConMenu({ children }: { children: ReactNode }) {
   const ruta = usePathname();
-  const enlace = (href: string) =>
-    cx("foco flex min-h-10 items-center justify-between gap-3 lg:min-h-9 rounded-control px-3 text-[0.9375rem] font-medium whitespace-nowrap", ruta === href ? "bg-superficie-2 text-texto" : "text-texto-suave hover:text-texto");
+  const [plegado, setPlegado] = usePlegado("catalogo");
   return (
-    <aside aria-label="Menú del catálogo" className="borde-b flex min-w-0 flex-col gap-4 bg-superficie p-4 lg:sticky lg:top-0 lg:h-dvh lg:gap-7 lg:border-b-0 lg:border-r lg:border-borde lg:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <Link href="/" className="titulo foco rounded-sm text-xl">Componentes</Link>
-        <Link href="/armar" className={cx(ENLACE_ARMAR, "lg:hidden")}>Armar estilo</Link>
-      </div>
-      <nav aria-label="Catálogo" className="-mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-1 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:px-0 lg:pb-8 lg:[mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]">
-        <div className="flex gap-1 lg:flex-col lg:gap-0.5">
-          <Link href="/" aria-current={ruta === "/" ? "page" : undefined} className={enlace("/")}>Ver todos</Link>
-          <Link href="/iconos" aria-current={ruta === "/iconos" ? "page" : undefined} className={enlace("/iconos")}>Íconos</Link>
-        </div>
-        {GRUPOS.map(({ grupo, entradas }) => (
-          <div key={grupo} className="flex gap-1 lg:flex-col lg:gap-0.5">
-            <p className="hidden px-3 pb-1 text-sm text-texto-suave lg:block">{grupo}</p>
-            {entradas.map((e) => (
-              <Link key={e.id} href={`/componentes/${e.id}`} aria-current={ruta === `/componentes/${e.id}` ? "page" : undefined} className={enlace(`/componentes/${e.id}`)}>
-                {e.nombre}
-                <span className="text-sm font-normal text-texto-suave" aria-label={e.cuantos === 1 ? "1 diseño" : `${e.cuantos} diseños`}>{e.cuantos}</span>
-              </Link>
-            ))}
-          </div>
-        ))}
-      </nav>
-      <div className="flex items-end gap-2">
-        <ElegirEstilo etiquetaOculta={false} className="flex-1" />
+    <div className="flex min-h-dvh flex-col lg:flex-row">
+      <header className="borde-b sticky top-0 z-20 flex h-18 items-center gap-2 bg-superficie px-4 lg:hidden">
+        <PanelLateral titulo={MARCA}>
+          {(cerrar) => (
+            <>
+              <nav aria-label="Catálogo" className="flex-1"><EnlacesVerticales lleno items={ITEMS} activo={ruta} alIr={cerrar} /></nav>
+              <ElegirEstilo etiquetaOculta={false} />
+              <Destacado {...ARMAR} alIr={cerrar} />
+            </>
+          )}
+        </PanelLateral>
+        <Link href="/" className="foco min-w-0 flex-1 rounded-control">{MARCA}</Link>
         <CambiarModo />
-      </div>
-      <Link href="/armar" className={cx(ENLACE_ARMAR, "max-lg:hidden")}>Armar estilo de página</Link>
-    </aside>
+      </header>
+
+      <aside aria-label="Menú del catálogo" className={cx("borde-r sticky top-0 hidden h-dvh shrink-0 flex-col gap-5 overflow-hidden bg-superficie py-5 whitespace-nowrap transition-[width] duration-200 motion-reduce:transition-none lg:flex", plegado ? "w-20 px-3" : "w-72 px-4")}>
+        <div className={cx("flex items-center gap-2", plegado ? "flex-col" : "justify-between")}>
+          <Link href="/" className="foco min-w-0 rounded-control p-1">
+            <Marca marca="Mi Catálogo" lema="Componentes y estilos" logo={<Icono de="paleta" />} plegado={plegado} />
+          </Link>
+          <BotonPlegar plegado={plegado} alCambiar={setPlegado} />
+        </div>
+        <nav aria-label="Catálogo" className="-m-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-1"><EnlacesVerticales lleno items={ITEMS} activo={ruta} plegado={plegado} alDesplegar={() => setPlegado(false)} /></nav>
+        <div className={cx("flex items-end gap-2", plegado && "justify-center")}>
+          {!plegado && <ElegirEstilo etiquetaOculta={false} className="flex-1" />}
+          <CambiarModo />
+        </div>
+        {plegado
+          ? <Link href="/armar" aria-label="Armar estilo de página" title="Armar estilo de página" className="foco mx-auto grid size-11 shrink-0 place-items-center rounded-control bg-primario text-sobre-primario hover:bg-primario-fuerte"><Icono de="paleta" className="size-5.5" /></Link>
+          : <Destacado {...ARMAR} />}
+      </aside>
+
+      <main className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:py-10">{children}</main>
+    </div>
   );
 }

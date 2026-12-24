@@ -40,7 +40,7 @@ for (let i = 0; i < MAS_DISENOS; i++) {
     await expect(nombres.first()).toHaveText("Abril Castillo");
     await expect(page.getByRole("columnheader", { name: "Alumno" })).toHaveAttribute("aria-sort", "ascending");
 
-    await page.getByRole("searchbox").fill("lucia");
+    await page.getByRole("main").getByRole("searchbox").fill("lucia");
     await expect(page.getByText("1 reserva", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Quitar filtros" }).click();
 

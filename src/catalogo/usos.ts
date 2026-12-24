@@ -103,18 +103,36 @@ const [fecha, setFecha] = useState("2027-03-10"); // cualquier día de la semana
 />`,
   menu: `// app/(sistema)/layout.tsx: el menú rodea todas las páginas de esa sección
 "use client";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Icono } from "@/components/ui/iconos";
 import { Menu } from "@/components/ui/menu";
 
 const ITEMS = [
   { id: "/inicio", href: "/inicio", texto: "Inicio", icono: <Icono de="inicio" /> },
   { id: "/reservas", href: "/reservas", texto: "Reservas", icono: <Icono de="lista" />, avisos: 3 },
+  // Con páginas adentro: se abre y se cierra con un clic
+  { id: "ajustes", href: "/ajustes/equipo", texto: "Ajustes", icono: <Icono de="ajustes" />, hijos: [
+    { id: "/ajustes/equipo", href: "/ajustes/equipo", texto: "Equipo" },
+    { id: "/ajustes/precios", href: "/ajustes/precios", texto: "Precios" },
+  ] },
 ];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   return (
-    <Menu marca="Mi negocio" items={ITEMS} activo={usePathname()} usuario="Rosa Medina">
+    <Menu
+      marca="Mi negocio"
+      items={ITEMS}
+      activo={usePathname()}
+      usuario="Rosa Medina"
+      // Lo que sigue es opcional y se ve en el diseño Completo
+      lema="Escuela de natación"
+      logo={<Icono de="olas" />}
+      cargo="Administración"
+      busqueda={{ placeholder: "Buscar un cliente", alBuscar: (texto) => router.push(\`/clientes?buscar=\${encodeURIComponent(texto)}\`) }}
+      notificaciones={[{ id: "1", texto: "3 reservas por confirmar", href: "/reservas" }]}
+      destacado={{ titulo: "Tu página pública", texto: "Mírala como la ven tus clientes.", accion: { texto: "Ver página", href: "/" } }}
+    >
       {children}
     </Menu>
   );

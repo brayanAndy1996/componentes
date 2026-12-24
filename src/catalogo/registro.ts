@@ -29,6 +29,8 @@ import * as opcionesFichas from "@/disenos/grupo-opciones/fichas";
 import * as opcionesLista from "@/disenos/grupo-opciones/lista";
 import * as opcionesPanel from "@/disenos/grupo-opciones/panel";
 import * as opcionesTarjetas from "@/disenos/grupo-opciones/tarjetas";
+import * as disclosureBarra from "@/disenos/disclosure/barra";
+import * as disclosurePildora from "@/disenos/disclosure/pildora";
 import * as dialogoCentrado from "@/disenos/dialogo/centrado";
 import * as dialogoInferior from "@/disenos/dialogo/inferior";
 import * as dialogoLateral from "@/disenos/dialogo/lateral";
@@ -78,6 +80,7 @@ export const COMPONENTES = {
   "campo-busqueda": { clasica: busquedaClasica.CampoBusqueda, pildora: busquedaPildora.CampoBusqueda, "con-boton": busquedaConBoton.CampoBusqueda },
   casilla: { amplia: casillaAmplia.Casilla, compacta: casillaCompacta.Casilla, tarjeta: casillaTarjeta.Casilla, ficha: casillaFicha.Casilla },
   "grupo-casillas": { lista: grupoLista.GrupoCasillas, tarjetas: grupoTarjetas.GrupoCasillas },
+  disclosure: { pildora: disclosurePildora.Disclosure, barra: disclosureBarra.Disclosure },
   "grupo-opciones": { lista: opcionesLista.GrupoOpciones, panel: opcionesPanel.GrupoOpciones, tarjetas: opcionesTarjetas.GrupoOpciones, fichas: opcionesFichas.GrupoOpciones },
   tabla: { limpia: tablaLimpia.Tabla, tarjetas: tablaTarjetas.Tabla, libreta: tablaLibreta.Tabla },
   horario: { calendario: horarioCalendario.Horario, tablero: horarioTablero.Horario, agenda: horarioAgenda.Horario },
@@ -255,6 +258,15 @@ export const TIPOS: { [T in TipoId]: { nombre: string; grupo: string; resumen: s
       mosaico: { nombre: "Mosaico", conviene: "Restaurantes y cafés: pocos productos, botones grandes para pantalla táctil." },
       mostrador: { nombre: "Mostrador", conviene: "Boticas y tiendas con muchos productos: se busca o se escanea el código." },
       bolsillo: { nombre: "Bolsillo", conviene: "Tomar pedidos caminando, con el celular en una mano." },
+    },
+  },
+  disclosure: {
+    nombre: "Disclosure",
+    grupo: "Navegación",
+    resumen: "Una sección plegable: un encabezado con título y botón, y un panel que envuelve el contenido.",
+    disenos: {
+      pildora: { nombre: "Píldora", conviene: "Mostrar algo puntual y centrado: un código QR, una promoción, cómo llegar." },
+      barra: { nombre: "Barra", conviene: "Detalles que no todos necesitan leer: envíos, cambios, preguntas frecuentes." },
     },
   },
   pestanas: {

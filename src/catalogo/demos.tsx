@@ -13,7 +13,7 @@ import { Icono } from "@/components/ui/iconos";
 import { ContenidoDialogo } from "@/components/ui/partes-dialogo";
 import { Ranking } from "@/components/ui/ranking";
 import { Seleccion } from "@/components/ui/seleccion";
-import type { BotonProps, CajaProps, CalendarioProps, CampoBusquedaProps, CampoFechaProps, CampoRangoProps, CasillaProps, DialogoProps, FormularioProps, GraficoProps, GrupoCasillasProps, GrupoOpcionesProps, HorarioProps, ItemMenu, MenuProps, PerfilProps, PestanasProps, PortadaProps, PreciosProps, Rango, ResumenProps, ServiciosProps, TablaProps, VisitaProps } from "@/components/ui/tipos";
+import type { BotonProps, CajaProps, CalendarioProps, CampoBusquedaProps, CampoFechaProps, CampoRangoProps, CasillaProps, DialogoProps, DisclosureProps, FormularioProps, GraficoProps, GrupoCasillasProps, GrupoOpcionesProps, HorarioProps, ItemMenu, MenuProps, PerfilProps, PestanasProps, PortadaProps, PreciosProps, Rango, ResumenProps, ServiciosProps, TablaProps, VisitaProps } from "@/components/ui/tipos";
 import { CLASES as DIALOGO_CENTRADO } from "@/disenos/dialogo/centrado";
 import { CLASES as DIALOGO_INFERIOR } from "@/disenos/dialogo/inferior";
 import { CLASES as DIALOGO_LATERAL } from "@/disenos/dialogo/lateral";
@@ -499,7 +499,30 @@ function DemoVisita({ diseno }: Demo) {
   return <div className="w-full"><Visita {...visita} /></div>;
 }
 
-export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, "campo-rango": DemoRango, calendario: DemoCalendario, "campo-busqueda": DemoBusqueda, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, "grupo-opciones": DemoGrupoOpciones, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja, pestanas: DemoPestanas, perfil: DemoPerfil, portada: DemoPortada, servicios: DemoServicios, precios: DemoPrecios, visita: DemoVisita };
+/* Un QR de verdad: lleva a https://example.com */
+const QR = "M0 0h7v1h-7zM11 0h3v1h-3zM16 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM13 1h4v1h-4zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM11 2h1v1h-1zM14 2h1v1h-1zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM13 3h3v1h-3zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h3v1h-3zM13 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h2v1h-2zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM2 8h5v1h-5zM12 8h1v1h-1zM18 8h5v1h-5zM1 9h1v1h-1zM4 9h2v1h-2zM8 9h1v1h-1zM10 9h2v1h-2zM13 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM23 9h1v1h-1zM0 10h5v1h-5zM6 10h1v1h-1zM8 10h2v1h-2zM13 10h4v1h-4zM19 10h1v1h-1zM21 10h1v1h-1zM23 10h2v1h-2zM0 11h2v1h-2zM3 11h3v1h-3zM8 11h1v1h-1zM10 11h2v1h-2zM13 11h1v1h-1zM15 11h2v1h-2zM18 11h2v1h-2zM24 11h1v1h-1zM1 12h3v1h-3zM6 12h1v1h-1zM11 12h2v1h-2zM14 12h2v1h-2zM17 12h2v1h-2zM20 12h1v1h-1zM22 12h3v1h-3zM0 13h5v1h-5zM8 13h1v1h-1zM10 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM0 14h1v1h-1zM6 14h2v1h-2zM10 14h3v1h-3zM15 14h1v1h-1zM18 14h4v1h-4zM23 14h2v1h-2zM0 15h1v1h-1zM3 15h1v1h-1zM7 15h1v1h-1zM11 15h1v1h-1zM14 15h7v1h-7zM24 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM5 16h2v1h-2zM8 16h4v1h-4zM16 16h5v1h-5zM22 16h1v1h-1zM8 17h2v1h-2zM12 17h5v1h-5zM20 17h2v1h-2zM0 18h7v1h-7zM13 18h2v1h-2zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM22 18h3v1h-3zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h2v1h-2zM12 19h2v1h-2zM16 19h1v1h-1zM20 19h2v1h-2zM23 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h3v1h-3zM12 20h1v1h-1zM14 20h7v1h-7zM22 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM8 21h1v1h-1zM15 21h1v1h-1zM17 21h2v1h-2zM20 21h5v1h-5zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h5v1h-5zM15 22h1v1h-1zM21 22h2v1h-2zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM16 23h2v1h-2zM19 23h3v1h-3zM24 23h1v1h-1zM0 24h7v1h-7zM8 24h2v1h-2zM11 24h1v1h-1zM17 24h8v1h-8z";
+
+function DemoDisclosure({ diseno, breve }: Demo) {
+  const Disclosure = COMPONENTES.disclosure[diseno as keyof typeof COMPONENTES.disclosure] as ComponentType<DisclosureProps>;
+  const envio = <p>Despachamos en 2 días hábiles. El envío normal tarda de 3 a 5 días; el rápido se elige al pagar.</p>;
+  if (breve) return <Disclosure titulo="Detalles del envío" icono={<Icono de="bolsa" />} className="w-full max-w-72">{envio}</Disclosure>;
+  return (
+    <div className="flex w-full max-w-lg flex-col gap-4 self-start">
+      <Disclosure nivel={2} titulo="Ver la carta en tu celular" icono={<Icono de="qr" />}>
+        <div className="flex flex-col items-center gap-4 text-center">
+          <p className="max-w-xs text-balance">Escanea este código con la cámara para abrir la carta.</p>
+          <svg viewBox="-4 -4 33 33" role="img" aria-label="Código QR de la carta" shapeRendering="crispEdges" className="size-56 max-w-full rounded-[16px] bg-white text-black"><path fill="currentColor" d={QR} /></svg>
+          <p>También puedes pedirla en el mostrador.</p>
+          <BotonElegido icono={<Icono de="descargar" />}>Descargar la carta</BotonElegido>
+        </div>
+      </Disclosure>
+      <Disclosure nivel={2} titulo="Detalles del envío" icono={<Icono de="bolsa" />}>{envio}</Disclosure>
+      <Disclosure nivel={2} titulo="Cambios y devoluciones" icono={<Icono de="deshacer" />} disabled>Próximamente.</Disclosure>
+    </div>
+  );
+}
+
+export const DEMOS: Record<TipoId, ComponentType<Demo>> = { boton: DemoBoton, "campo-fecha": DemoFecha, "campo-rango": DemoRango, calendario: DemoCalendario, "campo-busqueda": DemoBusqueda, casilla: DemoCasilla, "grupo-casillas": DemoGrupoCasillas, "grupo-opciones": DemoGrupoOpciones, tabla: DemoTabla, horario: DemoHorario, menu: DemoMenu, dialogo: DemoDialogo, formulario: DemoFormulario, resumen: DemoResumen, grafico: DemoGrafico, caja: DemoCaja, disclosure: DemoDisclosure, pestanas: DemoPestanas, perfil: DemoPerfil, portada: DemoPortada, servicios: DemoServicios, precios: DemoPrecios, visita: DemoVisita };
 
 /* Los que ocupan todo el ancho de la página. Sus miniaturas se dibujan a
    tamaño de PC y se encogen. */

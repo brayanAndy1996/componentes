@@ -138,6 +138,22 @@ export type GrupoOpcionesProps = Campo & {
   color?: GrupoCasillasProps["color"];
 };
 
+export type DisclosureProps = {
+  /** Lo que se lee en el botón que abre y cierra. */
+  titulo: string;
+  icono?: ReactNode;
+  /** El contenido del panel. Cerrado sigue en la página, así que un formulario no pierde lo escrito. */
+  children: ReactNode;
+  /** Si está abierto. Para que se maneje solo, usa `defaultOpen`. */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (abierto: boolean) => void;
+  disabled?: boolean;
+  /** Nivel del encabezado: 3 si va dentro de una sección con h2. */
+  nivel?: 2 | 3 | 4 | 5 | 6;
+  className?: string;
+};
+
 export type Opcion = { valor: string; texto: string };
 export type SeleccionProps = Campo & {
   opciones: Opcion[];

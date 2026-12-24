@@ -26,6 +26,7 @@
     "servicios": "vitrina",
     "precios": "filas",
     "visita": "ficha",
+    "disclosure": "barra",
     "pestanas": "pastillas",
     "perfil": "lateral"
   },

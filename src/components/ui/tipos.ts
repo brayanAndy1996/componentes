@@ -82,7 +82,7 @@ export type GrupoCasillasProps = Campo & {
 };
 
 export type GrupoOpcionesProps = Campo & {
-  opciones: Omit<OpcionCasilla, "icono">[];
+  opciones: OpcionCasilla[];
   /** El valor elegido, o "" si no hay ninguno. Para que el grupo lo recuerde solo, usa `defaultValue`. */
   value?: string;
   defaultValue?: string;

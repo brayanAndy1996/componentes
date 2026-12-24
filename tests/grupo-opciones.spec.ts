@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { DISENOS } from "../src/temas/estilo.ts";
 import { conBorrador, desborde, estilo } from "./util.ts";
 
-const NOMBRES = { lista: "Lista", panel: "Panel" } as const;
+const NOMBRES = { lista: "Lista", panel: "Panel", tarjetas: "Tarjetas" } as const;
 
 async function abrir(page: Page, diseno: keyof typeof NOMBRES) {
   await conBorrador(page, estilo("base"));
@@ -23,7 +23,7 @@ for (const [id, modo] of [["base", "claro"], ["base", "oscuro"], ["mercado", "cl
     await page.goto("/componentes/grupo-opciones");
     await expect(page.locator("html")).toHaveAttribute("data-modo", modo);
     for (const b of await page.getByRole("button", { name: "Guardar" }).all()) await b.click(); // muestra los errores
-    await expect(page.getByText("Elige cómo lo entregamos.")).toHaveCount(2);
+    await expect(page.getByText("Elige cómo lo entregamos.")).toHaveCount(DISENOS["grupo-opciones"].length);
     for (const width of [360, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await desborde(page), `a ${width}px`).toBeLessThanOrEqual(0);
@@ -94,3 +94,14 @@ for (const diseno of DISENOS["grupo-opciones"]) {
       expect(readFileSync(new URL(`../src/${r}`, import.meta.url), "utf8"), r).not.toMatch(/@\/(catalogo|disenos|temas)\//);
   });
 }
+
+test("tarjetas: muestra los íconos y se toca en cualquier parte", async ({ page }) => {
+  const { grupo } = await abrir(page, "tarjetas");
+  const planes = grupo("Elige tu plan");
+  await expect(planes.locator("svg")).toHaveCount(3);
+  const icono = planes.locator("svg").nth(2);
+  await icono.scrollIntoViewIfNeeded();
+  const r = (await icono.boundingBox())!;
+  await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+  await expect(planes.getByRole("radio", { name: "Plan libre" })).toBeChecked();
+});

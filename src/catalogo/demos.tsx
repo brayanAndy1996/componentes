@@ -139,9 +139,9 @@ function DemoGrupoCasillas({ diseno, breve }: Demo) {
 }
 
 const PLANES = [
-  { valor: "basico", texto: "Plan básico", ayuda: "4 clases al mes" },
-  { valor: "frecuente", texto: "Plan frecuente", ayuda: "8 clases al mes" },
-  { valor: "libre", texto: "Plan libre", ayuda: "Clases sin límite" },
+  { valor: "basico", texto: "Plan básico", ayuda: "4 clases al mes", icono: <Icono de="olas" /> },
+  { valor: "frecuente", texto: "Plan frecuente", ayuda: "8 clases al mes", icono: <Icono de="nadar" /> },
+  { valor: "libre", texto: "Plan libre", ayuda: "Clases sin límite", icono: <Icono de="trofeo" /> },
 ];
 
 function DemoGrupoOpciones({ diseno, breve }: Demo) {
@@ -157,7 +157,7 @@ function DemoGrupoOpciones({ diseno, breve }: Demo) {
         <p aria-live="polite" className="text-sm text-texto-suave">Elegido: {PLANES.find((p) => p.valor === plan)?.texto}</p>
       </div>
       <form onSubmit={(e) => e.preventDefault()}>
-        <GrupoOpciones horizontal etiqueta="Turno" name="turno" defaultValue="tarde" opciones={[{ valor: "manana", texto: "Mañana", ayuda: "7 a 12" }, { valor: "tarde", texto: "Tarde", ayuda: "2 a 6" }, { valor: "noche", texto: "Noche", ayuda: "6 a 9" }]} />
+        <GrupoOpciones horizontal etiqueta="Turno" name="turno" defaultValue="tarde" opciones={[{ valor: "manana", texto: "Mañana", ayuda: "7 a 12", icono: <Icono de="sol" /> }, { valor: "tarde", texto: "Tarde", ayuda: "2 a 6", icono: <Icono de="reloj" /> }, { valor: "noche", texto: "Noche", ayuda: "6 a 9", icono: <Icono de="luna" /> }]} />
       </form>
       <form noValidate onSubmit={(e) => { e.preventDefault(); setEnviado(true); }} className="flex flex-col items-start gap-4">
         <GrupoOpciones
@@ -167,7 +167,7 @@ function DemoGrupoOpciones({ diseno, breve }: Demo) {
           value={entrega}
           onChange={setEntrega}
           error={enviado && !entrega && "Elige cómo lo entregamos."}
-          opciones={[{ valor: "local", texto: "Recojo en el local" }, { valor: "domicilio", texto: "A domicilio" }, { valor: "agencia", texto: "Por agencia", ayuda: "No disponible en tu zona.", disabled: true }]}
+          opciones={[{ valor: "local", texto: "Recojo en el local", icono: <Icono de="tienda" /> }, { valor: "domicilio", texto: "A domicilio", icono: <Icono de="moto" /> }, { valor: "agencia", texto: "Por agencia", ayuda: "No disponible en tu zona.", icono: <Icono de="camion" />, disabled: true }]}
           className="w-full"
         />
         <BotonElegido type="submit">Guardar</BotonElegido>

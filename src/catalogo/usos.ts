@@ -25,6 +25,7 @@ const [fecha, setFecha] = useState<string | null>(null); // "2027-03-15"
   error={!fecha && "Elige un día."}
 />`,
   "grupo-opciones": `import { GrupoOpciones } from "@/components/ui/grupo-opciones";
+import { Icono } from "@/components/ui/iconos";
 
 const [plan, setPlan] = useState("basico");
 
@@ -36,8 +37,8 @@ const [plan, setPlan] = useState("basico");
   onChange={setPlan}
   horizontal // quítalo para ponerlas una debajo de otra
   opciones={[
-    { valor: "basico", texto: "Básico", ayuda: "4 clases al mes" },
-    { valor: "libre", texto: "Libre", ayuda: "Clases sin límite" },
+    { valor: "basico", texto: "Básico", ayuda: "4 clases al mes", icono: <Icono de="olas" /> },
+    { valor: "libre", texto: "Libre", ayuda: "Clases sin límite", icono: <Icono de="trofeo" /> },
   ]}
 />`,
   "grupo-casillas": `import { GrupoCasillas } from "@/components/ui/grupo-casillas";
